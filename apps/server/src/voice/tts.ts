@@ -1,7 +1,7 @@
 // TTS adapters. Default is macOS `say` (free, offline) with the clear British 'Daniel' voice
-// (German words are spelled phonetically). elevenlabs/openai are used only when TTS_PROVIDER + key are set.
+// German phrases (Ja mei, Feierabend, …) are spoken by a German voice (TTS_VOICE_DE). elevenlabs/openai are used only when TTS_PROVIDER + key are set.
 import { execFile } from 'node:child_process';
-import { existsSync, mkdirSync, rmSync, writeFileSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, statSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -12,13 +12,16 @@ const run = promisify(execFile);
 
 export type TtsProviderName = 'say' | 'elevenlabs' | 'openai' | 'none';
 
-/** Picked by pitch analysis + vibe: deep (~98 Hz), old, tired, German accent on English. */
-export const DEFAULT_SAY_VOICE = 'Daniel'; // clear British voice; German words get phonetic spellings (see speakable)
+/** English voice for G.R.A.N.T.; German phrases go to DEFAULT_SAY_VOICE_DE. */
+export const DEFAULT_SAY_VOICE = 'Daniel';
+export const DEFAULT_SAY_VOICE_DE = 'Anna';
 export const DEFAULT_SAY_RATE = 185; // words per minute: clear but brisk
 
 export interface TtsConfig {
   provider: TtsProviderName;
   voice: string;
+  /** German voice for German phrases inside English lines ('' = English voice says them phonetically). */
+  voiceDe?: string;
   rate: number;
 }
 
@@ -65,7 +68,9 @@ async function resolveConfig(): Promise<TtsConfig> {
       const voices = await listSayVoices();
       const wanted = env.TTS_VOICE_ID?.trim() || DEFAULT_SAY_VOICE;
       const voice = [wanted, DEFAULT_SAY_VOICE, 'Samantha'].find((v) => voices.includes(v)) ?? '';
-      return { provider: 'say', voice, rate };
+      const wantedDe = env.TTS_VOICE_DE?.trim() ?? DEFAULT_SAY_VOICE_DE;
+      const voiceDe = /German|^Anna$/i.test(voice) || !wantedDe || !voices.includes(wantedDe) ? '' : wantedDe;
+      return { provider: 'say', voice, voiceDe, rate };
     }
     return { provider: 'none', voice: '', rate };
   }
@@ -131,6 +136,7 @@ export async function renderTts(text: string, outBase: string, cfg?: TtsConfig):
 }
 
 async function renderSay(text: string, outBase: string, c: TtsConfig): Promise<RenderResult> {
+  if (c.voiceDe && GERMAN_RE.test(text)) return renderSayMixed(text, outBase, c);
   const tmp = join(tmpdir(), `grant-${randomUUID()}`);
   const txt = `${tmp}.txt`;
   const aiff = `${tmp}.aiff`;
@@ -144,6 +150,120 @@ async function renderSay(text: string, outBase: string, c: TtsConfig): Promise<R
   } finally {
     rmSync(txt, { force: true });
     rmSync(aiff, { force: true });
+  }
+  if (!existsSync(out) || statSync(out).size === 0) throw new Error('say produced no audio');
+  const durationMs = (await probeDurationMs(out)) ?? estimateDurationMs(text);
+  return { file: out, ext: 'm4a', durationMs };
+}
+
+// ---------------------------------------------------------------- mixed English + German
+
+/** German phrases spoken by the German voice (TTS_VOICE_DE); everything else by the English voice. */
+const GERMAN_PHRASES = [
+  'Sehr geehrte Fahrgäste', 'Amt für Gute Laune', 'Herr Oberamtsrat', 'Oberamtsrat', 'Kfz-Zulassungsstelle',
+  'Stammstrecke', 'Weißwurst', 'Feierabend', 'Formular', 'Grüß Gott', 'Servus', 'Gute Laune', 'Ja mei', 'Mei', 'Föhn',
+];
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const GERMAN_RE = new RegExp(`(?<!\\p{L})(${GERMAN_PHRASES.map(escapeRe).join('|')})(?!\\p{L})`, 'iu');
+const GERMAN_RE_G = new RegExp(GERMAN_RE.source, 'giu');
+
+interface Segment { lang: 'en' | 'de'; text: string; gapMs: number }
+
+const SAMPLE_RATE = 22050;
+const PUNCT_EDGE = /^[\s.,!?;:…'"‘’“”()\-–—]+|[\s.,!?;:…'"‘’“”()\-–—]+$/g;
+
+/** Pause implied by punctuation around a voice switch. */
+function gapFor(punct: string): number {
+  if (/[.!?…:]/.test(punct)) return 320;
+  if (/[,;–—]/.test(punct)) return 160;
+  return 30;
+}
+
+/** Splits text into alternating English / German segments with the pause before each one. */
+export function splitLanguages(text: string): Segment[] {
+  const parts: { lang: 'en' | 'de'; raw: string }[] = [];
+  let last = 0;
+  for (const m of text.matchAll(GERMAN_RE_G)) {
+    if (m.index! > last) parts.push({ lang: 'en', raw: text.slice(last, m.index) });
+    parts.push({ lang: 'de', raw: m[0] });
+    last = m.index! + m[0].length;
+  }
+  if (last < text.length) parts.push({ lang: 'en', raw: text.slice(last) });
+
+  const segs: Segment[] = [];
+  let pending = '';
+  for (const p of parts) {
+    const lead = p.raw.match(/^[\s.,!?;:…'"‘’“”()\-–—]+/)?.[0] ?? '';
+    const trail = p.raw.match(/[\s.,!?;:…'"‘’“”()\-–—]+$/)?.[0] ?? '';
+    const core = p.raw.replace(PUNCT_EDGE, '');
+    if (!core) { pending += p.raw; continue; }
+    segs.push({ lang: p.lang, text: p.lang === 'en' ? core + trail.replace(/\s+/g, '') : core, gapMs: segs.length ? gapFor(pending + lead) : 0 });
+    pending = trail;
+  }
+  return segs;
+}
+
+function wavData(buf: Buffer): Buffer {
+  let off = 12;
+  while (off + 8 <= buf.length) {
+    const id = buf.toString('ascii', off, off + 4);
+    const size = buf.readUInt32LE(off + 4);
+    if (id === 'data') return buf.subarray(off + 8, Math.min(buf.length, off + 8 + size));
+    off += 8 + size + (size % 2);
+  }
+  return Buffer.alloc(0);
+}
+
+/** Trims leading/trailing near-silence (16-bit mono PCM), keeping a few ms of padding. */
+function trimSilence(pcm: Buffer, keepMs = 25, thr = 350): Buffer {
+  const n = pcm.length >> 1;
+  let a = 0, b = n - 1;
+  while (a < n && Math.abs(pcm.readInt16LE(a * 2)) < thr) a++;
+  while (b > a && Math.abs(pcm.readInt16LE(b * 2)) < thr) b--;
+  if (a >= b) return Buffer.alloc(0);
+  const pad = Math.round((keepMs / 1000) * SAMPLE_RATE);
+  return pcm.subarray(Math.max(0, a - pad) * 2, Math.min(n, b + pad) * 2);
+}
+
+const silence = (ms: number) => Buffer.alloc(Math.round((ms / 1000) * SAMPLE_RATE) * 2);
+
+function wavFile(pcm: Buffer): Buffer {
+  const h = Buffer.alloc(44);
+  h.write('RIFF', 0); h.writeUInt32LE(36 + pcm.length, 4); h.write('WAVE', 8);
+  h.write('fmt ', 12); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22);
+  h.writeUInt32LE(SAMPLE_RATE, 24); h.writeUInt32LE(SAMPLE_RATE * 2, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34);
+  h.write('data', 36); h.writeUInt32LE(pcm.length, 40);
+  return Buffer.concat([h, pcm]);
+}
+
+async function renderSayMixed(text: string, outBase: string, c: TtsConfig): Promise<RenderResult> {
+  const tmp = join(tmpdir(), `grant-${randomUUID()}`);
+  const out = `${outBase}.m4a`;
+  const files: string[] = [];
+  try {
+    const chunks: Buffer[] = [silence(60)];
+    const segs = splitLanguages(text);
+    for (let i = 0; i < segs.length; i++) {
+      const s = segs[i];
+      const txt = `${tmp}-${i}.txt`;
+      const wav = `${tmp}-${i}.wav`;
+      files.push(txt, wav);
+      writeFileSync(txt, s.lang === 'en' ? speakable(s.text, '') : s.text, 'utf8');
+      const voice = s.lang === 'en' ? c.voice : c.voiceDe;
+      const args = ['-r', String(c.rate), '--file-format=WAVE', `--data-format=LEI16@${SAMPLE_RATE}`, '-o', wav, '-f', txt];
+      if (voice) args.unshift('-v', voice);
+      await run('say', args, { timeout: 20000 });
+      const pcm = trimSilence(wavData(readFileSync(wav)));
+      if (s.gapMs) chunks.push(silence(s.gapMs));
+      chunks.push(pcm);
+    }
+    chunks.push(silence(150));
+    const joined = `${tmp}.wav`;
+    files.push(joined);
+    writeFileSync(joined, wavFile(Buffer.concat(chunks)));
+    await run('afconvert', ['-f', 'm4af', '-d', 'aac', joined, out], { timeout: 20000 });
+  } finally {
+    for (const f of files) rmSync(f, { force: true });
   }
   if (!existsSync(out) || statSync(out).size === 0) throw new Error('say produced no audio');
   const durationMs = (await probeDurationMs(out)) ?? estimateDurationMs(text);

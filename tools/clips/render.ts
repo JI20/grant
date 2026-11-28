@@ -19,8 +19,8 @@ if (cfg.provider === 'none') {
   console.error('[clips] no TTS available (set TTS_PROVIDER or run on macOS with `say`). Nothing rendered.');
   process.exit(0);
 }
-const voiceKey = `${cfg.provider}:${cfg.voice}:${cfg.rate}`;
-console.log(`[clips] provider=${cfg.provider} voice="${cfg.voice}" rate=${cfg.rate}`);
+const voiceKey = `${cfg.provider}:${cfg.voice}+${cfg.voiceDe ?? ""}:${cfg.rate}`;
+console.log(`[clips] provider=${cfg.provider} voice="${cfg.voice}" de="${cfg.voiceDe ?? ""}" rate=${cfg.rate}`);
 
 const lines = loadScript();
 const old = loadManifest(true);

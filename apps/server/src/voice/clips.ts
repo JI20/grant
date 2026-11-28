@@ -47,7 +47,7 @@ export function liveId(text: string, voice: string): string {
 export async function renderLive(text: string): Promise<ResolvedAudio> {
   const cfg = await getTtsConfig();
   if (cfg.provider === 'none') return { durationMs: estimateDurationMs(text) };
-  const id = liveId(text, cfg.provider + ':' + cfg.voice);
+  const id = liveId(text, cfg.provider + ':' + cfg.voice + '+' + (cfg.voiceDe ?? ''));
   let entry = live.get(id);
   if (!entry) {
     entry = { text };
