@@ -37,7 +37,7 @@ export function RoomBar({ label, value, color }: { label: string; value: number;
 
 /* ---------------- Formular 2 (display): Leidensnachweis = laut beschweren (Mikrofon) ---------------- */
 /** Own complaint points needed (Σ max(0, level − floor − micMargin)·dt). Each phone counts once. */
-export const VOICE_TARGET = 2.0;
+export const VOICE_TARGET = 1.5;
 
 const COMPLAINTS = [
   '„Die Stammstrecke!“', '„Schon wieder Schienenersatzverkehr!“', '„Die Mieten!“', '„Es zieht!“',
