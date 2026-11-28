@@ -6,21 +6,22 @@ import { fetchBeats, FALLBACK_BEATS, mmss } from '../ui/api';
 import '../ui/theme.css';
 import '../ui/console.css';
 
-type SliderKey = keyof Thresholds | 'sufferingTarget' | 'bribeTarget';
+type SliderKey = keyof Thresholds | 'sufferingTarget' | 'bribeTarget' | 'smileHitsPerPlayer';
+// v4 order: 1 Lachverbot · 2 Leidensnachweis (voice) · 3 Bestechung · 4 Lächelpflicht (laugh together)
 const SLIDERS: { key: SliderKey; label: string; hint: string; min: number; max: number; step: number; def: number }[] = [
-  { key: 'grumpyOn', label: 'Grantig ab', hint: 'Formular 1', min: 0.05, max: 0.9, step: 0.01, def: 0.35 },
-  { key: 'sufferingTarget', label: 'Leidensziel', hint: 'Formular 1', min: 0.5, max: 10, step: 0.1, def: 3 },
-  { key: 'bribeTarget', label: 'Bestechungsziel', hint: 'Formular 2', min: 0.5, max: 10, step: 0.1, def: 3 },
-  { key: 'smileLaugh', label: 'Lachen ab', hint: 'Formular 3', min: 0.2, max: 0.95, step: 0.01, def: 0.6 },
-  { key: 'laughBurst', label: 'Lach-Peak (Mic)', hint: 'Formular 3', min: 0.02, max: 0.5, step: 0.005, def: 0.15 },
-  { key: 'smileOn', label: 'Lächeln ab', hint: 'Formular 4', min: 0.1, max: 0.9, step: 0.01, def: 0.5 },
-  { key: 'eyesDelta', label: 'Augen (echt)', hint: 'Formular 4', min: 0, max: 0.4, step: 0.005, def: 0.12 },
-  { key: 'micMargin', label: 'Mic-Marge', hint: 'Mic', min: 0, max: 0.3, step: 0.005, def: 0.08 },
+  { key: 'smileLaugh', label: 'Lachen ab', hint: 'Formular 1', min: 0.2, max: 0.95, step: 0.01, def: 0.6 },
+  { key: 'laughBurst', label: 'Lach-Peak (Mic)', hint: 'Formular 1 · Nachbar', min: 0.02, max: 0.5, step: 0.005, def: 0.15 },
+  { key: 'sufferingTarget', label: 'Beschwerde-Ziel', hint: 'Formular 2', min: 0.3, max: 6, step: 0.1, def: 1.5 },
+  { key: 'micMargin', label: 'Mic-Marge', hint: 'Formular 2', min: 0, max: 0.3, step: 0.005, def: 0.08 },
+  { key: 'bribeTarget', label: 'Bestechungsziel', hint: 'Formular 3', min: 0.5, max: 10, step: 0.1, def: 3 },
+  { key: 'smileOn', label: 'Lächeln ab', hint: 'Formular 4', min: 0.1, max: 0.9, step: 0.01, def: 0.45 },
+  { key: 'eyesDelta', label: 'Augen (echt)', hint: 'Formular 4', min: 0, max: 0.4, step: 0.005, def: 0.06 },
+  { key: 'smileHitsPerPlayer', label: 'Lacher pro Person', hint: 'Formular 4', min: 1, max: 6, step: 1, def: 3 },
 ];
 
 const PHASE_DE: Record<Phase, string> = {
-  LOBBY: 'Lobby', INTRO: 'Intro', FORM1_SUFFERING: '1 · Leidensnachweis', FORM_BRIBE: '2 · Bestechung',
-  FORM2_NO_LAUGH: '3 · Lachverbot', FORM3_SMILE: '4 · Lächelpflicht', FINALE: 'Finale', ARRIVAL: 'Einfahrt',
+  LOBBY: 'Lobby', INTRO: 'Intro', FORM1_SUFFERING: '2 · Leidensnachweis', FORM_BRIBE: '3 · Bestechung',
+  FORM2_NO_LAUGH: '1 · Lachverbot', FORM3_SMILE: '4 · Lächelpflicht', FINALE: 'Finale', ARRIVAL: 'Einfahrt',
 };
 const STEP_DE: Record<string, string> = { INSTRUCT: 'Anleitung', ACTIVE: 'LÄUFT', RESULT: 'Ergebnis' };
 
