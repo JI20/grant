@@ -178,6 +178,33 @@
     ]
   },
   {
+    "beat": "form1.fail",
+    "id": "form1.fail.1",
+    "text": "Insufficient suffering. Form one: rejected. Have you tried being Prussian?",
+    "emotion": "smug",
+    "actions": [
+      "stamp_rejected"
+    ]
+  },
+  {
+    "beat": "form2.success",
+    "id": "form2.success.1",
+    "text": "Not a single laugh. Disturbing. Form two: approved. I am filing a complaint against myself.",
+    "emotion": "suspicious",
+    "actions": [
+      "stamp_approved"
+    ]
+  },
+  {
+    "beat": "form3.fail",
+    "id": "form3.fail.1",
+    "text": "Smiles: unconvincing. Form three: rejected. But my mood is… oddly unaffected.",
+    "emotion": "cracking",
+    "actions": [
+      "stamp_rejected"
+    ]
+  },
+  {
     "beat": "finale.detector",
     "id": "finale.detector.1",
     "text": "One moment. The system has detected a genuine smile… at the counter.",

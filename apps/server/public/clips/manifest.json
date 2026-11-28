@@ -143,6 +143,24 @@
     "text": "Fine. Form three: approved.",
     "voice": "say:Grandpa (German (Germany)):215"
   },
+  "form1.fail.1": {
+    "file": "form1.fail.1.m4a",
+    "durationMs": 5519,
+    "text": "Insufficient suffering. Form one: rejected. Have you tried being Prussian?",
+    "voice": "say:Grandpa (German (Germany)):215"
+  },
+  "form2.success.1": {
+    "file": "form2.success.1.m4a",
+    "durationMs": 7086,
+    "text": "Not a single laugh. Disturbing. Form two: approved. I am filing a complaint against myself.",
+    "voice": "say:Grandpa (German (Germany)):215"
+  },
+  "form3.fail.1": {
+    "file": "form3.fail.1.m4a",
+    "durationMs": 6751,
+    "text": "Smiles: unconvincing. Form three: rejected. But my mood is… oddly unaffected.",
+    "voice": "say:Grandpa (German (Germany)):215"
+  },
   "finale.detector.1": {
     "file": "finale.detector.1.m4a",
     "durationMs": 4990,
