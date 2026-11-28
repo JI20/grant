@@ -29,6 +29,11 @@ export interface GameConnection {
   send: (msg: ClientMsg) => void;
   /** Date.now() corrected to server time. */
   serverNow: () => number;
+  /**
+   * Subscribe to every raw server message (use for high-rate/transient ones: 'mesh', 'drawing.result',
+   * 'bribe'), without re-rendering. Returns an unsubscribe function.
+   */
+  subscribe: (listener: (msg: ServerMsg) => void) => () => void;
 }
 
 export interface UseSocketOpts {
@@ -62,6 +67,7 @@ export function useSocket(opts: UseSocketOpts): GameConnection {
   );
 
   const sockRef = useRef<SocketLike | null>(null);
+  const listenersRef = useRef(new Set<(msg: ServerMsg) => void>());
   const offsetRef = useRef(0);
   const optsRef = useRef(opts);
   optsRef.current = opts;
@@ -103,6 +109,7 @@ export function useSocket(opts: UseSocketOpts): GameConnection {
       s.onmessage = (ev) => {
         let msg: ServerMsg;
         try { msg = JSON.parse(ev.data); } catch { return; }
+        for (const l of listenersRef.current) { try { l(msg); } catch (e) { console.error(e); } }
         switch (msg.type) {
           case 'welcome':
             setWelcome(msg);
@@ -148,5 +155,10 @@ export function useSocket(opts: UseSocketOpts): GameConnection {
 
   const serverNow = useCallback(() => Date.now() + offsetRef.current, []);
 
-  return { connected, welcome, playerId, state, say, thresholds, send: rawSend, serverNow };
+  const subscribe = useCallback((listener: (msg: ServerMsg) => void) => {
+    listenersRef.current.add(listener);
+    return () => { listenersRef.current.delete(listener); };
+  }, []);
+
+  return { connected, welcome, playerId, state, say, thresholds, send: rawSend, serverNow, subscribe };
 }

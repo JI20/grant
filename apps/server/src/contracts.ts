@@ -13,11 +13,13 @@ export interface ScriptLine {
 }
 
 export type BrainEventType =
-  | 'player_joined' | 'fake_smile' | 'big_sigh' | 'room_silent' | 'laugh_violation' | 'form_progress';
+  | 'player_joined' | 'fake_smile' | 'big_sigh' | 'room_silent' | 'laugh_violation' | 'form_progress'
+  // v2: big_sigh is unused; grumpy_face = room grumpiness crosses 50 % / 80 % (form1); bribe_received = an accepted bribe
+  | 'grumpy_face' | 'bribe_received';
 
 export interface BrainEvent {
   type: BrainEventType;
-  detail?: Record<string, unknown>; // e.g. { players: 10 } or { percent: 50 }
+  detail?: Record<string, unknown>; // e.g. { players: 10 } or { percent: 50 } or { label: 'pretzel', value: 4, nickname }
 }
 
 export interface BrainSnapshot {

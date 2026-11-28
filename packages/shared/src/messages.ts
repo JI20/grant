@@ -1,15 +1,19 @@
 // packages/shared/src/messages.ts
 export type Role = 'player' | 'screen' | 'console';
+// Show order (v2): LOBBY → INTRO → FORM1_SUFFERING (grumpiest face) → FORM_BRIBE (draw a bribe)
+//                  → FORM2_NO_LAUGH → FORM3_SMILE → FINALE → ARRIVAL.  See FORM_ORDER / FORM_PHASE.
 export type Phase =
-  | 'LOBBY' | 'INTRO' | 'FORM1_SUFFERING' | 'FORM2_NO_LAUGH'
+  | 'LOBBY' | 'INTRO' | 'FORM1_SUFFERING' | 'FORM_BRIBE' | 'FORM2_NO_LAUGH'
   | 'FORM3_SMILE' | 'FINALE' | 'ARRIVAL';
 export type Step = 'INSTRUCT' | 'ACTIVE' | 'RESULT' | null;  // null outside forms
 export type SubStep = 'A' | 'B' | null;                      // rounds/steps inside a form
-export type FormId = 'form1' | 'form2' | 'form3';
+export type FormId = 'form1' | 'bribe' | 'form2' | 'form3';
 export type StampResult = 'approved' | 'rejected';
 export type Emotion = 'neutral' | 'annoyed' | 'smug' | 'suspicious' | 'cracking' | 'smiling';
 export type Action = 'shutter_slam' | 'stamp_rejected' | 'stamp_approved' | 'fax' | 'self_stamp' | 'gong';
-export type FaceState = 'neutral' | 'laughing' | 'ECHT' | 'FAKE';
+export type FaceState = 'neutral' | 'laughing' | 'ECHT' | 'FAKE' | 'grumpy';
+/** Ids from BRIBE_LABELS (constants.ts) or 'unknown'. */
+export type BribeLabelId = string;
 
 export interface Caps { camera: boolean; mic: boolean; motion: boolean }
 
@@ -22,6 +26,7 @@ export interface Thresholds {
   laughHoldMs: number;    // default 300
   micMargin: number;      // level above background that counts as sighing (default 0.08)
   laughBurst: number;     // level jump above background for a laugh burst (default 0.15)
+  grumpyOn: number;       // grumpy-face score that counts as grumpy (form1, default 0.35)
 }
 
 export interface DelayInfo { line: string; destination: string; delayMin: number; arrivalEta: string }
@@ -33,7 +38,12 @@ export interface RoomStats {
   fake: number;           // currently FAKE (form3)
   laughing: number;       // currently laughing (form2)
   violations: number;     // total laugh violations this form (form2)
-  suffering: number;      // 0..1 normalised room suffering (form1), 1 = target reached
+  suffering: number;      // 0..1 normalised room suffering (form1 = grumpiest face), 1 = target reached
+  // ---- v2 additions (optional so older senders still type-check)
+  grumpy?: number;        // number of players currently pulling a grumpy face (form1)
+  bribes?: number;        // accepted bribe drawings (FORM_BRIBE)
+  bribeValue?: number;    // 0..1 normalised bribe progress (FORM_BRIBE)
+  meshes?: number;        // players currently streaming a face mesh
 }
 
 // ---------- client -> server ----------
@@ -53,6 +63,24 @@ export interface PlayerMetricsMsg {
   sufferingPoints?: number; // cumulative for the current round
   laugh?: boolean;        // laugh detected since last message (camera or mic)
   manual?: number;        // fallback input (tap/slider) 0..1 when no camera/mic
+  grumpy?: number;        // 0..1 grumpy-face score (frown + lowered brows), form1
+}
+/**
+ * Face-mesh wireframe for the big screen's mesh wall (MESH_HZ). Numbers only, never images.
+ * pts = [x0, y0, x1, y1, …] quantised 0..255, in the order of MESH_INDICES (apps/client/src/net/mesh.ts).
+ */
+export interface PlayerMeshMsg {
+  type: 'player.mesh'; playerId: string; t: number;
+  pts: number[]; state?: FaceState; grumpy?: number;
+}
+/**
+ * Bribe drawing (FORM_BRIBE). png = data URL of a DRAWING_SIZE² white-background PNG.
+ * final=false: live "what do you see?" guess (server answers best-effort, latest-only per player).
+ * final=true: submit the bribe (server answers + may show it on the big screen if recognised).
+ */
+export interface PlayerDrawingMsg {
+  type: 'player.drawing'; playerId: string; t: number;
+  drawingId: string; png: string; final: boolean;
 }
 export interface HeartbeatMsg { type: 'heartbeat'; playerId: string; t: number }
 export interface SayDoneMsg { type: 'say.done'; id: string }
@@ -62,7 +90,8 @@ export type CmdName =
 export interface CmdMsg { type: 'cmd'; name: CmdName; args?: Record<string, unknown> }
 export interface PingMsg { type: 'ping'; t: number }
 
-export type ClientMsg = JoinMsg | PlayerMetricsMsg | HeartbeatMsg | SayDoneMsg | CmdMsg | PingMsg;
+export type ClientMsg =
+  | JoinMsg | PlayerMetricsMsg | PlayerMeshMsg | PlayerDrawingMsg | HeartbeatMsg | SayDoneMsg | CmdMsg | PingMsg;
 
 // ---------- server -> client ----------
 export interface WelcomeMsg {
@@ -83,7 +112,8 @@ export interface StateMsg {
 }
 export interface SayMsg {
   type: 'say'; id: string; kind: 'scripted' | 'improv' | 'canned';
-  text: string;
+  text: string;           // German (spoken)
+  textEn?: string;        // English subtitle for the big screen
   audio?: string;         // URL; ONLY the screen plays it
   emotion: Emotion; actions: Action[];
   durationMs: number;     // estimate; server ends 'speaking' at durationMs+1000 if no say.done
@@ -91,4 +121,26 @@ export interface SayMsg {
 export interface PongMsg { type: 'pong'; t: number; serverTime: number }
 export interface ThresholdsMsg { type: 'thresholds'; thresholds: Thresholds }
 
-export type ServerMsg = WelcomeMsg | StateMsg | SayMsg | PongMsg | ThresholdsMsg;
+/** Screens only, MESH_HZ: latest wireframe of every player streaming a mesh. */
+export interface MeshFace { id: string; nickname?: string; pts: number[]; state?: FaceState; grumpy?: number }
+export interface MeshMsg { type: 'mesh'; faces: MeshFace[] }
+
+/** To the drawing player: CLIP verdict on their drawing. */
+export interface DrawingResultMsg {
+  type: 'drawing.result'; drawingId: string; final: boolean;
+  label: BribeLabelId;        // best BRIBE_LABELS id, or 'unknown'
+  confidence: number;         // 0..1
+  value: number;              // bribe value awarded (0 if not final / not accepted)
+  accepted?: boolean;         // final only: counted as a bribe
+  top: { label: BribeLabelId; p: number }[]; // top-3
+  comment?: string;           // short German G.R.A.N.T. remark for the phone
+}
+
+/** Screens only: an accepted bribe for the big-screen gallery (kept in memory only). */
+export interface BribeMsg {
+  type: 'bribe'; id: string; nickname?: string; png: string;
+  label: BribeLabelId; confidence: number; value: number;
+}
+
+export type ServerMsg =
+  | WelcomeMsg | StateMsg | SayMsg | PongMsg | ThresholdsMsg | MeshMsg | DrawingResultMsg | BribeMsg;
