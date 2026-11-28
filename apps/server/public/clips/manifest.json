@@ -13,8 +13,8 @@
   },
   "intro.colleagues.1": {
     "file": "intro.colleagues.1.m4a",
-    "durationMs": 8397,
-    "text": "Oberamtsrat G.R.A.N.T., grüß Gott. Wie alle meine Kollegen bin ich zutiefst unmotiviert. Anwesende Mitarbeiter der Stadt München natürlich ausgenommen.",
+    "durationMs": 7607,
+    "text": "Oberamtsrat G.R.A.N.T., grüß Gott. Zutiefst unmotiviert, wie alle Kollegen. Anwesende Stadtmitarbeiter natürlich ausgenommen.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "intro.authority.1": {
@@ -25,14 +25,14 @@
   },
   "intro.obliged.1": {
     "file": "intro.obliged.1.m4a",
-    "durationMs": 5931,
-    "text": "Leider muss ich laut Dienstvorschrift Anträge annehmen. Vier Formulare. Bringen wir es hinter uns.",
+    "durationMs": 3144,
+    "text": "Leider muss ich Anträge annehmen. Vier Formulare.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form1.instruct.1": {
     "file": "form1.instruct.1.m4a",
-    "durationMs": 9587,
-    "text": "Formular zwei: Leidensnachweis. Ersatzzüge gibt es nur für Fahrgäste, die wirklich leiden. Und Leid muss man hören. Beschweren Sie sich. Laut. Über alles.",
+    "durationMs": 7555,
+    "text": "Formular zwei: Leidensnachweis. Ersatzzüge gibt es nur für Leidende. Und Leid muss man hören. Beschweren Sie sich. Laut.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form1.go.1": {
@@ -61,8 +61,8 @@
   },
   "bribe.instruct.1": {
     "file": "bribe.instruct.1.m4a",
-    "durationMs": 9470,
-    "text": "Formular drei: Bestechung. Ohne kleine Aufmerksamkeit bewegt sich in diesem Amt gar nichts. Offiziell natürlich streng verboten. Zeichnen Sie mir ein Geschenk.",
+    "durationMs": 9192,
+    "text": "Formular drei: Bestechung. Ohne kleine Aufmerksamkeit bewegt sich hier gar nichts. Offiziell verboten, natürlich. Zeichnen Sie mir ein Geschenk.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "bribe.go.1": {
@@ -175,8 +175,8 @@
   },
   "bribe.success.1": {
     "file": "bribe.success.1.m4a",
-    "durationMs": 5571,
-    "text": "Ich wurde selbstverständlich nicht bestochen. Formular drei: genehmigt. Rein zufällig.",
+    "durationMs": 4572,
+    "text": "Ich wurde nicht bestochen. Formular drei: genehmigt. Rein zufällig.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "bribe.fail.1": {
@@ -193,8 +193,8 @@
   },
   "form2.instruct.1": {
     "file": "form2.instruct.1.m4a",
-    "durationMs": 11305,
-    "text": "Formular eins, § 12: Lachverbot. Wer lacht, leidet nicht. Und wer nicht leidet, braucht auch keinen Ersatzzug. Schauen Sie auf Ihr Handy. Ich überwache jedes Gesicht.",
+    "durationMs": 9494,
+    "text": "Formular eins, § 12: Lachverbot. Wer lacht, leidet nicht – und braucht keinen Ersatzzug. Schauen Sie aufs Handy. Ich sehe jedes Gesicht.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form2.joke1.1": {
@@ -235,8 +235,8 @@
   },
   "form2.aside.1": {
     "file": "form2.aside.1.m4a",
-    "durationMs": 4862,
-    "text": "Ich stelle fest: Sie haben gemeinsam gelacht. Irrelevant. Wir machen trotzdem weiter.",
+    "durationMs": 3434,
+    "text": "Ich stelle fest: Sie haben gemeinsam gelacht. Irrelevant.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form2.offer.1": {
@@ -247,8 +247,8 @@
   },
   "form3.instruct.1": {
     "file": "form3.instruct.1.m4a",
-    "durationMs": 11898,
-    "text": "Letztes Formular. Laut Satzung ist das hier das Amt für Gute Laune. Ohne gute Laune keine Bearbeitung. Meine Grantigkeit liegt bei hundert Prozent. Bringen Sie sie runter. Gemeinsam. Mit echtem Lachen.",
+    "durationMs": 8497,
+    "text": "Letztes Formular. Ohne gute Laune keine Bearbeitung. Meine Grantigkeit: hundert Prozent. Bringen Sie sie runter. Gemeinsam. Mit echtem Lachen.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form3.go.1": {
@@ -277,8 +277,8 @@
   },
   "offer.declined.1": {
     "file": "offer.declined.1.m4a",
-    "durationMs": 3469,
-    "text": "Nicht? Sie lehnen ab? Ärgerlich. Sehr ärgerlich.",
+    "durationMs": 2343,
+    "text": "Nicht? Ärgerlich. Sehr ärgerlich.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "offer.declined.2": {
@@ -295,8 +295,8 @@
   },
   "offer.declined.4": {
     "file": "offer.declined.4.m4a",
-    "durationMs": 5129,
-    "text": "Ich vermerke: Angebot abgelehnt. Das wird Konsequenzen haben. Wahrscheinlich keine.",
+    "durationMs": 4166,
+    "text": "Vermerkt: abgelehnt. Das hat Konsequenzen. Wahrscheinlich keine.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "finale.detector.1": {

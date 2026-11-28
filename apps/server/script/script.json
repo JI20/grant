@@ -20,8 +20,8 @@
   {
     "beat": "intro.colleagues",
     "id": "intro.colleagues.1",
-    "text": "Oberamtsrat G.R.A.N.T., grüß Gott. Wie alle meine Kollegen bin ich zutiefst unmotiviert. Anwesende Mitarbeiter der Stadt München natürlich ausgenommen.",
-    "en": "Senior Official G.R.A.N.T., good day. Like all my colleagues, I am deeply unmotivated. Present City of Munich employees excepted, of course.",
+    "text": "Oberamtsrat G.R.A.N.T., grüß Gott. Zutiefst unmotiviert, wie alle Kollegen. Anwesende Stadtmitarbeiter natürlich ausgenommen.",
+    "en": "Senior Official G.R.A.N.T., good day. Deeply unmotivated, like all my colleagues. Present city employees excepted, of course.",
     "emotion": "smug",
     "actions": []
   },
@@ -36,8 +36,8 @@
   {
     "beat": "intro.obliged",
     "id": "intro.obliged.1",
-    "text": "Leider muss ich laut Dienstvorschrift Anträge annehmen. Vier Formulare. Bringen wir es hinter uns.",
-    "en": "Sadly, regulations say I must accept applications. Four forms. Let’s get it over with.",
+    "text": "Leider muss ich Anträge annehmen. Vier Formulare.",
+    "en": "Sadly, I have to accept applications. Four forms.",
     "emotion": "annoyed",
     "actions": [
       "fax"
@@ -46,8 +46,8 @@
   {
     "beat": "form1.instruct",
     "id": "form1.instruct.1",
-    "text": "Formular zwei: Leidensnachweis. Ersatzzüge gibt es nur für Fahrgäste, die wirklich leiden. Und Leid muss man hören. Beschweren Sie sich. Laut. Über alles.",
-    "en": "Form two: proof of suffering. Replacement trains are only for passengers who truly suffer. And suffering must be heard. Complain. Loudly. About everything.",
+    "text": "Formular zwei: Leidensnachweis. Ersatzzüge gibt es nur für Leidende. Und Leid muss man hören. Beschweren Sie sich. Laut.",
+    "en": "Form two: proof of suffering. Replacement trains are only for those who suffer. And suffering must be heard. Complain. Loudly.",
     "emotion": "annoyed",
     "actions": []
   },
@@ -90,8 +90,8 @@
   {
     "beat": "bribe.instruct",
     "id": "bribe.instruct.1",
-    "text": "Formular drei: Bestechung. Ohne kleine Aufmerksamkeit bewegt sich in diesem Amt gar nichts. Offiziell natürlich streng verboten. Zeichnen Sie mir ein Geschenk.",
-    "en": "Form three: bribery. Without a small token of appreciation, nothing moves in this office. Officially strictly forbidden, of course. Draw me a gift.",
+    "text": "Formular drei: Bestechung. Ohne kleine Aufmerksamkeit bewegt sich hier gar nichts. Offiziell verboten, natürlich. Zeichnen Sie mir ein Geschenk.",
+    "en": "Form three: bribery. Without a small token of appreciation nothing moves here. Officially forbidden, of course. Draw me a gift.",
     "emotion": "suspicious",
     "actions": []
   },
@@ -242,8 +242,8 @@
   {
     "beat": "bribe.success",
     "id": "bribe.success.1",
-    "text": "Ich wurde selbstverständlich nicht bestochen. Formular drei: genehmigt. Rein zufällig.",
-    "en": "I was of course not bribed. Form three: approved. Purely by coincidence.",
+    "text": "Ich wurde nicht bestochen. Formular drei: genehmigt. Rein zufällig.",
+    "en": "I was not bribed. Form three: approved. Purely by coincidence.",
     "emotion": "annoyed",
     "actions": [
       "stamp_approved"
@@ -270,8 +270,8 @@
   {
     "beat": "form2.instruct",
     "id": "form2.instruct.1",
-    "text": "Formular eins, § 12: Lachverbot. Wer lacht, leidet nicht. Und wer nicht leidet, braucht auch keinen Ersatzzug. Schauen Sie auf Ihr Handy. Ich überwache jedes Gesicht.",
-    "en": "Form one, section 12: no laughing. Whoever laughs isn’t suffering. And whoever isn’t suffering doesn’t need a replacement train. Look at your phone. I am watching every face.",
+    "text": "Formular eins, § 12: Lachverbot. Wer lacht, leidet nicht – und braucht keinen Ersatzzug. Schauen Sie aufs Handy. Ich sehe jedes Gesicht.",
+    "en": "Form one, section 12: no laughing. Whoever laughs isn’t suffering – and needs no replacement train. Look at your phone. I see every face.",
     "emotion": "suspicious",
     "actions": []
   },
@@ -330,8 +330,8 @@
   {
     "beat": "form2.aside",
     "id": "form2.aside.1",
-    "text": "Ich stelle fest: Sie haben gemeinsam gelacht. Irrelevant. Wir machen trotzdem weiter.",
-    "en": "I note that you laughed together. Irrelevant. We carry on anyway.",
+    "text": "Ich stelle fest: Sie haben gemeinsam gelacht. Irrelevant.",
+    "en": "I note that you laughed together. Irrelevant.",
     "emotion": "cracking",
     "actions": []
   },
@@ -346,8 +346,8 @@
   {
     "beat": "form3.instruct",
     "id": "form3.instruct.1",
-    "text": "Letztes Formular. Laut Satzung ist das hier das Amt für Gute Laune. Ohne gute Laune keine Bearbeitung. Meine Grantigkeit liegt bei hundert Prozent. Bringen Sie sie runter. Gemeinsam. Mit echtem Lachen.",
-    "en": "Final form. According to the statutes, this is the Office of Good Mood. No good mood, no processing. My grumpiness is at one hundred percent. Bring it down. Together. With real laughter.",
+    "text": "Letztes Formular. Ohne gute Laune keine Bearbeitung. Meine Grantigkeit: hundert Prozent. Bringen Sie sie runter. Gemeinsam. Mit echtem Lachen.",
+    "en": "Final form. No good mood, no processing. My grumpiness: one hundred percent. Bring it down. Together. With real laughter.",
     "emotion": "suspicious",
     "actions": []
   },
@@ -390,8 +390,8 @@
   {
     "beat": "offer.declined",
     "id": "offer.declined.1",
-    "text": "Nicht? Sie lehnen ab? Ärgerlich. Sehr ärgerlich.",
-    "en": "No? You decline? Annoying. Very annoying.",
+    "text": "Nicht? Ärgerlich. Sehr ärgerlich.",
+    "en": "No? Annoying. Very annoying.",
     "emotion": "annoyed",
     "actions": []
   },
@@ -414,8 +414,8 @@
   {
     "beat": "offer.declined",
     "id": "offer.declined.4",
-    "text": "Ich vermerke: Angebot abgelehnt. Das wird Konsequenzen haben. Wahrscheinlich keine.",
-    "en": "Noted: offer declined. There will be consequences. Probably none.",
+    "text": "Vermerkt: abgelehnt. Das hat Konsequenzen. Wahrscheinlich keine.",
+    "en": "Noted: declined. There will be consequences. Probably none.",
     "emotion": "annoyed",
     "actions": []
   },
