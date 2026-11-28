@@ -7,7 +7,8 @@ import type { Action, Emotion, Phase, RoomStats, SayMsg, Step, SubStep } from '@
 export interface ScriptLine {
   beat: string;          // e.g. "form1.round1_result" (several lines may share a beat = variants)
   id: string;            // unique, e.g. "form1.round1_result.1" -> clip /clips/<id>.m4a (or .mp3)
-  text: string;
+  text: string;          // German (spoken + main subtitle)
+  en?: string;           // English subtitle (-> SayMsg.textEn)
   emotion: Emotion;
   actions: Action[];
 }
