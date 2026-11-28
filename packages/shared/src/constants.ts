@@ -14,7 +14,7 @@ export const ACTIVE_WINDOW_MS = 2000;
 export const IMPROV_COOLDOWN_MS = 8000;
 export const IMPROV_TIMEOUT_MS = 2500;
 /** v2: form1 is a single 10 s "grumpiest face" round (form1B unused). */
-export const DEMO_BUDGETS_MS = { form1A: 10000, form1B: 0, bribe: 30000, form2A: 14000, form2B: 8000, form3: 35000 };
+export const DEMO_BUDGETS_MS = { form1A: 10000, form1B: 0, bribe: 25000, form2A: 14000, form2B: 8000, form3: 30000 };
 export const SLICES = {
   form1: [100, 75], bribe: [75, 50], form2: [50, 30], form3: [30, 1], finale: [1, 0],
 } as const;

@@ -1,56 +1,56 @@
 {
   "intro.announce.1": {
     "file": "intro.announce.1.m4a",
-    "durationMs": 5802,
-    "text": "Sehr geehrte Fahrgäste: Wegen einer Störung im Betriebsablauf verspätet sich die S8 um sieben Minuten.",
+    "durationMs": 6476,
+    "text": "Sehr geehrte Fahrgäste. Wegen einer Störung im Betriebsablauf verspätet sich die S8 zum Flughafen um sieben Minuten.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "intro.hello.1": {
     "file": "intro.hello.1.m4a",
-    "durationMs": 5393,
-    "text": "Ab sofort zuständig: das Amt für Gute Laune. Oberamtsrat G.R.A.N.T., grüß Gott.",
+    "durationMs": 7231,
+    "text": "Hm? Was ist? Schon wieder eine Verspätung? Mei… mehr Arbeit. Na gut. Das Amt für Gute Laune übernimmt.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "intro.colleagues.1": {
     "file": "intro.colleagues.1.m4a",
-    "durationMs": 6125,
-    "text": "Ich bin, wie alle Kollegen, zutiefst unmotiviert. Anwesende Stadtmitarbeiter natürlich ausgenommen.",
+    "durationMs": 8339,
+    "text": "Oberamtsrat G.R.A.N.T., grüß Gott. Wie alle meine Kollegen bin ich zutiefst unmotiviert. Anwesende Mitarbeiter der Stadt München natürlich ausgenommen.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "intro.authority.1": {
     "file": "intro.authority.1.m4a",
-    "durationMs": 3130,
-    "text": "Ich könnte Ihnen einen Ersatzzug schicken. Ich will aber nicht.",
+    "durationMs": 4804,
+    "text": "Ich hätte die Befugnis, Ihnen einen Ersatzzug zu schicken. Ich habe aber keine Lust.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "intro.obliged.1": {
     "file": "intro.obliged.1.m4a",
-    "durationMs": 4004,
-    "text": "Leider muss ich Anträge annehmen. Vier Formulare. Los geht’s.",
+    "durationMs": 5931,
+    "text": "Leider muss ich laut Dienstvorschrift Anträge annehmen. Vier Formulare. Bringen wir es hinter uns.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form1.instruct.1": {
     "file": "form1.instruct.1.m4a",
-    "durationMs": 6487,
-    "text": "Formular eins: Leidensnachweis. Ersatzzüge nur für Leidende. Zeigen Sie mir Ihr grantigstes Gesicht!",
+    "durationMs": 8170,
+    "text": "Formular eins: Leidensnachweis. Einen Ersatzzug gibt es nur für Leute, die wirklich leiden. Zeigen Sie mir Ihr grantigstes Gesicht.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form1.go.1": {
     "file": "form1.go.1.m4a",
-    "durationMs": 1550,
-    "text": "Grantig schauen. Jetzt.",
+    "durationMs": 1477,
+    "text": "Und jetzt: grantig schauen!",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form1.success.1": {
     "file": "form1.success.1.m4a",
-    "durationMs": 3700,
-    "text": "Fast so grantig wie ich. Formular eins: genehmigt.",
+    "durationMs": 4468,
+    "text": "Respekt. Fast so grantig wie ich. Formular eins: genehmigt.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form1.fail.1": {
     "file": "form1.fail.1.m4a",
-    "durationMs": 4117,
-    "text": "Das nennen Sie grantig? Das ist ja fast fröhlich. Abgelehnt.",
+    "durationMs": 4051,
+    "text": "Das soll grantig sein? Das ist ja fast fröhlich. Abgelehnt.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form1.offer.1": {
@@ -61,68 +61,68 @@
   },
   "bribe.instruct.1": {
     "file": "bribe.instruct.1.m4a",
-    "durationMs": 6150,
-    "text": "Formular zwei: Bestechung. Streng verboten. Rein hypothetisch: Zeichnen Sie mir ein Geschenk.",
+    "durationMs": 7532,
+    "text": "Formular zwei: Bestechung. Streng verboten, natürlich. Rein hypothetisch: Zeichnen Sie mir doch ein kleines Geschenk.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "bribe.go.1": {
     "file": "bribe.go.1.m4a",
-    "durationMs": 1676,
-    "text": "Ich schaue weg. Zeichnen Sie.",
+    "durationMs": 1885,
+    "text": "Ich schau jetzt weg. Zeichnen Sie.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "bribe.react.beer.1": {
     "file": "bribe.react.beer.1.m4a",
-    "durationMs": 3399,
-    "text": "Eine Maß. Das ist keine Bestechung. Das ist Kultur.",
+    "durationMs": 3306,
+    "text": "Eine Maß. Das ist keine Bestechung, das ist Kultur.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "bribe.react.pretzel.1": {
     "file": "bribe.react.pretzel.1.m4a",
-    "durationMs": 2849,
-    "text": "Eine Brezn. Ich nehme sie. Als Beweismittel.",
+    "durationMs": 3430,
+    "text": "Eine Brezn. Die beschlagnahme ich. Als Beweismittel.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "bribe.react.sausage.1": {
     "file": "bribe.react.sausage.1.m4a",
-    "durationMs": 2969,
-    "text": "Eine Weißwurst. Nach zwölf Uhr? Mutig.",
+    "durationMs": 3003,
+    "text": "Eine Weißwurst. Nach zwölf Uhr? Gewagt.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "bribe.react.coffee.1": {
     "file": "bribe.react.coffee.1.m4a",
-    "durationMs": 2830,
-    "text": "Kaffee. Sie wissen, wie man mit Beamten redet.",
+    "durationMs": 2923,
+    "text": "Kaffee. Sie wissen, wie man mit Beamten umgeht.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "bribe.react.cake.1": {
     "file": "bribe.react.cake.1.m4a",
-    "durationMs": 2689,
-    "text": "Kuchen. Ich verbuche das als Sachspende.",
+    "durationMs": 2538,
+    "text": "Kuchen. Wird als Sachspende verbucht.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "bribe.react.heart.1": {
     "file": "bribe.react.heart.1.m4a",
-    "durationMs": 3127,
-    "text": "Ein Herz? Für mich? Das ist nicht vorgesehen.",
+    "durationMs": 3371,
+    "text": "Ein Herz? Für mich? Dafür gibt es kein Formular.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "bribe.react.flower.1": {
     "file": "bribe.react.flower.1.m4a",
     "durationMs": 2681,
-    "text": "Blumen. Die stelle ich neben das Faxgerät.",
+    "text": "Blumen. Die stell ich neben das Faxgerät.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "bribe.react.dog.1": {
     "file": "bribe.react.dog.1.m4a",
-    "durationMs": 2899,
-    "text": "Ein Dackel. Ich bin nicht gerührt. Nur allergisch.",
+    "durationMs": 2945,
+    "text": "Ein Dackel. Ich bin nicht gerührt. Ich bin allergisch.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "bribe.react.money.1": {
     "file": "bribe.react.money.1.m4a",
-    "durationMs": 2376,
-    "text": "Bargeld? Wie plump. Und wie viel?",
+    "durationMs": 2167,
+    "text": "Bargeld? Wie plump. … Wie viel?",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "bribe.react.fax.1": {
@@ -133,20 +133,20 @@
   },
   "bribe.react.sun.1": {
     "file": "bribe.react.sun.1.m4a",
-    "durationMs": 2249,
-    "text": "Eine Sonne. Ich bevorzuge Neonröhren.",
+    "durationMs": 2075,
+    "text": "Eine Sonne. Ich bevorzuge Neonlicht.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "bribe.react.train.1": {
     "file": "bribe.react.train.1.m4a",
-    "durationMs": 2364,
-    "text": "Ein Zug. Sehr witzig. Wirklich.",
+    "durationMs": 2899,
+    "text": "Ein Zug. Sehr witzig. Wirklich sehr witzig.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "bribe.react.car.1": {
     "file": "bribe.react.car.1.m4a",
-    "durationMs": 3258,
-    "text": "Ein Auto. Einen Parkplatz haben Sie nicht beantragt.",
+    "durationMs": 3549,
+    "text": "Ein Auto. Haben Sie dafür einen Parkausweis beantragt?",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "bribe.react.house.1": {
@@ -157,14 +157,14 @@
   },
   "bribe.react.smiley.1": {
     "file": "bribe.react.smiley.1.m4a",
-    "durationMs": 2910,
-    "text": "Ein Smiley. Unverschämt fröhlich. Vermerkt.",
+    "durationMs": 3479,
+    "text": "Ein Smiley. Unverschämt gut gelaunt. Wird vermerkt.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "bribe.react.unknown.1": {
     "file": "bribe.react.unknown.1.m4a",
-    "durationMs": 2541,
-    "text": "Was auch immer das ist. Ich nehme es trotzdem.",
+    "durationMs": 2680,
+    "text": "Was auch immer das sein soll. Ich nehme es trotzdem.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "bribe.react.unknown.2": {
@@ -175,14 +175,14 @@
   },
   "bribe.success.1": {
     "file": "bribe.success.1.m4a",
-    "durationMs": 3353,
-    "text": "Ich wurde nicht bestochen. Genehmigt. Rein zufällig.",
+    "durationMs": 5687,
+    "text": "Ich wurde selbstverständlich nicht bestochen. Formular zwei: genehmigt. Rein zufällig.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "bribe.fail.1": {
     "file": "bribe.fail.1.m4a",
-    "durationMs": 3273,
-    "text": "Nichts? Nicht mal eine Brezn? Abgelehnt.",
+    "durationMs": 3354,
+    "text": "Nichts? Nicht einmal eine Brezn? Abgelehnt.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "bribe.offer.1": {
@@ -193,14 +193,14 @@
   },
   "form2.instruct.1": {
     "file": "form2.instruct.1.m4a",
-    "durationMs": 5778,
-    "text": "Formular drei, §12: Lachverbot. Schauen Sie aufs Handy. Keine Miene verziehen!",
+    "durationMs": 7961,
+    "text": "Formular drei, § 12: Lachen ist während der Amtshandlung verboten. Schauen Sie auf Ihr Handy. Keine Miene verziehen.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form2.joke1.1": {
     "file": "form2.joke1.1.m4a",
-    "durationMs": 4039,
-    "text": "Warum ist der Beamte nicht über die Straße gegangen? Nicht zuständig.",
+    "durationMs": 4341,
+    "text": "Warum ist der Beamte nicht über die Straße gegangen? Er war nicht zuständig.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form2.joke2.1": {
@@ -211,20 +211,20 @@
   },
   "form2.joke3.1": {
     "file": "form2.joke3.1.m4a",
-    "durationMs": 4903,
-    "text": "Ich habe einmal einen Antrag in einer Woche bearbeitet. Es gab ein Disziplinarverfahren.",
+    "durationMs": 5437,
+    "text": "Ich habe einmal einen Antrag in nur einer Woche bearbeitet. Seitdem läuft ein Disziplinarverfahren.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form2.stepB.1": {
     "file": "form2.stepB.1.m4a",
-    "durationMs": 3679,
-    "text": "Jetzt schauen Sie Ihrem Nachbarn tief in die Augen. Nicht lachen.",
+    "durationMs": 4879,
+    "text": "Und jetzt schauen Sie Ihrem Nachbarn tief in die Augen. Zehn Sekunden. Nicht lachen.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form2.fail.1": {
     "file": "form2.fail.1.m4a",
-    "durationMs": 3339,
-    "text": "Verstöße überall. Formular drei: abgelehnt.",
+    "durationMs": 4352,
+    "text": "Wie erwartet: Verstöße überall. Formular drei: abgelehnt.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form2.success.1": {
@@ -235,26 +235,26 @@
   },
   "form2.aside.1": {
     "file": "form2.aside.1.m4a",
-    "durationMs": 4062,
-    "text": "Sie haben zusammen gelacht. Irrelevant. Meine Laune ist unbeeinflusst.",
+    "durationMs": 6047,
+    "text": "Ich stelle fest: Sie haben gemeinsam gelacht. Irrelevant. Meine Laune ist davon völlig unbeeinflusst.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form2.offer.1": {
     "file": "form2.offer.1.m4a",
-    "durationMs": 2889,
-    "text": "Neues Angebot: ein Tretboot. Auf der Isar.",
+    "durationMs": 4270,
+    "text": "Neues Angebot: ein Tretboot. Auf der Isar. Treten müssen Sie selbst.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form3.instruct.1": {
     "file": "form3.instruct.1.m4a",
-    "durationMs": 5408,
-    "text": "Letztes Formular. Das hier ist leider das Amt für Gute Laune. Also: Lächeln. Aber echt!",
+    "durationMs": 5966,
+    "text": "Letztes Formular. Das hier ist leider das Amt für Gute Laune. Also: Lächeln Sie. Aber bitte echt.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form3.go.1": {
     "file": "form3.go.1.m4a",
-    "durationMs": 2006,
-    "text": "Lächeln. Das ist eine Anordnung.",
+    "durationMs": 2343,
+    "text": "Lächeln. Das ist eine dienstliche Anordnung.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form3.offer.1": {
@@ -265,68 +265,68 @@
   },
   "form3.success.1": {
     "file": "form3.success.1.m4a",
-    "durationMs": 2609,
-    "text": "Na gut. Formular vier: genehmigt.",
+    "durationMs": 2645,
+    "text": "Na schön. Formular vier: genehmigt.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form3.fail.1": {
     "file": "form3.fail.1.m4a",
-    "durationMs": 4751,
-    "text": "Unglaubwürdig. Abgelehnt. Aber meine Laune ist… seltsam unbeeinflusst.",
+    "durationMs": 4539,
+    "text": "Nicht überzeugend. Abgelehnt. Obwohl… meine Laune ist irgendwie… anders.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "finale.detector.1": {
     "file": "finale.detector.1.m4a",
-    "durationMs": 3955,
-    "text": "Moment. Das System erkennt ein echtes Lächeln… am Schalter.",
+    "durationMs": 3839,
+    "text": "Moment. Das System meldet ein echtes Lächeln… am Schalter.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "finale.malfunction.1": {
     "file": "finale.malfunction.1.m4a",
-    "durationMs": 1423,
-    "text": "Das ist eine Fehlfunktion.",
+    "durationMs": 2596,
+    "text": "Das ist… eine Fehlfunktion. Eindeutig.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "finale.confession.1": {
     "file": "finale.confession.1.m4a",
-    "durationMs": 6047,
-    "text": "Gut. Sie haben gewonnen. Ehrlich: Einen Ersatzzug gab es nie. Unser Faxgerät geht nicht mal.",
+    "durationMs": 7132,
+    "text": "Also gut. Sie haben gewonnen. Ganz ehrlich: Einen Ersatzzug gab es nie. Unser Faxgerät funktioniert nicht einmal.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "finale.friends.1": {
     "file": "finale.friends.1.m4a",
-    "durationMs": 4592,
-    "text": "Aber schauen Sie sich um. Vor sieben Minuten waren Sie Fremde. Gar nicht so schlecht.",
+    "durationMs": 6148,
+    "text": "Aber schauen Sie sich mal um. Vor sieben Minuten waren Sie sich alle fremd. Das ist… gar nicht so schlecht.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "finale.delete.1": {
     "file": "finale.delete.1.m4a",
-    "durationMs": 2780,
-    "text": "Dieses Lächeln war nicht genehmigt. Es wird gelöscht.",
+    "durationMs": 4905,
+    "text": "Dieses Lächeln war nicht genehmigt. Ich lösche es. Gleich. Nach Feierabend.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "arrival.train.1": {
     "file": "arrival.train.1.m4a",
-    "durationMs": 6152,
-    "text": "Die S8 fährt ein. Wie versprochen: Ihr Zug. Gut, es ist derselbe. Aber trotzdem. Servus!",
+    "durationMs": 6884,
+    "text": "Die S8 zum Flughafen fährt ein. Wie versprochen: Ihr Zug. Na gut, es ist derselbe. Aber immerhin. Servus!",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "lobby.idle.1": {
     "file": "lobby.idle.1.m4a",
-    "durationMs": 4129,
-    "text": "Das Amt ist geöffnet. Bitte QR-Code scannen und eine Nummer ziehen.",
+    "durationMs": 4384,
+    "text": "Das Amt ist geöffnet. Bitte scannen Sie den Code und ziehen Sie eine Nummer.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "lobby.idle.2": {
     "file": "lobby.idle.2.m4a",
-    "durationMs": 4052,
-    "text": "Öffnungszeiten: ab jetzt bis zu meinem Feierabend. Also bald.",
+    "durationMs": 4272,
+    "text": "Öffnungszeiten: ab sofort bis zu meinem Feierabend. Also nicht lange.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "canned.player_joined.1": {
     "file": "canned.player_joined.1.m4a",
-    "durationMs": 3587,
-    "text": "Noch ein Antragsteller. Wunderbar. Bitte eine Nummer ziehen.",
+    "durationMs": 3436,
+    "text": "Noch ein Antragsteller. Wunderbar. Nummer ziehen, bitte.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "canned.player_joined.2": {
@@ -337,26 +337,26 @@
   },
   "canned.player_joined.3": {
     "file": "canned.player_joined.3.m4a",
-    "durationMs": 2122,
-    "text": "Willkommen. Senken Sie Ihre Erwartungen.",
+    "durationMs": 2389,
+    "text": "Willkommen. Bitte senken Sie Ihre Erwartungen.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "canned.fake_smile.1": {
     "file": "canned.fake_smile.1.m4a",
-    "durationMs": 3593,
-    "text": "Dieses Lächeln käme nicht mal durch die Kfz-Zulassungsstelle.",
+    "durationMs": 3967,
+    "text": "Mit diesem Lächeln kommen Sie nicht mal durch die Kfz-Zulassungsstelle.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "canned.fake_smile.2": {
     "file": "canned.fake_smile.2.m4a",
-    "durationMs": 2538,
-    "text": "Ich kenne Strafzettel, die herzlicher lächeln.",
+    "durationMs": 2375,
+    "text": "Ich kenne Strafzettel, die freundlicher schauen.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "canned.fake_smile.3": {
     "file": "canned.fake_smile.3.m4a",
-    "durationMs": 4268,
-    "text": "Falsches Lächeln erkannt. Vermerkt. In dreifacher Ausfertigung.",
+    "durationMs": 4570,
+    "text": "Falsches Lächeln erkannt. Wird vermerkt. In dreifacher Ausfertigung.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "canned.grumpy_face.1": {
@@ -367,8 +367,8 @@
   },
   "canned.grumpy_face.2": {
     "file": "canned.grumpy_face.2.m4a",
-    "durationMs": 2112,
-    "text": "So grantig. Ich bin fast stolz.",
+    "durationMs": 2727,
+    "text": "So grantig. Ich bin fast ein bisschen stolz.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "canned.grumpy_face.3": {
@@ -379,14 +379,14 @@
   },
   "canned.bribe_received.1": {
     "file": "canned.bribe_received.1.m4a",
-    "durationMs": 2710,
-    "text": "Eingegangen. Ich prüfe das. Gründlich.",
+    "durationMs": 2547,
+    "text": "Eingegangen. Wird geprüft. Gründlich.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "canned.bribe_received.2": {
     "file": "canned.bribe_received.2.m4a",
-    "durationMs": 2600,
-    "text": "Das kommt in die Akte. Und auf meinen Schreibtisch.",
+    "durationMs": 2867,
+    "text": "Das kommt in die Akte. Und dann auf meinen Schreibtisch.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "canned.bribe_received.3": {
@@ -397,8 +397,8 @@
   },
   "canned.room_silent.1": {
     "file": "canned.room_silent.1.m4a",
-    "durationMs": 3028,
-    "text": "Ich sehe hier kein Engagement. Strengen Sie sich an.",
+    "durationMs": 2018,
+    "text": "Ich sehe hier keinerlei Engagement.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "canned.room_silent.2": {
@@ -409,14 +409,14 @@
   },
   "canned.laugh_violation.1": {
     "file": "canned.laugh_violation.1.m4a",
-    "durationMs": 3585,
-    "text": "Jemand hat gelacht. Vermerkt. In dreifacher Ausfertigung.",
+    "durationMs": 4353,
+    "text": "Da hat jemand gelacht. Wird vermerkt. In dreifacher Ausfertigung.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "canned.laugh_violation.2": {
     "file": "canned.laugh_violation.2.m4a",
     "durationMs": 2319,
-    "text": "§12. Ich habe Sie gewarnt.",
+    "text": "§ 12. Ich habe Sie gewarnt.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "canned.form_progress.1": {

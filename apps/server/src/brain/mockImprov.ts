@@ -66,7 +66,7 @@ const TEMPLATES: Record<BrainEvent['type'], Tpl[]> = {
     (s) => [`Verstoß Nummer ${Math.max(1, s.room.violations)}. Paragraf zwölf ist kein Vorschlag.`, `Violation number ${Math.max(1, s.room.violations)}. Section twelve is not a suggestion.`],
     () => ['Das habe ich gesehen. Das Faxgerät auch.', 'I saw that. So did the fax machine.'],
     () => ['Lachen erkannt. Das kommt in Ihre Akte.', 'Laughter detected. This goes in your file.'],
-    (s) => [`${Math.max(1, s.room.laughing)} lachen. In meinem Amt. Unerhört.`, `${Math.max(1, s.room.laughing)} of you laughing. In my office. Outrageous.`],
+    (s) => [`Gelächter in meinem Amt. Unerhört.`, `${Math.max(1, s.room.laughing)} of you laughing. In my office. Outrageous.`],
   ],
   form_progress: [
     (_s, e) => [`${n(e.detail?.percent, 50)} Prozent. Gewöhnen Sie sich nicht daran.`, `${n(e.detail?.percent, 50)} percent. Don't get used to it.`],

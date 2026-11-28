@@ -2,8 +2,8 @@
   {
     "beat": "intro.announce",
     "id": "intro.announce.1",
-    "text": "Sehr geehrte Fahrgäste: Wegen einer Störung im Betriebsablauf verspätet sich die S8 um sieben Minuten.",
-    "en": "Dear passengers: due to an operational disruption, the S8 is delayed by seven minutes.",
+    "text": "Sehr geehrte Fahrgäste. Wegen einer Störung im Betriebsablauf verspätet sich die S8 zum Flughafen um sieben Minuten.",
+    "en": "Dear passengers. Due to an operational disruption, the S8 to the airport is delayed by seven minutes.",
     "emotion": "neutral",
     "actions": [
       "gong"
@@ -12,32 +12,32 @@
   {
     "beat": "intro.hello",
     "id": "intro.hello.1",
-    "text": "Ab sofort zuständig: das Amt für Gute Laune. Oberamtsrat G.R.A.N.T., grüß Gott.",
-    "en": "Now in charge: the Office of Good Mood. Senior Official G.R.A.N.T., good day.",
-    "emotion": "neutral",
+    "text": "Hm? Was ist? Schon wieder eine Verspätung? Mei… mehr Arbeit. Na gut. Das Amt für Gute Laune übernimmt.",
+    "en": "Hm? What? Another delay? Oh well… more work. Fine. The Office of Good Mood is taking over.",
+    "emotion": "annoyed",
     "actions": []
   },
   {
     "beat": "intro.colleagues",
     "id": "intro.colleagues.1",
-    "text": "Ich bin, wie alle Kollegen, zutiefst unmotiviert. Anwesende Stadtmitarbeiter natürlich ausgenommen.",
-    "en": "Like all my colleagues, I am deeply unmotivated. Present city employees excepted, of course.",
+    "text": "Oberamtsrat G.R.A.N.T., grüß Gott. Wie alle meine Kollegen bin ich zutiefst unmotiviert. Anwesende Mitarbeiter der Stadt München natürlich ausgenommen.",
+    "en": "Senior Official G.R.A.N.T., good day. Like all my colleagues, I am deeply unmotivated. Present City of Munich employees excepted, of course.",
     "emotion": "smug",
     "actions": []
   },
   {
     "beat": "intro.authority",
     "id": "intro.authority.1",
-    "text": "Ich könnte Ihnen einen Ersatzzug schicken. Ich will aber nicht.",
-    "en": "I could send you a replacement train. I just don’t want to.",
+    "text": "Ich hätte die Befugnis, Ihnen einen Ersatzzug zu schicken. Ich habe aber keine Lust.",
+    "en": "I would have the authority to send you a replacement train. I just don’t feel like it.",
     "emotion": "smug",
     "actions": []
   },
   {
     "beat": "intro.obliged",
     "id": "intro.obliged.1",
-    "text": "Leider muss ich Anträge annehmen. Vier Formulare. Los geht’s.",
-    "en": "Sadly, I have to accept applications. Four forms. Here we go.",
+    "text": "Leider muss ich laut Dienstvorschrift Anträge annehmen. Vier Formulare. Bringen wir es hinter uns.",
+    "en": "Sadly, regulations say I must accept applications. Four forms. Let’s get it over with.",
     "emotion": "annoyed",
     "actions": [
       "fax"
@@ -46,24 +46,24 @@
   {
     "beat": "form1.instruct",
     "id": "form1.instruct.1",
-    "text": "Formular eins: Leidensnachweis. Ersatzzüge nur für Leidende. Zeigen Sie mir Ihr grantigstes Gesicht!",
-    "en": "Form one: proof of suffering. Replacement trains for the suffering only. Show me your grumpiest face!",
+    "text": "Formular eins: Leidensnachweis. Einen Ersatzzug gibt es nur für Leute, die wirklich leiden. Zeigen Sie mir Ihr grantigstes Gesicht.",
+    "en": "Form one: proof of suffering. Replacement trains are only for people who truly suffer. Show me your grumpiest face.",
     "emotion": "annoyed",
     "actions": []
   },
   {
     "beat": "form1.go",
     "id": "form1.go.1",
-    "text": "Grantig schauen. Jetzt.",
-    "en": "Look grumpy. Now.",
+    "text": "Und jetzt: grantig schauen!",
+    "en": "And now: look grumpy!",
     "emotion": "neutral",
     "actions": []
   },
   {
     "beat": "form1.success",
     "id": "form1.success.1",
-    "text": "Fast so grantig wie ich. Formular eins: genehmigt.",
-    "en": "Almost as grumpy as me. Form one: approved.",
+    "text": "Respekt. Fast so grantig wie ich. Formular eins: genehmigt.",
+    "en": "Respect. Almost as grumpy as me. Form one: approved.",
     "emotion": "annoyed",
     "actions": [
       "stamp_approved"
@@ -72,8 +72,8 @@
   {
     "beat": "form1.fail",
     "id": "form1.fail.1",
-    "text": "Das nennen Sie grantig? Das ist ja fast fröhlich. Abgelehnt.",
-    "en": "You call that grumpy? That’s practically cheerful. Rejected.",
+    "text": "Das soll grantig sein? Das ist ja fast fröhlich. Abgelehnt.",
+    "en": "That’s supposed to be grumpy? That’s practically cheerful. Rejected.",
     "emotion": "smug",
     "actions": [
       "stamp_rejected"
@@ -83,78 +83,78 @@
     "beat": "form1.offer",
     "id": "form1.offer.1",
     "text": "Gegenangebot: ein E-Scooter. Für alle. Abwechselnd.",
-    "en": "Counter-offer: one e-scooter. For everyone. Take turns.",
+    "en": "Counter-offer: one e-scooter. For all of you. Take turns.",
     "emotion": "smug",
     "actions": []
   },
   {
     "beat": "bribe.instruct",
     "id": "bribe.instruct.1",
-    "text": "Formular zwei: Bestechung. Streng verboten. Rein hypothetisch: Zeichnen Sie mir ein Geschenk.",
-    "en": "Form two: bribery. Strictly forbidden. Purely hypothetically: draw me a gift.",
+    "text": "Formular zwei: Bestechung. Streng verboten, natürlich. Rein hypothetisch: Zeichnen Sie mir doch ein kleines Geschenk.",
+    "en": "Form two: bribery. Strictly forbidden, of course. Purely hypothetically: why not draw me a little gift?",
     "emotion": "suspicious",
     "actions": []
   },
   {
     "beat": "bribe.go",
     "id": "bribe.go.1",
-    "text": "Ich schaue weg. Zeichnen Sie.",
-    "en": "I’m looking away. Draw.",
+    "text": "Ich schau jetzt weg. Zeichnen Sie.",
+    "en": "I’m looking away now. Draw.",
     "emotion": "neutral",
     "actions": []
   },
   {
     "beat": "bribe.react.beer",
     "id": "bribe.react.beer.1",
-    "text": "Eine Maß. Das ist keine Bestechung. Das ist Kultur.",
-    "en": "A litre of beer. That’s not bribery. That’s culture.",
+    "text": "Eine Maß. Das ist keine Bestechung, das ist Kultur.",
+    "en": "A litre of beer. That’s not bribery, that’s culture.",
     "emotion": "cracking",
     "actions": []
   },
   {
     "beat": "bribe.react.pretzel",
     "id": "bribe.react.pretzel.1",
-    "text": "Eine Brezn. Ich nehme sie. Als Beweismittel.",
-    "en": "A pretzel. I’ll take it. As evidence.",
+    "text": "Eine Brezn. Die beschlagnahme ich. Als Beweismittel.",
+    "en": "A pretzel. I’m confiscating it. As evidence.",
     "emotion": "cracking",
     "actions": []
   },
   {
     "beat": "bribe.react.sausage",
     "id": "bribe.react.sausage.1",
-    "text": "Eine Weißwurst. Nach zwölf Uhr? Mutig.",
-    "en": "A white sausage. After noon? Bold.",
+    "text": "Eine Weißwurst. Nach zwölf Uhr? Gewagt.",
+    "en": "A white sausage. After noon? Daring.",
     "emotion": "smug",
     "actions": []
   },
   {
     "beat": "bribe.react.coffee",
     "id": "bribe.react.coffee.1",
-    "text": "Kaffee. Sie wissen, wie man mit Beamten redet.",
-    "en": "Coffee. You know how to talk to civil servants.",
+    "text": "Kaffee. Sie wissen, wie man mit Beamten umgeht.",
+    "en": "Coffee. You know how to handle civil servants.",
     "emotion": "cracking",
     "actions": []
   },
   {
     "beat": "bribe.react.cake",
     "id": "bribe.react.cake.1",
-    "text": "Kuchen. Ich verbuche das als Sachspende.",
-    "en": "Cake. I’ll book that as a donation in kind.",
+    "text": "Kuchen. Wird als Sachspende verbucht.",
+    "en": "Cake. Booked as a donation in kind.",
     "emotion": "smug",
     "actions": []
   },
   {
     "beat": "bribe.react.heart",
     "id": "bribe.react.heart.1",
-    "text": "Ein Herz? Für mich? Das ist nicht vorgesehen.",
-    "en": "A heart? For me? That is not provided for.",
+    "text": "Ein Herz? Für mich? Dafür gibt es kein Formular.",
+    "en": "A heart? For me? There’s no form for that.",
     "emotion": "cracking",
     "actions": []
   },
   {
     "beat": "bribe.react.flower",
     "id": "bribe.react.flower.1",
-    "text": "Blumen. Die stelle ich neben das Faxgerät.",
+    "text": "Blumen. Die stell ich neben das Faxgerät.",
     "en": "Flowers. I’ll put them next to the fax machine.",
     "emotion": "cracking",
     "actions": []
@@ -162,16 +162,16 @@
   {
     "beat": "bribe.react.dog",
     "id": "bribe.react.dog.1",
-    "text": "Ein Dackel. Ich bin nicht gerührt. Nur allergisch.",
-    "en": "A dachshund. I’m not moved. Just allergic.",
+    "text": "Ein Dackel. Ich bin nicht gerührt. Ich bin allergisch.",
+    "en": "A dachshund. I’m not touched. I’m allergic.",
     "emotion": "cracking",
     "actions": []
   },
   {
     "beat": "bribe.react.money",
     "id": "bribe.react.money.1",
-    "text": "Bargeld? Wie plump. Und wie viel?",
-    "en": "Cash? How crude. And how much?",
+    "text": "Bargeld? Wie plump. … Wie viel?",
+    "en": "Cash? How crude. … How much?",
     "emotion": "suspicious",
     "actions": []
   },
@@ -186,24 +186,24 @@
   {
     "beat": "bribe.react.sun",
     "id": "bribe.react.sun.1",
-    "text": "Eine Sonne. Ich bevorzuge Neonröhren.",
-    "en": "A sun. I prefer fluorescent tubes.",
+    "text": "Eine Sonne. Ich bevorzuge Neonlicht.",
+    "en": "A sun. I prefer fluorescent light.",
     "emotion": "annoyed",
     "actions": []
   },
   {
     "beat": "bribe.react.train",
     "id": "bribe.react.train.1",
-    "text": "Ein Zug. Sehr witzig. Wirklich.",
-    "en": "A train. Very funny. Really.",
+    "text": "Ein Zug. Sehr witzig. Wirklich sehr witzig.",
+    "en": "A train. Very funny. Really very funny.",
     "emotion": "annoyed",
     "actions": []
   },
   {
     "beat": "bribe.react.car",
     "id": "bribe.react.car.1",
-    "text": "Ein Auto. Einen Parkplatz haben Sie nicht beantragt.",
-    "en": "A car. You haven’t applied for a parking space.",
+    "text": "Ein Auto. Haben Sie dafür einen Parkausweis beantragt?",
+    "en": "A car. Did you apply for a parking permit?",
     "emotion": "smug",
     "actions": []
   },
@@ -218,16 +218,16 @@
   {
     "beat": "bribe.react.smiley",
     "id": "bribe.react.smiley.1",
-    "text": "Ein Smiley. Unverschämt fröhlich. Vermerkt.",
-    "en": "A smiley. Outrageously cheerful. Noted.",
+    "text": "Ein Smiley. Unverschämt gut gelaunt. Wird vermerkt.",
+    "en": "A smiley. Outrageously cheerful. Duly noted.",
     "emotion": "suspicious",
     "actions": []
   },
   {
     "beat": "bribe.react.unknown",
     "id": "bribe.react.unknown.1",
-    "text": "Was auch immer das ist. Ich nehme es trotzdem.",
-    "en": "Whatever that is. I’ll take it anyway.",
+    "text": "Was auch immer das sein soll. Ich nehme es trotzdem.",
+    "en": "Whatever that is supposed to be. I’ll take it anyway.",
     "emotion": "suspicious",
     "actions": []
   },
@@ -242,8 +242,8 @@
   {
     "beat": "bribe.success",
     "id": "bribe.success.1",
-    "text": "Ich wurde nicht bestochen. Genehmigt. Rein zufällig.",
-    "en": "I was not bribed. Approved. Purely by coincidence.",
+    "text": "Ich wurde selbstverständlich nicht bestochen. Formular zwei: genehmigt. Rein zufällig.",
+    "en": "I was of course not bribed. Form two: approved. Purely by coincidence.",
     "emotion": "annoyed",
     "actions": [
       "stamp_approved"
@@ -252,7 +252,7 @@
   {
     "beat": "bribe.fail",
     "id": "bribe.fail.1",
-    "text": "Nichts? Nicht mal eine Brezn? Abgelehnt.",
+    "text": "Nichts? Nicht einmal eine Brezn? Abgelehnt.",
     "en": "Nothing? Not even a pretzel? Rejected.",
     "emotion": "smug",
     "actions": [
@@ -270,16 +270,16 @@
   {
     "beat": "form2.instruct",
     "id": "form2.instruct.1",
-    "text": "Formular drei, §12: Lachverbot. Schauen Sie aufs Handy. Keine Miene verziehen!",
-    "en": "Form three, section 12: no laughing. Look at your phone. Keep a straight face!",
+    "text": "Formular drei, § 12: Lachen ist während der Amtshandlung verboten. Schauen Sie auf Ihr Handy. Keine Miene verziehen.",
+    "en": "Form three, section 12: laughing during official proceedings is prohibited. Look at your phone. Keep a straight face.",
     "emotion": "suspicious",
     "actions": []
   },
   {
     "beat": "form2.joke1",
     "id": "form2.joke1.1",
-    "text": "Warum ist der Beamte nicht über die Straße gegangen? Nicht zuständig.",
-    "en": "Why didn’t the civil servant cross the road? Not his department.",
+    "text": "Warum ist der Beamte nicht über die Straße gegangen? Er war nicht zuständig.",
+    "en": "Why didn’t the civil servant cross the road? It wasn’t his department.",
     "emotion": "neutral",
     "actions": []
   },
@@ -294,24 +294,24 @@
   {
     "beat": "form2.joke3",
     "id": "form2.joke3.1",
-    "text": "Ich habe einmal einen Antrag in einer Woche bearbeitet. Es gab ein Disziplinarverfahren.",
-    "en": "I once processed an application within a week. There were disciplinary proceedings.",
+    "text": "Ich habe einmal einen Antrag in nur einer Woche bearbeitet. Seitdem läuft ein Disziplinarverfahren.",
+    "en": "I once processed an application in just one week. There’s been a disciplinary procedure ever since.",
     "emotion": "neutral",
     "actions": []
   },
   {
     "beat": "form2.stepB",
     "id": "form2.stepB.1",
-    "text": "Jetzt schauen Sie Ihrem Nachbarn tief in die Augen. Nicht lachen.",
-    "en": "Now look deep into your neighbour’s eyes. Don’t laugh.",
+    "text": "Und jetzt schauen Sie Ihrem Nachbarn tief in die Augen. Zehn Sekunden. Nicht lachen.",
+    "en": "Now look deep into your neighbour’s eyes. Ten seconds. Don’t laugh.",
     "emotion": "suspicious",
     "actions": []
   },
   {
     "beat": "form2.fail",
     "id": "form2.fail.1",
-    "text": "Verstöße überall. Formular drei: abgelehnt.",
-    "en": "Violations everywhere. Form three: rejected.",
+    "text": "Wie erwartet: Verstöße überall. Formular drei: abgelehnt.",
+    "en": "As expected: violations everywhere. Form three: rejected.",
     "emotion": "smug",
     "actions": [
       "stamp_rejected"
@@ -330,32 +330,32 @@
   {
     "beat": "form2.aside",
     "id": "form2.aside.1",
-    "text": "Sie haben zusammen gelacht. Irrelevant. Meine Laune ist unbeeinflusst.",
-    "en": "You laughed together. Irrelevant. My mood is unaffected.",
+    "text": "Ich stelle fest: Sie haben gemeinsam gelacht. Irrelevant. Meine Laune ist davon völlig unbeeinflusst.",
+    "en": "I note that you laughed together. Irrelevant. My mood is completely unaffected.",
     "emotion": "cracking",
     "actions": []
   },
   {
     "beat": "form2.offer",
     "id": "form2.offer.1",
-    "text": "Neues Angebot: ein Tretboot. Auf der Isar.",
-    "en": "New offer: a pedal boat. On the Isar.",
+    "text": "Neues Angebot: ein Tretboot. Auf der Isar. Treten müssen Sie selbst.",
+    "en": "New offer: a pedal boat. On the Isar. You pedal yourselves.",
     "emotion": "smug",
     "actions": []
   },
   {
     "beat": "form3.instruct",
     "id": "form3.instruct.1",
-    "text": "Letztes Formular. Das hier ist leider das Amt für Gute Laune. Also: Lächeln. Aber echt!",
-    "en": "Final form. This is, regrettably, the Office of Good Mood. So: smile. Genuinely!",
+    "text": "Letztes Formular. Das hier ist leider das Amt für Gute Laune. Also: Lächeln Sie. Aber bitte echt.",
+    "en": "Final form. This is, regrettably, the Office of Good Mood. So: smile. But genuinely, please.",
     "emotion": "suspicious",
     "actions": []
   },
   {
     "beat": "form3.go",
     "id": "form3.go.1",
-    "text": "Lächeln. Das ist eine Anordnung.",
-    "en": "Smile. That is an order.",
+    "text": "Lächeln. Das ist eine dienstliche Anordnung.",
+    "en": "Smile. That is an official order.",
     "emotion": "annoyed",
     "actions": []
   },
@@ -370,7 +370,7 @@
   {
     "beat": "form3.success",
     "id": "form3.success.1",
-    "text": "Na gut. Formular vier: genehmigt.",
+    "text": "Na schön. Formular vier: genehmigt.",
     "en": "Fine. Form four: approved.",
     "emotion": "annoyed",
     "actions": [
@@ -380,8 +380,8 @@
   {
     "beat": "form3.fail",
     "id": "form3.fail.1",
-    "text": "Unglaubwürdig. Abgelehnt. Aber meine Laune ist… seltsam unbeeinflusst.",
-    "en": "Unconvincing. Rejected. But my mood is… strangely unaffected.",
+    "text": "Nicht überzeugend. Abgelehnt. Obwohl… meine Laune ist irgendwie… anders.",
+    "en": "Unconvincing. Rejected. Although… my mood is somehow… different.",
     "emotion": "cracking",
     "actions": [
       "stamp_rejected"
@@ -390,16 +390,16 @@
   {
     "beat": "finale.detector",
     "id": "finale.detector.1",
-    "text": "Moment. Das System erkennt ein echtes Lächeln… am Schalter.",
-    "en": "One moment. The system detects a genuine smile… at the counter.",
+    "text": "Moment. Das System meldet ein echtes Lächeln… am Schalter.",
+    "en": "One moment. The system reports a genuine smile… at the counter.",
     "emotion": "cracking",
     "actions": []
   },
   {
     "beat": "finale.malfunction",
     "id": "finale.malfunction.1",
-    "text": "Das ist eine Fehlfunktion.",
-    "en": "That is a malfunction.",
+    "text": "Das ist… eine Fehlfunktion. Eindeutig.",
+    "en": "That is… a malfunction. Clearly.",
     "emotion": "annoyed",
     "actions": [
       "self_stamp"
@@ -408,8 +408,8 @@
   {
     "beat": "finale.confession",
     "id": "finale.confession.1",
-    "text": "Gut. Sie haben gewonnen. Ehrlich: Einen Ersatzzug gab es nie. Unser Faxgerät geht nicht mal.",
-    "en": "Fine. You win. Honestly: there never was a replacement train. Our fax machine doesn’t even work.",
+    "text": "Also gut. Sie haben gewonnen. Ganz ehrlich: Einen Ersatzzug gab es nie. Unser Faxgerät funktioniert nicht einmal.",
+    "en": "All right. You win. Honestly: there never was a replacement train. Our fax machine doesn’t even work.",
     "emotion": "cracking",
     "actions": [
       "fax"
@@ -418,48 +418,48 @@
   {
     "beat": "finale.friends",
     "id": "finale.friends.1",
-    "text": "Aber schauen Sie sich um. Vor sieben Minuten waren Sie Fremde. Gar nicht so schlecht.",
-    "en": "But look around. Seven minutes ago you were strangers. Not so bad at all.",
+    "text": "Aber schauen Sie sich mal um. Vor sieben Minuten waren Sie sich alle fremd. Das ist… gar nicht so schlecht.",
+    "en": "But look around you. Seven minutes ago you were all strangers. That’s… not so bad at all.",
     "emotion": "smiling",
     "actions": []
   },
   {
     "beat": "finale.delete",
     "id": "finale.delete.1",
-    "text": "Dieses Lächeln war nicht genehmigt. Es wird gelöscht.",
-    "en": "This smile was not authorised. It will be deleted.",
+    "text": "Dieses Lächeln war nicht genehmigt. Ich lösche es. Gleich. Nach Feierabend.",
+    "en": "This smile was not authorised. I’ll delete it. Soon. After my shift.",
     "emotion": "smiling",
     "actions": []
   },
   {
     "beat": "arrival.train",
     "id": "arrival.train.1",
-    "text": "Die S8 fährt ein. Wie versprochen: Ihr Zug. Gut, es ist derselbe. Aber trotzdem. Servus!",
-    "en": "The S8 is arriving. As promised: your train. Fine, it’s the same one. But still. Bye!",
+    "text": "Die S8 zum Flughafen fährt ein. Wie versprochen: Ihr Zug. Na gut, es ist derselbe. Aber immerhin. Servus!",
+    "en": "The S8 to the airport is arriving. As promised: your train. Fine, it’s the same one. But still. Bye!",
     "emotion": "smiling",
     "actions": []
   },
   {
     "beat": "lobby.idle",
     "id": "lobby.idle.1",
-    "text": "Das Amt ist geöffnet. Bitte QR-Code scannen und eine Nummer ziehen.",
-    "en": "The office is open. Please scan the QR code and take a number.",
+    "text": "Das Amt ist geöffnet. Bitte scannen Sie den Code und ziehen Sie eine Nummer.",
+    "en": "The office is open. Please scan the code and take a number.",
     "emotion": "annoyed",
     "actions": []
   },
   {
     "beat": "lobby.idle",
     "id": "lobby.idle.2",
-    "text": "Öffnungszeiten: ab jetzt bis zu meinem Feierabend. Also bald.",
-    "en": "Opening hours: from now until my end of shift. So: soon.",
+    "text": "Öffnungszeiten: ab sofort bis zu meinem Feierabend. Also nicht lange.",
+    "en": "Opening hours: from now until the end of my shift. So, not long.",
     "emotion": "smug",
     "actions": []
   },
   {
     "beat": "canned.player_joined",
     "id": "canned.player_joined.1",
-    "text": "Noch ein Antragsteller. Wunderbar. Bitte eine Nummer ziehen.",
-    "en": "Another applicant. Wonderful. Please take a number.",
+    "text": "Noch ein Antragsteller. Wunderbar. Nummer ziehen, bitte.",
+    "en": "Another applicant. Wonderful. Take a number, please.",
     "emotion": "annoyed",
     "actions": []
   },
@@ -474,16 +474,16 @@
   {
     "beat": "canned.player_joined",
     "id": "canned.player_joined.3",
-    "text": "Willkommen. Senken Sie Ihre Erwartungen.",
-    "en": "Welcome. Lower your expectations.",
+    "text": "Willkommen. Bitte senken Sie Ihre Erwartungen.",
+    "en": "Welcome. Please lower your expectations.",
     "emotion": "annoyed",
     "actions": []
   },
   {
     "beat": "canned.fake_smile",
     "id": "canned.fake_smile.1",
-    "text": "Dieses Lächeln käme nicht mal durch die Kfz-Zulassungsstelle.",
-    "en": "That smile wouldn’t even pass the vehicle registration office.",
+    "text": "Mit diesem Lächeln kommen Sie nicht mal durch die Kfz-Zulassungsstelle.",
+    "en": "With that smile you wouldn’t even get through the vehicle registration office.",
     "emotion": "suspicious",
     "actions": [
       "shutter_slam"
@@ -492,15 +492,15 @@
   {
     "beat": "canned.fake_smile",
     "id": "canned.fake_smile.2",
-    "text": "Ich kenne Strafzettel, die herzlicher lächeln.",
-    "en": "I know parking tickets that smile more warmly.",
+    "text": "Ich kenne Strafzettel, die freundlicher schauen.",
+    "en": "I know parking tickets that look friendlier.",
     "emotion": "smug",
     "actions": []
   },
   {
     "beat": "canned.fake_smile",
     "id": "canned.fake_smile.3",
-    "text": "Falsches Lächeln erkannt. Vermerkt. In dreifacher Ausfertigung.",
+    "text": "Falsches Lächeln erkannt. Wird vermerkt. In dreifacher Ausfertigung.",
     "en": "Fake smile detected. Noted. In triplicate.",
     "emotion": "suspicious",
     "actions": []
@@ -516,8 +516,8 @@
   {
     "beat": "canned.grumpy_face",
     "id": "canned.grumpy_face.2",
-    "text": "So grantig. Ich bin fast stolz.",
-    "en": "So grumpy. I’m almost proud.",
+    "text": "So grantig. Ich bin fast ein bisschen stolz.",
+    "en": "So grumpy. I’m almost a little proud.",
     "emotion": "smug",
     "actions": []
   },
@@ -525,23 +525,23 @@
     "beat": "canned.grumpy_face",
     "id": "canned.grumpy_face.3",
     "text": "Endlich Gesichter wie bei uns im Amt.",
-    "en": "Finally, faces like the ones at our office.",
+    "en": "Finally, faces like the ones in our office.",
     "emotion": "cracking",
     "actions": []
   },
   {
     "beat": "canned.bribe_received",
     "id": "canned.bribe_received.1",
-    "text": "Eingegangen. Ich prüfe das. Gründlich.",
-    "en": "Received. I’ll examine it. Thoroughly.",
+    "text": "Eingegangen. Wird geprüft. Gründlich.",
+    "en": "Received. Will be examined. Thoroughly.",
     "emotion": "suspicious",
     "actions": []
   },
   {
     "beat": "canned.bribe_received",
     "id": "canned.bribe_received.2",
-    "text": "Das kommt in die Akte. Und auf meinen Schreibtisch.",
-    "en": "That goes in the file. And on my desk.",
+    "text": "Das kommt in die Akte. Und dann auf meinen Schreibtisch.",
+    "en": "That goes in the file. And then on my desk.",
     "emotion": "smug",
     "actions": []
   },
@@ -556,8 +556,8 @@
   {
     "beat": "canned.room_silent",
     "id": "canned.room_silent.1",
-    "text": "Ich sehe hier kein Engagement. Strengen Sie sich an.",
-    "en": "I see no commitment here. Make an effort.",
+    "text": "Ich sehe hier keinerlei Engagement.",
+    "en": "I see no commitment whatsoever.",
     "emotion": "annoyed",
     "actions": []
   },
@@ -572,7 +572,7 @@
   {
     "beat": "canned.laugh_violation",
     "id": "canned.laugh_violation.1",
-    "text": "Jemand hat gelacht. Vermerkt. In dreifacher Ausfertigung.",
+    "text": "Da hat jemand gelacht. Wird vermerkt. In dreifacher Ausfertigung.",
     "en": "Someone laughed. Noted. In triplicate.",
     "emotion": "suspicious",
     "actions": []
@@ -580,7 +580,7 @@
   {
     "beat": "canned.laugh_violation",
     "id": "canned.laugh_violation.2",
-    "text": "§12. Ich habe Sie gewarnt.",
+    "text": "§ 12. Ich habe Sie gewarnt.",
     "en": "Section 12. I warned you.",
     "emotion": "annoyed",
     "actions": [
