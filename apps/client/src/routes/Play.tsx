@@ -2,8 +2,8 @@
 // Face + mic analysis runs on the phone; only numbers (scores, ~130 mesh points) and bribe drawings leave it.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  HEARTBEAT_MS, MESH_HZ, METRICS_HZ, PHASE_FORM,
-  type FormId, type Phase, type PlayerMetricsMsg,
+  HEARTBEAT_MS, MESH_HZ, METRICS_HZ, PHASE_FORM, SMILE_HIT_DEBOUNCE_MS,
+  type FaceState, type FormId, type Phase, type PlayerMetricsMsg,
 } from '@grant/shared';
 import { useSocket } from '../net/useSocket';
 import { encodeMesh } from '../net/mesh';
@@ -14,7 +14,7 @@ import {
 import Grant from '../avatar/Grant';
 import { MiniBar, useAvatarState } from '../ui/components';
 import {
-  Certificate, FaceStamp, FormStamps, GRUMPY_TARGET, GrumpyForm, NoLaughForm, PHONE_TITLE, SmileForm,
+  Certificate, FaceStamp, FormStamps, HitBurst, NoLaughForm, PHONE_TITLE, SmileForm, VOICE_TARGET, VoiceForm,
 } from '../forms/PhoneForms';
 import { BribeBoard, type BribeSubmit } from '../forms/BribeBoard';
 import { preloadBribeJudge } from '../ml/bribeJudge';
@@ -42,7 +42,12 @@ export default function Play() {
   const [videoEl, setVideoEl] = useState<HTMLVideoElement | null>(null);
   const [manual, setManual] = useState(0);
   const [flashAt, setFlashAt] = useState(0);
-  const [grumpyPts, setGrumpyPts] = useState(0);
+  const [voicePts, setVoicePts] = useState(0);
+  const [voiceDone, setVoiceDone] = useState(false);
+  const [myHits, setMyHits] = useState(0);
+  const [burst, setBurst] = useState(0);       // increments per hit (re-keys the burst animation)
+  const [burstOn, setBurstOn] = useState(false);
+  const [recentHit, setRecentHit] = useState(false);
 
   const conn = useSocket({ role: 'player', enabled: joined, nickname: nickname.trim() || undefined, caps: media?.caps });
   const st = conn.state;
@@ -55,14 +60,17 @@ export default function Play() {
   const hasMic = !!media?.audioStream;
   const th = conn.thresholds;
 
-  const faceMode: FaceMode = phase === 'FORM1_SUFFERING' ? 'grumpy' : phase === 'FORM2_NO_LAUGH' ? 'laugh' : 'smile';
+  // v4: Formular 1 = §12 Lachverbot (laugh mode), Formular 2 = voice (no face mode needed), Formular 4 = smile.
+  const faceMode: FaceMode = phase === 'FORM2_NO_LAUGH' ? 'laugh' : 'smile';
   const face = useFaceSensor({
     videoEl, stream: media?.videoStream ?? null, thresholds: th, baseline, enabled: hasCam, mode: faceMode,
   });
-  const micScoring = active && phase === 'FORM2_NO_LAUGH' && sub === 'B';
+  const inVoice = active && phase === 'FORM1_SUFFERING';
+  const laughB = active && phase === 'FORM2_NO_LAUGH' && sub === 'B';
+  const micScoring = laughB || (inVoice && !voiceDone);
   const mic = useMicSensor({
     stream: media?.audioStream ?? null, audioCtx: media?.audioCtx ?? null, thresholds: th,
-    paused: !!st?.speaking, scoring: micScoring, detectLaughs: micScoring,
+    paused: !!st?.speaking, scoring: micScoring, detectLaughs: laughB,
   });
 
   // ---------- join tap ----------
@@ -111,62 +119,114 @@ export default function Play() {
   }, [active, phase, sub]);
   useEffect(() => { setManual(0); }, [phase]);
 
-  // ---------- form 1: grumpy points (one round, each phone counts once) ----------
-  const ptsRef = useRef(0);
-  const prevF1 = useRef(false);
-  const inF1 = active && phase === 'FORM1_SUFFERING';
+  // ---------- Formular 2: Leidensnachweis = complain out loud (one round, each phone counts once) ----------
+  const voiceRef = useRef({ pts: 0, done: false });
+  const prevVoice = useRef(false);
   useEffect(() => {
-    if (inF1 && !prevF1.current) { ptsRef.current = 0; setGrumpyPts(0); }
-    prevF1.current = inF1;
-    if (!inF1) return;
-    let last = performance.now();
+    if (inVoice && !prevVoice.current && !voiceRef.current.done) { voiceRef.current.pts = 0; setVoicePts(0); }
+    prevVoice.current = inVoice;
+    if (!inVoice || voiceRef.current.done) return;
     const iv = setInterval(() => {
-      const now = performance.now();
-      const dt = Math.min(0.5, (now - last) / 1000);
-      last = now;
-      const fr = faceRef.current.ref.current;
-      const g = fr.hasFace ? fr.grumpy ?? 0 : 0;
-      if (g > (th.grumpyOn ?? 0.35) && ptsRef.current < GRUMPY_TARGET * 1.5) {
-        ptsRef.current += g * dt * 1.4;
-        setGrumpyPts(ptsRef.current);
-        if (ptsRef.current >= GRUMPY_TARGET && ptsRef.current - g * dt * 1.4 < GRUMPY_TARGET) navigator.vibrate?.([60, 40, 60]);
+      if (voiceRef.current.done) return;
+      const p = micRef.current.ref.current.sufferingPoints;
+      voiceRef.current.pts = p;
+      setVoicePts(p);
+      if (p >= VOICE_TARGET) {
+        voiceRef.current.done = true;
+        setVoiceDone(true);
+        navigator.vibrate?.([60, 40, 60, 40, 120]);
       }
     }, 100);
     return () => clearInterval(iv);
-  }, [inF1, th.grumpyOn]);
+  }, [inVoice]);
+  // a new show (back in the lobby) may run the voice form again
+  useEffect(() => { if (phase === 'LOBBY') { voiceRef.current = { pts: 0, done: false }; setVoicePts(0); setVoiceDone(false); } }, [phase]);
 
   // ---------- metrics / heartbeat ----------
   const latest = useRef({ face, mic, manual, form, sub, phase, active });
   latest.current = { face, mic, manual, form, sub, phase, active };
   const lastLaugh = useRef({ face: 0, mic: 0 });
+  const connRef = useRef(conn);
+  connRef.current = conn;
+  /** One metrics message from the latest sensor values (overrides win). */
+  const sendMetrics = useCallback((over?: Partial<PlayerMetricsMsg>) => {
+    const c = connRef.current;
+    if (!c.connected || !c.playerId) return;
+    const L = latest.current;
+    const fr = L.face.ref.current;
+    const mr = L.mic.ref.current;
+    const laugh = L.face.laughCount > lastLaugh.current.face || mr.laughCount > lastLaugh.current.mic;
+    lastLaugh.current = { face: L.face.laughCount, mic: mr.laughCount };
+    const m: PlayerMetricsMsg = {
+      type: 'player.metrics', playerId: c.playerId, t: c.serverNow(), form: L.form, subStep: L.sub,
+      laugh,
+    };
+    if (hasCam && fr.hasFace) { m.smile = fr.smile; m.eyes = fr.eyes; m.state = fr.state; }
+    if (hasMic) m.level = mr.above;
+    if (L.phase === 'FORM1_SUFFERING') {
+      if (hasMic) {
+        const v = voiceRef.current;
+        // once done, report well above any server target so the phone is counted as done (sticky server-side)
+        m.sufferingPoints = v.done ? Math.max(v.pts, 10) : v.pts;
+      } else m.manual = L.manual;
+    }
+    if (L.phase === 'FORM3_SMILE' && !hasCam) m.manual = L.manual;
+    c.send({ ...m, ...over });
+  }, [hasCam, hasMic]);
   useEffect(() => {
     if (!conn.connected || !conn.playerId) return;
     const pid = conn.playerId;
     const iv = setInterval(() => {
-      const L = latest.current;
-      if (!L.active) {
+      if (!latest.current.active) {
         conn.send({ type: 'heartbeat', playerId: pid, t: conn.serverNow() });
         return;
       }
-      const fr = L.face.ref.current;
-      const mr = L.mic.ref.current;
-      const laugh = L.face.laughCount > lastLaugh.current.face || mr.laughCount > lastLaugh.current.mic;
-      lastLaugh.current = { face: L.face.laughCount, mic: mr.laughCount };
-      const m: PlayerMetricsMsg = {
-        type: 'player.metrics', playerId: pid, t: conn.serverNow(), form: L.form, subStep: L.sub,
-        laugh,
-      };
-      if (hasCam && fr.hasFace) { m.smile = fr.smile; m.eyes = fr.eyes; m.state = fr.state; m.grumpy = fr.grumpy ?? 0; }
-      if (hasMic) m.level = mr.above;
-      if (L.phase === 'FORM1_SUFFERING') {
-        if (hasCam) m.sufferingPoints = ptsRef.current;
-        else m.manual = L.manual;
-      }
-      if (L.phase === 'FORM3_SMILE' && !hasCam) m.manual = L.manual;
-      conn.send(m);
+      sendMetrics();
     }, active ? 1000 / METRICS_HZ : HEARTBEAT_MS);
     return () => clearInterval(iv);
-  }, [conn.connected, conn.playerId, active, hasCam, hasMic]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [conn.connected, conn.playerId, active, sendMetrics]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ---------- Formular 4: every genuine laugh is a hit (ECHT onset, debounced) ----------
+  const inSmile = active && phase === 'FORM3_SMILE';
+  const lastHitAt = useRef(0);
+  const prevSmileState = useRef<FaceState>('neutral');
+  const hitTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const registerHit = useCallback(() => {
+    const now = Date.now();
+    if (now - lastHitAt.current < SMILE_HIT_DEBOUNCE_MS) return false;
+    lastHitAt.current = now;
+    setMyHits((h) => h + 1);
+    setBurst((b) => b + 1);
+    setBurstOn(true);
+    setRecentHit(true);
+    navigator.vibrate?.([40, 30, 80]);
+    hitTimers.current.push(setTimeout(() => setBurstOn(false), 1100));
+    hitTimers.current.push(setTimeout(() => setRecentHit(false), 2600));
+    return true;
+  }, []);
+  useEffect(() => () => hitTimers.current.forEach(clearTimeout), []);
+  const prevInSmile = useRef(false);
+  useEffect(() => {
+    if (inSmile && !prevInSmile.current) { setMyHits(0); lastHitAt.current = 0; }
+    prevInSmile.current = inSmile;
+    if (!inSmile || !hasCam) { prevSmileState.current = 'neutral'; return; }
+    const iv = setInterval(() => {
+      const fr = faceRef.current.ref.current;
+      const s: FaceState = fr.hasFace ? fr.state : 'neutral';
+      if (s === prevSmileState.current) return;
+      prevSmileState.current = s;
+      // send every transition right away so the server sees each ECHT onset (= one hit)
+      sendMetrics({ state: s });
+      if (s === 'ECHT') registerHit();
+    }, 60);
+    return () => clearInterval(iv);
+  }, [inSmile, hasCam, sendMetrics, registerHit]);
+  const onSwornLaugh = () => {
+    if (!registerHit()) return;
+    setManual(1);
+    sendMetrics({ manual: 1 });
+    hitTimers.current.push(setTimeout(() => { setManual(0); sendMetrics({ manual: 0 }); }, 700));
+  };
 
   // ---------- face-mesh stream (numbers only) for the big screen's mesh wall ----------
   useEffect(() => {
@@ -179,7 +239,7 @@ export default function Play() {
       if (!lms || !fr.hasFace || Date.now() - fr.t > 1500) return;
       const pts = encodeMesh(lms);
       if (!pts.length) return;
-      conn.send({ type: 'player.mesh', playerId: pid, t: conn.serverNow(), pts, state: fr.state, grumpy: fr.grumpy ?? 0 });
+      conn.send({ type: 'player.mesh', playerId: pid, t: conn.serverNow(), pts, state: fr.state });
     }, 1000 / MESH_HZ);
     return () => clearInterval(iv);
   }, [conn.connected, conn.playerId, hasCam, calib]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -221,7 +281,7 @@ export default function Play() {
   // ---------- camera dock mode ----------
   let cam: 'hidden' | 'big' = 'hidden';
   if (joined && calib === 'running') cam = 'big';
-  else if (active && (phase === 'FORM1_SUFFERING' || phase === 'FORM3_SMILE' || (phase === 'FORM2_NO_LAUGH' && sub !== 'B'))) cam = 'big';
+  else if (active && (phase === 'FORM3_SMILE' || (phase === 'FORM2_NO_LAUGH' && sub !== 'B'))) cam = 'big';
   if (!hasCam) cam = 'hidden';
   const meshMode: FaceMode = calib === 'running' ? 'smile' : faceMode;
 
@@ -255,10 +315,9 @@ export default function Play() {
     body = <Certificate nickname={nickname.trim()} st={st} />;
   } else if (active && phase === 'FORM1_SUFFERING') {
     body = (
-      <GrumpyForm
-        hasCamera={hasCam} hasFace={face.reading.hasFace} grumpy={face.reading.grumpy ?? 0} grumpyOn={th.grumpyOn ?? 0.35}
-        state={face.reading.state} points={grumpyPts} room={st!.room} timeLeft={st!.timeLeftMs}
-        manual={manual} onManual={setManual}
+      <VoiceForm
+        hasMic={hasMic} level={mic.reading.above} points={voicePts} done={voiceDone} speaking={!!st?.speaking}
+        room={st!.room} timeLeft={st!.timeLeftMs} manual={manual} onManual={setManual}
       />
     );
   } else if (active && phase === 'FORM_BRIBE') {
@@ -266,9 +325,19 @@ export default function Play() {
       <BribeBoard active={active} timeLeft={st!.timeLeftMs} bribes={st!.room.bribes ?? 0} send={sendDrawing} subscribe={conn.subscribe} />
     );
   } else if (active && phase === 'FORM2_NO_LAUGH') {
-    body = <NoLaughForm sub={sub} hasCamera={hasCam} hasFace={face.reading.hasFace} faceState={face.reading.state} level={mic.reading.above} room={st!.room} timeLeft={st!.timeLeftMs} />;
+    body = (
+      <NoLaughForm
+        sub={sub} hasCamera={hasCam} hasFace={face.reading.hasFace} faceState={face.reading.state}
+        smile={face.reading.smile} smileLaugh={th.smileLaugh} level={mic.reading.above} room={st!.room} timeLeft={st!.timeLeftMs}
+      />
+    );
   } else if (active && phase === 'FORM3_SMILE') {
-    body = <SmileForm hasCamera={hasCam} faceState={face.reading.state} hasFace={face.reading.hasFace} room={st!.room} timeLeft={st!.timeLeftMs} manual={manual} onSworn={() => setManual(1)} />;
+    body = (
+      <SmileForm
+        hasCamera={hasCam} faceState={face.reading.state} hasFace={face.reading.hasFace} room={st!.room} timeLeft={st!.timeLeftMs}
+        grumpiness={st?.grumpiness ?? 100} myHits={myHits} recentHit={recentHit} manual={manual} onSworn={onSwornLaugh}
+      />
+    );
   } else {
     const t = PHONE_TITLE[phase];
     body = (
@@ -287,7 +356,7 @@ export default function Play() {
           {hasCam && calib === 'done' && (
             <div className="pb-tech"><i />{face.reading.hasFace ? 'Gesicht erkannt · 478 Landmarks live' : 'Kamera aktiv · kein Gesicht'}</div>
           )}
-          <MiniBar value={st?.grumpiness ?? 100} />
+          {phase === 'FORM3_SMILE' && <MiniBar value={st?.grumpiness ?? 100} label="GRANTIGKEIT" />}
           <FormStamps st={st} />
         </div>
       </div>
@@ -301,11 +370,11 @@ export default function Play() {
         <div className={`cam-dock ${cam}`}>
           <video ref={setVideoEl} playsInline muted autoPlay />
           {cam === 'big' && <FaceMeshCam face={face} mode={meshMode} visible={cam === 'big'} showBars={calib !== 'running'} />}
-          {cam === 'big' && calib === 'done' && phase !== 'FORM1_SUFFERING' && <FaceStamp state={face.reading.state} />}
-          {cam === 'big' && phase === 'FORM1_SUFFERING' && grumpyPts >= GRUMPY_TARGET && <span className="stamp green face-stamp slam">GENEHMIGT</span>}
+          {cam === 'big' && calib === 'done' && <FaceStamp state={face.reading.state} />}
         </div>
       )}
       {flashing && <div className="violation"><span>VERSTOSS</span><small>§12 · Lachen verboten</small></div>}
+      {burstOn && inSmile && <HitBurst n={burst} />}
       {joined && !conn.connected && <div className="ph-conn">Verbindung wird wiederhergestellt…</div>}
     </div>
   );

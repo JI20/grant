@@ -25,5 +25,5 @@ export { startMedia, stopMedia, getAudioContext } from './media';
 export { useFaceSensor, attachStream } from './useFaceSensor';
 export { useMicSensor } from './useMicSensor';
 export { calibrateNeutral, DEFAULT_BASELINE } from './calibrate';
-export { loadFaceLandmarker, FaceStateMachine, extractMetrics, grumpyScore, GRUMPY_GAIN } from './face';
+export { loadFaceLandmarker, FaceStateMachine, extractMetrics, grumpyScore, GRUMPY_GAIN, BIG_GRIN } from './face';
 export { MicProcessor, rmsToLevel } from './audio';

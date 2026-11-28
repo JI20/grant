@@ -1,6 +1,10 @@
 // Phone UI per form. Pure presentational: data comes from /play. All text German (Amtsdeutsch).
-import { FORM_ORDER, FORM_TITLES, type FaceState, type FormId, type Phase, type RoomStats, type StateMsg } from '@grant/shared';
+import { useEffect, useRef, useState } from 'react';
+import {
+  FORM_ORDER, FORM_TITLES, SMILE_HITS_PER_PLAYER, type FaceState, type FormId, type Phase, type RoomStats, type StateMsg,
+} from '@grant/shared';
 import { mmss } from '../ui/api';
+import { MiniBar } from '../ui/components';
 
 export const formNo = (f: FormId) => FORM_ORDER.indexOf(f) + 1;
 export const formKicker = (f: FormId) => `Formular ${formNo(f)} · ${FORM_TITLES[f].de}`;
@@ -31,39 +35,63 @@ export function RoomBar({ label, value, color }: { label: string; value: number;
   );
 }
 
-/* ---------------- Form 1: Leidensnachweis = grantigstes Gesicht ---------------- */
-export const GRUMPY_TARGET = 3.0; // own suffering points needed (server SUFFERING_TARGET default)
+/* ---------------- Formular 2 (display): Leidensnachweis = laut beschweren (Mikrofon) ---------------- */
+/** Own complaint points needed (Σ max(0, level − floor − micMargin)·dt). Each phone counts once. */
+export const VOICE_TARGET = 2.0;
 
-export function GrumpyForm({ hasCamera, hasFace, grumpy, grumpyOn, state, points, room, timeLeft, manual, onManual }: {
-  hasCamera: boolean; hasFace: boolean; grumpy: number; grumpyOn: number; state: FaceState; points: number;
+const COMPLAINTS = [
+  '„Die Stammstrecke!“', '„Schon wieder Schienenersatzverkehr!“', '„Die Mieten!“', '„Es zieht!“',
+  '„Ja mei …“', '„Sieben Minuten!“', '„Wo ist die Klimaanlage?“', '„Immer ich!“',
+];
+
+export function VoiceForm({ hasMic, level, points, done, speaking, room, timeLeft, manual, onManual }: {
+  hasMic: boolean; level: number; points: number; done: boolean; speaking: boolean;
   room: RoomStats; timeLeft: number | null; manual: number; onManual: (v: number) => void;
 }) {
-  const done = points >= GRUMPY_TARGET;
-  const own = Math.min(1, points / GRUMPY_TARGET);
+  const own = done ? 1 : Math.min(1, points / VOICE_TARGET);
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setI((x) => x + 1), 2200);
+    return () => clearInterval(t);
+  }, []);
+  // short level history for the live waveform
+  const hist = useRef<number[]>(Array(28).fill(0));
+  useEffect(() => { hist.current = [...hist.current.slice(1), done ? 0 : level]; }, [level, done]);
+  const l = done ? 0 : Math.min(1, level * 2.4);
+  const R = 92, C = 2 * Math.PI * R;
   return (
-    <div className={`ph-form form1 ${hasCamera ? 'camform' : ''}`}>
+    <div className="ph-form voice">
       <div className="ph-kicker">{formKicker('form1')}</div>
-      {hasCamera ? (
+      {hasMic ? (
         <>
-          <div className="cam-spacer big" />
-          <div className={`ph-giant cam-giant ${done ? 'ok' : 'grumpy'}`}>{done ? 'LEIDEN DOKUMENTIERT ✓' : 'GRANTIG SCHAUEN!'}</div>
-          <div className="ph-sub tight">
-            {done ? 'Ihr Leid ist aktenkundig. Weiter so grantig.'
-              : !hasFace ? 'Kein Gesicht erkannt – Handy vors Gesicht halten.'
-                : state === 'grumpy' ? 'Sehr gut. Mehr Grant!' : 'Augenbrauen runter. Mundwinkel runter.'}
+          <div className={`ph-giant vc-title ${done ? 'ok' : ''}`}>{done ? 'BESCHWERDE AUFGENOMMEN ✓' : 'BESCHWEREN SIE SICH! LAUT!'}</div>
+          <div className="ph-sub tight vc-sub">
+            {done ? 'Ihr Leid ist aktenkundig. Sie dürfen jetzt still weiterleiden.'
+              : speaking ? 'Der Oberamtsrat spricht – kurz warten …'
+                : <>Über alles. Zum Beispiel: <b key={i} className="vc-prompt">{COMPLAINTS[i % COMPLAINTS.length]}</b></>}
           </div>
-          <div className="gom">
-            <div className="gom-l"><span>Grant-o-Meter</span><b>{Math.round(grumpy * 100)}</b></div>
-            <div className="gom-track">
-              <div className="gom-fill" style={{ width: `${Math.min(100, grumpy * 100)}%` }} />
-              <div className="gom-mark" style={{ left: `${grumpyOn * 100}%` }} />
+          <div className={`voice-orb ${done ? 'done' : ''}`} style={{ ['--l' as string]: l }}>
+            <div className="vo-rings"><i /><i /><i /></div>
+            <svg className="vo-progress" viewBox="0 0 200 200">
+              <circle cx="100" cy="100" r={R} className="vo-track" />
+              <circle cx="100" cy="100" r={R} className="vo-fill" style={{ strokeDasharray: C, strokeDashoffset: C * (1 - own) }} />
+            </svg>
+            <div className="vo-core">
+              {done ? <span className="vo-check">✓</span> : (
+                <svg viewBox="0 0 24 24" width="64" height="64"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2Z" /></svg>
+              )}
+              <b>{Math.round(own * 100)} %</b>
             </div>
           </div>
-          <RoomBar label={done ? 'Ihr Leidensnachweis ✓' : 'Ihr Leidensnachweis'} value={own} color="linear-gradient(90deg,#ff8a1f,#ff2e4d)" />
+          <div className="wave" aria-hidden>
+            {hist.current.map((v, k) => <i key={k} style={{ height: `${6 + Math.min(1, v * 2.4) * 94}%` }} />)}
+          </div>
+          <div className="vc-tech"><i />Mikrofon-Analyse on-device · nur Pegel, nie Ton</div>
         </>
       ) : (
         <>
           <div className="ph-giant">LEIDEN SIE.</div>
+          <div className="ph-sub tight">Kein Mikrofon – Leid bitte schriftlich angeben.</div>
           <div className="manual">
             <div className="om-label">Wie sehr leiden Sie?</div>
             <input type="range" min={0} max={1} step={0.01} value={manual} onChange={(e) => onManual(Number(e.target.value))} />
@@ -71,15 +99,16 @@ export function GrumpyForm({ hasCamera, hasFace, grumpy, grumpyOn, state, points
           </div>
         </>
       )}
-      <RoomBar label="Leiden im Raum" value={room.suffering} />
+      <RoomBar label="Beschwerden im Raum" value={room.suffering} color="linear-gradient(90deg,#ffb020,#ff5d2e)" />
       <Timer ms={timeLeft} />
     </div>
   );
 }
 
-/* ---------------- Form 3 (display): §12 Lachverbot ---------------- */
-export function NoLaughForm({ sub, hasCamera, hasFace, faceState, level, room, timeLeft }: {
-  sub: 'A' | 'B' | null; hasCamera: boolean; hasFace: boolean; faceState: FaceState; level: number; room: RoomStats; timeLeft: number | null;
+/* ---------------- Formular 1 (display): §12 Lachverbot ---------------- */
+export function NoLaughForm({ sub, hasCamera, hasFace, faceState, smile, smileLaugh, level, room, timeLeft }: {
+  sub: 'A' | 'B' | null; hasCamera: boolean; hasFace: boolean; faceState: FaceState;
+  smile: number; smileLaugh: number; level: number; room: RoomStats; timeLeft: number | null;
 }) {
   if (sub === 'B') {
     return (
@@ -95,9 +124,10 @@ export function NoLaughForm({ sub, hasCamera, hasFace, faceState, level, room, t
       </div>
     );
   }
+  const lr = Math.min(1, smile / Math.max(0.05, smileLaugh));
   return (
     <div className={`ph-form form2a ${hasCamera ? 'camform' : ''}`}>
-      <div className="ph-kicker">{formKicker('form2')}</div>
+      <div className="ph-kicker">{formKicker('form2')} <span className="surv"><i />Überwachung aktiv</span></div>
       {hasCamera && <div className="cam-spacer big" />}
       <div className="ph-giant cam-giant red">NICHT LACHEN.</div>
       <div className="ph-sub tight">
@@ -105,41 +135,67 @@ export function NoLaughForm({ sub, hasCamera, hasFace, faceState, level, room, t
           : !hasFace ? 'Kein Gesicht erkannt – Handy vors Gesicht halten.'
             : faceState === 'laughing' ? 'Das haben wir gesehen.' : 'Ernste Miene. Blick aufs Handy.'}
       </div>
+      {hasCamera && (
+        <div className={`gom lach ${faceState === 'laughing' ? 'hot' : ''}`}>
+          <div className="gom-l"><span>Lach-Detektor</span><b>{Math.round(lr * 100)}</b></div>
+          <div className="gom-track">
+            <div className="gom-fill" style={{ width: `${lr * 100}%` }} />
+            <div className="gom-mark" style={{ left: 'calc(100% - 3px)' }} />
+          </div>
+        </div>
+      )}
       <div className="ph-violations sm">{room.violations} <small>Verstöße im Raum</small></div>
       <Timer ms={timeLeft} />
     </div>
   );
 }
 
-/* ---------------- Form 4 (display): Lächelpflicht ---------------- */
-export function SmileForm({ hasCamera, faceState, hasFace, room, timeLeft, manual, onSworn }: {
-  hasCamera: boolean; faceState: FaceState; hasFace: boolean; room: RoomStats; timeLeft: number | null; manual: number; onSworn: () => void;
+/* ---------------- Formular 4 (display): Lächelpflicht = gemeinsam echt lachen ---------------- */
+export function SmileForm({ hasCamera, faceState, hasFace, room, timeLeft, grumpiness, myHits, recentHit, manual, onSworn }: {
+  hasCamera: boolean; faceState: FaceState; hasFace: boolean; room: RoomStats; timeLeft: number | null;
+  grumpiness: number; myHits: number; recentHit: boolean; manual: number; onSworn: () => void;
 }) {
-  const share = room.active ? room.echt / room.active : 0;
+  const hits = room.hits ?? 0;
+  const target = Math.max(1, room.hitsTarget ?? Math.max(1, room.active) * SMILE_HITS_PER_PLAYER);
   return (
     <div className={`ph-form form3 ${hasCamera ? 'camform' : ''}`}>
       <div className="ph-kicker">{formKicker('form3')}</div>
       {hasCamera ? (
         <>
           <div className="cam-spacer big" />
-          <div className="ph-giant cam-giant">LÄCHELN. ECHT.</div>
+          <div className={`ph-giant cam-giant ${recentHit ? 'ok' : ''}`}>{recentHit ? 'NOCHMAL LACHEN!' : 'LACHEN. ECHT.'}</div>
           <div className="ph-sub tight">
             {!hasFace ? 'Kein Gesicht erkannt – Handy vors Gesicht halten.'
-              : faceState === 'FAKE' ? 'Ihre Augen lächeln nicht. Fälschung.'
-                : faceState === 'ECHT' ? 'Echt. Widerlich. Weitermachen.' : 'Auch mit den Augen lächeln.'}
+              : recentHit ? 'Jedes echte Lachen ist ein Treffer gegen seine Grantigkeit.'
+                : faceState === 'FAKE' ? 'Das ist ein Höflichkeitslächeln. Richtig lachen!'
+                  : faceState === 'ECHT' ? 'Echt. Widerlich. Weiterlachen.' : 'Schauen Sie Ihren Nachbarn an. Und lachen Sie.'}
           </div>
         </>
       ) : (
         <>
-          <div className="ph-giant">LÄCHELN. ECHT.</div>
+          <div className="ph-giant">LACHEN. ECHT.</div>
           <button className={`sworn ${manual >= 1 ? 'on' : ''}`} onClick={onSworn}>
-            {manual >= 1 ? 'Erklärung eingereicht ✓' : 'Eidesstattliche Erklärung: Ich lächle.'}
+            {manual >= 1 ? 'Treffer eingereicht ✓' : 'Eidesstattlich: Ich lache.'}
           </button>
+          <div className="ph-sub tight">Jeder Tipp = ein Lacher. Mehrfach erlaubt.</div>
         </>
       )}
-      <div className="ph-echt"><b>{room.echt}</b> von {room.active} <span>ECHT</span></div>
-      <div className="room-bar"><div style={{ width: `${share * 100}%`, background: 'linear-gradient(90deg,#1fa152,#4ee07a)' }} /></div>
+      <div className="ph-hits">
+        <div><b>{hits}</b> von {target} <span>Lachern</span></div>
+        <div className="ph-myhits">Ihre Treffer: <b>{myHits}</b></div>
+      </div>
+      <MiniBar value={grumpiness} label="GRANTIGKEIT" />
       <Timer ms={timeLeft} />
+    </div>
+  );
+}
+
+/** Full-screen "TREFFER!" burst on each genuine laugh (Formular 4). */
+export function HitBurst({ n }: { n: number }) {
+  return (
+    <div className="hit-burst" key={n} aria-hidden>
+      <span>TREFFER!</span>
+      <small>Echtes Lachen · Grantigkeit sinkt</small>
     </div>
   );
 }

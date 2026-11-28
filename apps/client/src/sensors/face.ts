@@ -96,10 +96,16 @@ export function extractMetrics(res: FaceLandmarkerResult | null | undefined): Ra
 const EXIT_MS = 300;
 
 /**
+ * v4 lenient judge: a big grin / real laugh counts as ECHT even with little eye squint
+ * (real laughter was being stamped FAKE too often).
+ */
+export const BIG_GRIN = 0.7;
+
+/**
  * Hold-time + hysteresis state machine.
  *  laughing: smile > smileLaugh for laughHoldMs
- *  ECHT:     smile > smileOn && eyes > eyesDelta for echtHoldMs
- *  FAKE:     smile > smileOn && eyes <= eyesDelta for fakeHoldMs
+ *  ECHT:     (smile ≥ BIG_GRIN) or (smile > smileOn && eyes > eyesDelta), for echtHoldMs
+ *  FAKE:     moderate mouth-only smile (smileOn < smile < BIG_GRIN, eyes ≤ eyesDelta) for fakeHoldMs
  *  else neutral. Leaving a state needs EXIT_MS of its condition being false.
  */
 export class FaceStateMachine {
@@ -141,6 +147,7 @@ export class FaceStateMachine {
     if (hasFace) {
       if (mode === 'laugh') raw = smile > th.smileLaugh ? 'laughing' : 'neutral';
       else if (mode === 'grumpy') raw = grumpy > (th.grumpyOn ?? 0.35) ? 'grumpy' : 'neutral';
+      else if (smile >= Math.max(BIG_GRIN, th.smileOn)) raw = 'ECHT';
       else if (smile > th.smileOn) raw = eyes > th.eyesDelta ? 'ECHT' : 'FAKE';
     }
     if (raw !== this.raw) { this.raw = raw; this.rawSince = t; }
