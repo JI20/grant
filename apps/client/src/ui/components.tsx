@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Action, Emotion, Phase, SayMsg, StateMsg } from '@grant/shared';
+import { FORM_ORDER, type Action, type Emotion, type FormId, type Phase, type SayMsg, type StateMsg } from '@grant/shared';
 import type { Shutter } from '../avatar/Grant';
 
 export function MiniBar({ value, label = 'GRANT' }: { value: number; label?: string }) {
@@ -53,13 +53,16 @@ export function useAvatarState(state: StateMsg | null, say: SayMsg | null, onAct
   return { emotion: shown, shutter, slam, selfStamp: selfStamp && (phase === 'FINALE' || phase === 'ARRIVAL') };
 }
 
+/** "Formular N" from the shared FORM_ORDER (v4: Lachverbot is Formular 1). */
+export const formNo = (f: FormId) => FORM_ORDER.indexOf(f) + 1;
+
 export const PHASE_TITLE: Record<Phase, { kicker: string; title: string }> = {
   LOBBY: { kicker: 'Schalter geschlossen', title: 'Bitte warten' },
   INTRO: { kicker: 'Durchsage', title: 'Verspätung' },
-  FORM1_SUFFERING: { kicker: 'Formular 1', title: 'Leidensnachweis' },
-  FORM_BRIBE: { kicker: 'Formular 2', title: 'Bestechung' },
-  FORM2_NO_LAUGH: { kicker: 'Formular 3 · §12', title: 'Lachverbot' },
-  FORM3_SMILE: { kicker: 'Formular 4', title: 'Lächelpflicht' },
+  FORM2_NO_LAUGH: { kicker: `Formular ${formNo('form2')} · §12`, title: 'Lachverbot' },
+  FORM1_SUFFERING: { kicker: `Formular ${formNo('form1')}`, title: 'Leidensnachweis' },
+  FORM_BRIBE: { kicker: `Formular ${formNo('bribe')}`, title: 'Bestechung' },
+  FORM3_SMILE: { kicker: `Formular ${formNo('form3')}`, title: 'Lächelpflicht' },
   FINALE: { kicker: 'Systemmeldung', title: 'Fehlfunktion' },
   ARRIVAL: { kicker: 'Einfahrt', title: 'Ihr Zug' },
 };

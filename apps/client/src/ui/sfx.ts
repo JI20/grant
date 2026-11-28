@@ -258,3 +258,42 @@ export function clack(pitch = 1) {
 export function verdictSlam() {
   stampThud();
 }
+
+/** v4: soft "hit" when a genuine laugh knocks a chunk off his grumpiness (Formular 4). Gentle, not arcade-loud. */
+export function laughHit(pitch = 1) {
+  const c = ctx; if (!c) return;
+  const out = master(c, 0.22);
+  const t = c.currentTime + 0.01;
+  // muffled body thump
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(220 * pitch, t);
+  o.frequency.exponentialRampToValueAtTime(70, t + 0.18);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.5, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+  o.connect(g).connect(out);
+  o.start(t); o.stop(t + 0.26);
+  // little sparkle on top (two quick bell partials)
+  tone(c, out, 1318 * pitch, t + 0.02, 0.35, 'triangle', 0.07);
+  tone(c, out, 1975 * pitch, t + 0.07, 0.3, 'sine', 0.05);
+}
+
+/** v4: "system online" sweep for the first challenge panel (soft). */
+export function systemOn() {
+  const c = ctx; if (!c) return;
+  const out = master(c, 0.18);
+  const t = c.currentTime + 0.01;
+  [440, 660, 880, 1320].forEach((f, i) => tone(c, out, f, t + i * 0.07, 0.22, 'square', 0.06));
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(180, t);
+  o.frequency.exponentialRampToValueAtTime(1400, t + 0.45);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.06, t + 0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+  o.connect(g).connect(out);
+  o.start(t); o.stop(t + 0.55);
+}

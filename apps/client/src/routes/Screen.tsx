@@ -10,7 +10,10 @@
 //   LOBBY ──start──▶ ALARM (intro.announce: amber beacon, "Störung im Betriebsablauf", soft alarm)
 //         ──▶ ENTRANCE (intro.hello: the robot rises alone, LEDs boot, Tirolerhut drops on his head, he grumbles,
 //              and while he says "das Amt übernimmt" his office assembles around him)
-//         ──▶ MAIN (zoom out, boss bar flies in).
+//         ──▶ MAIN (zoom out, name card + departure chip fly in).
+// v4: G.R.A.N.T.'s grumpiness bar only exists in Formular 4 (laugh together): every genuine laugh (room.hits)
+// knocks a chunk off it; in the finale it drains to 0 % and disappears. Lachverbot (Formular 1) opens with an
+// extra punchy face-mesh panel; Formular 2 (voice) shows a live level tile per phone (VoiceWall).
 // A screen that (re)loads mid-show jumps straight to MAIN.
 import { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
@@ -20,10 +23,11 @@ import {
 } from '@grant/shared';
 import { useSocket } from '../net/useSocket';
 import Grant, { type HatState, type Power, type RoomState, type Shutter } from '../avatar/Grant';
-import { useAvatarState, PHASE_TITLE, useNow } from '../ui/components';
+import { useAvatarState, PHASE_TITLE, useNow, formNo } from '../ui/components';
 import { useGrantVoice, primeSpeech } from '../ui/useGrantVoice';
 import { fetchInfo, type ServerInfo } from '../ui/api';
 import { MeshWall, STATE_COLOR, type MeshStats } from '../ui/MeshWall';
+import { VoiceWall, type VoiceStats } from '../ui/VoiceWall';
 import * as sfx from '../ui/sfx';
 import '../ui/theme.css';
 import '../ui/screen.css';
@@ -68,6 +72,9 @@ export default function Screen() {
   const [bribes, setBribes] = useState<BribeMsg[]>([]);
   const [freshBribe, setFreshBribe] = useState<string | null>(null);
   const [meshStats, setMeshStats] = useState<MeshStats>({ faces: 0, framesPerSec: 0 });
+  const [voiceStats, setVoiceStats] = useState<VoiceStats>({ phones: 0, done: 0 });
+  const [floaters, setFloaters] = useState<{ id: number; at: number; x: number; g: number }[]>([]);
+  const floatId = useRef(0);
   const st = conn.state;
   const phase: Phase = st?.phase ?? 'LOBBY';
   const unlockedRef = useRef(unlocked);
@@ -180,6 +187,7 @@ export default function Screen() {
   // ---- sound/fx on state changes
   const prev = useRef<StateMsg | null>(null);
   const [hitAt, setHitAt] = useState(0);
+  const [bangAt, setBangAt] = useState(0);
   const [flashAt, setFlashAt] = useState(0);
   const [banner, setBanner] = useState<{ phase: Phase; at: number } | null>(null);
   const [verdict, setVerdict] = useState<{ form: FormId; res: StampResult; at: number } | null>(null);
@@ -199,9 +207,21 @@ export default function Screen() {
         if (unlocked) setTimeout(sfx.verdictSlam, 420);
       }
     }
-    if (st.grumpiness < p.grumpiness - 0.6 && Date.now() - hitAt > 450) {
-      setHitAt(Date.now());
-      if (unlocked && st.step === 'ACTIVE') sfx.hit();
+    const hitsNow = st.room.hits ?? 0, hitsBefore = p.room.hits ?? 0;
+    if (st.phase === 'FORM3_SMILE' && hitsNow > hitsBefore) {
+      const t = Date.now();
+      setHitAt(t);
+      const k = Math.min(4, hitsNow - hitsBefore);
+      setFloaters((fl) => [
+        ...fl.filter((x) => t - x.at < 1600),
+        ...Array.from({ length: k }, (_, i) => ({ id: ++floatId.current, at: t + i * 90, x: (Math.random() - 0.5) * 220, g: st.grumpiness })),
+      ].slice(-10));
+      if (unlocked) sfx.laughHit(0.9 + Math.random() * 0.25);
+    }
+    // the very first challenge (Lachverbot) opens with a punchy "system online" panel
+    if (st.phase === 'FORM2_NO_LAUGH' && st.step === 'ACTIVE' && st.subStep === 'A' && !(p.phase === 'FORM2_NO_LAUGH' && p.step === 'ACTIVE')) {
+      setBangAt(Date.now());
+      if (unlocked) setTimeout(sfx.systemOn, 350);
     }
     if (st.phase === 'FORM2_NO_LAUGH' && st.room.violations > p.room.violations && Date.now() - flashAt > 700) {
       setFlashAt(Date.now());
@@ -211,7 +231,8 @@ export default function Screen() {
 
   const now = useNow(250);
   const showBanner = banner && now - banner.at < 2600;
-  const hitting = now - hitAt < 350;
+  const hitting = now - hitAt < 420;
+  const banging = now - bangAt < 2400;
   const flashing = now - flashAt < 500;
   const flying = now - hudFlyAt < HUD_FLY_MS;
 
@@ -251,6 +272,10 @@ export default function Screen() {
   };
 
   const g = st?.grumpiness ?? 100;
+  // v4: the grumpiness bar only exists for Formular 4 (laugh together) and drains away in the finale
+  const bossOn = stage === 'main' && (phase === 'FORM3_SMILE' || (phase === 'FINALE' && g > 0.05));
+  const hits = st?.room.hits ?? 0;
+  const hitsTarget = st?.room.hitsTarget ?? 0;
   const lobby = stage === 'lobby';
   const curForm = PHASE_FORM[phase];
   // the context panel only flies in while a challenge is actually running
@@ -271,7 +296,7 @@ export default function Screen() {
   return (
     <div className="scr-viewport">
       <div
-        className={`scr-stage stage-${stage} ${panelOn ? 'panel-on' : 'panel-off'} ${offerOn ? 'offer-on' : ''} ${flying ? 'hud-fly' : ''}`}
+        className={`scr-stage stage-${stage} ${panelOn ? 'panel-on' : 'panel-off'} ${offerOn ? 'offer-on' : ''} ${flying ? 'hud-fly' : ''} ${bossOn ? 'boss-on' : ''} ${banging && panelOn ? 'panel-bang' : ''}`}
         style={{ transform: `translate(-50%, -50%) scale(${scale})` }}
       >
         <div className="scr-bg" />
@@ -301,18 +326,28 @@ export default function Screen() {
           <div className="lh-s">Öffnungszeiten: nur bei Verspätung</div>
         </div>
 
-        {/* ---------- top bar: boss bar ---------- */}
-        <header className="scr-top">
+        {/* ---------- v4: grumpiness bar, Formular 4 only (every genuine laugh = a hit) ---------- */}
+        <header className={`scr-top ${bossOn ? 'on' : ''}`} aria-hidden={!bossOn}>
           <div className={`boss ${hitting ? 'hit' : ''}`}>
             <div className="boss-head">
-              <span className="boss-name">OBERAMTSRAT G.R.A.N.T.</span>
-              <span className="boss-pct">GRANTIGKEIT {Math.round(g)}%</span>
+              <span className="boss-name">Grantigkeit des Oberamtsrats</span>
+              <span className="boss-pct">{Math.round(g)}<small>%</small></span>
             </div>
             <div className="boss-track">
               <div className="boss-ghost" style={{ width: `${g}%` }} />
               <div className="boss-fill" style={{ width: `${g}%` }} />
               <div className="boss-notches" />
+              {hitting && <div className="boss-flash" key={hitAt} />}
             </div>
+            {floaters.filter((fl) => now - fl.at < 1500 && now >= fl.at).map((fl) => (
+              <div key={fl.id}>
+                <span className="boss-chunk" style={{ left: `${fl.g}%`, ['--dx' as string]: `${fl.x * 0.35}px` }} />
+                <span className="boss-float" style={{ left: `calc(${fl.g}% + ${fl.x}px)` }}>+1 echtes Lachen</span>
+              </div>
+            ))}
+            {phase === 'FORM3_SMILE' && hitsTarget > 0 && (
+              <div className="boss-sub"><b>{Math.min(hits, hitsTarget)}</b> von {hitsTarget} Lachern · jedes echte Lachen zählt</div>
+            )}
           </div>
         </header>
         <div className="dep">
@@ -380,8 +415,19 @@ export default function Screen() {
               <div className="jb-count"><b>{r?.players ?? 0}</b> Antragsteller im Wartebereich</div>
               <div className="jb-faces"><MeshWall subscribe={conn.subscribe} compact max={8} /></div>
             </div>
+          ) : phase === 'FORM1_SUFFERING' ? (
+            <Panel kicker={`Formular ${formNo('form1')} · Leidensnachweis · Live-Pegel`} title="Beschwerdestelle" live>
+              <div className="mesh-box voice-box">
+                <VoiceWall subscribe={conn.subscribe} onStats={setVoiceStats} max={24} />
+              </div>
+              <Meter
+                label="Dokumentiertes Leid" value={r?.suffering ?? 0} color="#ff9a2e"
+                right={<><b>{voiceStats.phones ? voiceStats.done : Math.round((r?.suffering ?? 0) * (r?.active ?? 0))}</b> von {Math.max(r?.active ?? 0, voiceStats.phones)} Beschwerden aufgenommen</>}
+              />
+              <TechHud items={[`${voiceStats.phones} Handys live · Web Audio`, 'On-Device-Audioanalyse', '0 Audio übertragen']} />
+            </Panel>
           ) : phase === 'FORM_BRIBE' ? (
-            <Panel kicker="Formular 2 · Beweismittel" title="Bestechungsversuche" live>
+            <Panel kicker={`Formular ${formNo('bribe')} · Beweismittel`} title="Bestechungsversuche" live>
               <Gallery items={bribes} fresh={freshBribe} />
               <Meter
                 label="Bestechungsvolumen" value={r?.bribeValue ?? st?.progress ?? 0} color="#ffcf3a"
@@ -394,6 +440,13 @@ export default function Screen() {
               <div className="mesh-box">
                 <MeshWall subscribe={conn.subscribe} onStats={setMeshStats} max={20} forceState={phase === 'FINALE' || phase === 'ARRIVAL' ? 'ECHT' : null} />
                 {meshStats.faces === 0 && <div className="mesh-empty">Warte auf Gesichter …<small>Kamera am Handy freigeben</small></div>}
+                {banging && phase === 'FORM2_NO_LAUGH' && (
+                  <div className="bang-overlay" key={bangAt}>
+                    <div className="bang-k">Gesichtserkennung</div>
+                    <div className="bang-t">Aktiv</div>
+                    <div className="bang-s">478 Punkte pro Gesicht · live · auf jedem Handy</div>
+                  </div>
+                )}
               </div>
               <PhaseMeter st={st} flashing={flashing} />
               <TechHud items={[
@@ -439,9 +492,9 @@ export default function Screen() {
 
 function meshKicker(p: Phase) {
   switch (p) {
-    case 'FORM1_SUFFERING': return 'Formular 1 · Leidensnachweis';
-    case 'FORM2_NO_LAUGH': return 'Formular 3 · §12 Lachverbot';
-    case 'FORM3_SMILE': return 'Formular 4 · Lächelpflicht';
+    case 'FORM1_SUFFERING': return `Formular ${formNo('form1')} · Leidensnachweis`;
+    case 'FORM2_NO_LAUGH': return `Formular ${formNo('form2')} · §12 Lachverbot`;
+    case 'FORM3_SMILE': return `Formular ${formNo('form3')} · Lächelpflicht`;
     case 'FINALE': case 'ARRIVAL': return 'Abschlussbericht';
     default: return 'Wartebereich';
   }
@@ -450,7 +503,7 @@ function meshTitle(p: Phase) {
   switch (p) {
     case 'FORM1_SUFFERING': return 'Grantigkeitsprüfung';
     case 'FORM2_NO_LAUGH': return 'Lachüberwachung';
-    case 'FORM3_SMILE': return 'Lächelprüfung';
+    case 'FORM3_SMILE': return 'Gemeinsam lachen';
     case 'FINALE': case 'ARRIVAL': return 'Alle Gesichter: echt';
     default: return 'Live-Gesichtserkennung';
   }
@@ -502,9 +555,10 @@ function PhaseMeter({ st, flashing }: { st: StateMsg | null; flashing: boolean }
     );
   }
   if (phase === 'FORM3_SMILE') {
-    const share = r.active ? r.echt / r.active : 0;
-    return <Meter label="Echte Lächeln" value={share} color={STATE_COLOR.ECHT} target={0.8}
-      right={<><b className="echt">{r.echt}</b> von {r.active} ECHT · <span className="fake">{r.fake} FAKE</span></>} />;
+    const target = r.hitsTarget ?? 0;
+    const hits = Math.min(r.hits ?? 0, target || Infinity);
+    return <Meter label="Echte Lacher" value={target ? hits / target : (r.active ? r.echt / r.active : 0)} color={STATE_COLOR.ECHT}
+      right={<><b className="echt">{hits}</b>{target ? <> von {target} Lachern</> : ' Lacher'} · <span className="echt-now">{r.echt} {r.echt === 1 ? 'lacht' : 'lachen'} gerade</span></>} />;
   }
   if (phase === 'FINALE' || phase === 'ARRIVAL') {
     return <Meter label="Laune im Wartebereich" value={1} color={STATE_COLOR.ECHT}
