@@ -6,6 +6,8 @@ import './grant.css';
 export type Shutter = 'up' | 'half' | 'down';
 export type Power = 'off' | 'boot' | 'on';
 export type HatState = 'off' | 'dropping' | 'on';
+/** The office around him: hidden (robot alone), assembling (pieces fly in), shown. */
+export type RoomState = 'hidden' | 'assembling' | 'shown';
 
 export interface GrantProps {
   emotion?: Emotion;
@@ -16,16 +18,17 @@ export interface GrantProps {
   slam?: boolean;         // fast shutter transition
   power?: Power;          // LED face: off (dark), boot (flicker on), on
   hat?: HatState;         // Tirolerhut: off, dropping (falls from above the frame), on
+  room?: RoomState;       // office (window, wall, props, counter, sign, nameplate); default shown
   className?: string;
 }
 
 const LED: Record<Emotion, string> = {
-  neutral: '#5ff3ff',
-  annoyed: '#ffb020',
-  smug: '#7dffb2',
-  suspicious: '#c49bff',
-  cracking: '#5ff3ff',
-  smiling: '#ffe066',
+  neutral: '#5ff3ff',    // cool cyan
+  annoyed: '#ffb020',    // amber
+  smug: '#ffc94a',       // warm amber: condescending, not happy
+  suspicious: '#c49bff', // violet
+  cracking: '#5ff3ff',   // cyan, with a suppressed twitch
+  smiling: '#46ff8a',    // GREEN: only in the finale
 };
 
 // eye heights (L, R), eye y-offsets, brow tilt (deg, + = inner end down) and brow lift
@@ -41,27 +44,29 @@ const EYES: Record<Emotion, { lh: number; rh: number; ly: number; ry: number; bl
 // mouth corners (L, R) and middle offset (+ = lower middle = smile)
 const MOUTH: Record<Emotion, [number, number, number]> = {
   neutral: [0, 0, 0],
-  annoyed: [5, 5, -6],
-  smug: [3, -9, 2],
-  suspicious: [2, -1, -1],
-  cracking: [0, 0, 0],
+  annoyed: [6, 6, -7],
+  smug: [6, -3, -3],       // one-sided smirk: right corner lifted, left low, slight frown arc
+  suspicious: [3, 0, -2],
+  cracking: [3, 3, -3],    // held-in frown; the right corner twitches up now and then
   smiling: [-11, -11, 16],
 };
 
 function mouthPath(e: Emotion, open: number, twitch: boolean) {
   const [cL, cR0, mid] = MOUTH[e];
-  const cR = cR0 + (twitch ? -8 : 0);
+  const cR = cR0 + (twitch ? -9 : 0);
   const x1 = 164, x2 = 236, y = 258;
   const o = Math.max(0, Math.min(1, open)) * 26;
   const avg = (cL + cR) / 2;
-  const top = y + 2 * mid - avg - o * 0.35;
-  const bot = y + 2 * mid - avg + o * 1.7;
+  // Talking: before the finale the mouth opens like an "o" (not a downward D-shape, which reads as a grin).
+  const happy = e === 'smiling';
+  const top = y + 2 * mid - avg - o * (happy ? 0.35 : 0.95);
+  const bot = y + 2 * mid - avg + o * (happy ? 1.7 : 0.95);
   return `M${x1} ${y + cL} Q200 ${top} ${x2} ${y + cR} Q200 ${bot} ${x1} ${y + cL} Z`;
 }
 
 const SHUTTER_Y: Record<Shutter, number> = { up: -310, half: -190, down: 0 };
 
-export default function Grant({ emotion = 'neutral', mouthOpen = 0, shutter = 'up', selfStamp = false, size = 400, slam = false, power = 'on', hat = 'on', className }: GrantProps) {
+export default function Grant({ emotion = 'neutral', mouthOpen = 0, shutter = 'up', selfStamp = false, size = 400, slam = false, power = 'on', hat = 'on', room = 'shown', className }: GrantProps) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const id = (s: string) => `${uid}-${s}`;
   const [twitch, setTwitch] = useState(false);
@@ -129,7 +134,7 @@ export default function Grant({ emotion = 'neutral', mouthOpen = 0, shutter = 'u
 
   return (
     <svg
-      className={`grant ${className ?? ''} emo-${emotion} power-${power} hat-${hat}`}
+      className={`grant ${className ?? ''} emo-${emotion} power-${power} hat-${hat} room-${room}`}
       viewBox="0 0 400 460"
       width={size}
       height={size * 1.15}
@@ -190,31 +195,43 @@ export default function Grant({ emotion = 'neutral', mouthOpen = 0, shutter = 'u
       </defs>
 
       {/* sign above the window */}
-      <g className="g-sign">
+      <g className="g-room g-r-sign g-sign">
         <rect x="96" y="8" width="208" height="40" rx="6" fill="#0b2a5b" stroke="#cfe0ff" strokeWidth="2" />
         <rect x="100" y="12" width="200" height="6" fill={`url(#${id('rauten')})`} opacity="0.9" />
         <text x="200" y="38" textAnchor="middle" className="g-sign-text">AMT FÜR GUTE LAUNE</text>
       </g>
 
       {/* window frame */}
-      <rect x="28" y="56" width="344" height="324" rx="14" fill="#d9d2c1" stroke="#8f8774" strokeWidth="3" />
-      <rect x="40" y="68" width="320" height="300" rx="8" fill="#6f685a" />
+      <g className="g-room g-r-frame">
+        <rect x="28" y="56" width="344" height="324" rx="14" fill="#d9d2c1" stroke="#8f8774" strokeWidth="3" />
+        <rect x="40" y="68" width="320" height="300" rx="8" fill="#6f685a" />
+      </g>
 
       <g clipPath={`url(#${id('win')})`}>
         {/* back wall */}
-        <rect x="44" y="72" width="312" height="292" fill={`url(#${id('wall')})`} />
-        <rect x="44" y="72" width="312" height="292" fill={`url(#${id('rauten')})`} opacity="0.04" />
+        <g className="g-room g-r-wall">
+          <rect x="44" y="72" width="312" height="292" fill={`url(#${id('wall')})`} />
+          <rect x="44" y="72" width="312" height="292" fill={`url(#${id('rauten')})`} opacity="0.04" />
+        </g>
         {/* office props: filing cabinet + wall clock + framed regulation */}
-        <rect x="58" y="210" width="44" height="150" rx="3" fill="#2b4772" />
-        {[0, 1, 2].map((i) => <rect key={i} x="64" y={220 + i * 46} width="32" height="38" rx="2" fill="#35568a" />)}
-        {[0, 1, 2].map((i) => <rect key={`h${i}`} x="74" y={236 + i * 46} width="12" height="4" rx="2" fill="#9fb6d8" />)}
-        <circle cx="318" cy="112" r="20" fill="#f3efe4" stroke="#2a3a55" strokeWidth="4" />
-        <line x1="318" y1="112" x2="318" y2="98" stroke="#2a3a55" strokeWidth="3" strokeLinecap="round" />
-        <line x1="318" y1="112" x2="329" y2="117" stroke="#2a3a55" strokeWidth="3" strokeLinecap="round" className="g-clockhand" />
-        <rect x="296" y="150" width="44" height="56" rx="2" fill="#e8dfc8" stroke="#6b5a3a" strokeWidth="3" />
-        {[0, 1, 2, 3, 4].map((i) => <rect key={`t${i}`} x="303" y={160 + i * 8} width={i % 2 ? 24 : 30} height="3" fill="#9b8a66" />)}
+        <g className="g-room g-r-cabinet">
+          <rect x="58" y="210" width="44" height="150" rx="3" fill="#2b4772" />
+          {[0, 1, 2].map((i) => <rect key={i} x="64" y={220 + i * 46} width="32" height="38" rx="2" fill="#35568a" />)}
+          {[0, 1, 2].map((i) => <rect key={`h${i}`} x="74" y={236 + i * 46} width="12" height="4" rx="2" fill="#9fb6d8" />)}
+        </g>
+        <g className="g-room g-r-clock">
+          <circle cx="318" cy="112" r="20" fill="#f3efe4" stroke="#2a3a55" strokeWidth="4" />
+          <line x1="318" y1="112" x2="318" y2="98" stroke="#2a3a55" strokeWidth="3" strokeLinecap="round" />
+          <line x1="318" y1="112" x2="329" y2="117" stroke="#2a3a55" strokeWidth="3" strokeLinecap="round" className="g-clockhand" />
+        </g>
+        <g className="g-room g-r-papers">
+          <rect x="296" y="150" width="44" height="56" rx="2" fill="#e8dfc8" stroke="#6b5a3a" strokeWidth="3" />
+          {[0, 1, 2, 3, 4].map((i) => <rect key={`t${i}`} x="303" y={160 + i * 8} width={i % 2 ? 24 : 30} height="3" fill="#9b8a66" />)}
+        </g>
+      </g>
 
-        {/* the robot */}
+      {/* the robot: alone (unclipped) until his office is complete */}
+      <g clipPath={room === 'shown' ? `url(#${id('win')})` : undefined}>
         <g className="g-bot">
           {/* shoulders / suit */}
           <rect x="92" y="316" width="216" height="90" rx="44" fill="#33415a" />
@@ -267,7 +284,9 @@ export default function Grant({ emotion = 'neutral', mouthOpen = 0, shutter = 'u
           {/* Tirolerhut (hidden while it is off or falling in from above) */}
           <g className="g-hat-slot" style={{ opacity: hat === 'on' ? 1 : 0 }}>{hatSvg}</g>
         </g>
+      </g>
 
+      <g clipPath={`url(#${id('win')})`}>
         {/* self stamp */}
         {selfStamp && (
           <g className="g-selfstamp" transform="rotate(-14 200 226)">
@@ -293,16 +312,18 @@ export default function Grant({ emotion = 'neutral', mouthOpen = 0, shutter = 'u
           )}
         </g>
         {/* top shutter housing */}
-        <rect x="44" y="72" width="312" height="8" fill="#4f5866" />
+        <rect x="44" y="72" width="312" height="8" fill="#4f5866" className="g-room g-r-wall" />
       </g>
 
       {/* counter ledge + front */}
-      <rect x="16" y="370" width="368" height="26" rx="5" fill={`url(#${id('wood')})`} />
-      <rect x="16" y="370" width="368" height="5" rx="2" fill="#c08a55" opacity="0.8" />
-      <rect x="28" y="396" width="344" height="62" fill="#e9e1cd" />
-      <rect x="28" y="396" width="344" height="9" fill={`url(#${id('rauten')})`} />
+      <g className="g-room g-r-counter">
+        <rect x="16" y="370" width="368" height="26" rx="5" fill={`url(#${id('wood')})`} />
+        <rect x="16" y="370" width="368" height="5" rx="2" fill="#c08a55" opacity="0.8" />
+        <rect x="28" y="396" width="344" height="62" fill="#e9e1cd" />
+        <rect x="28" y="396" width="344" height="9" fill={`url(#${id('rauten')})`} />
+      </g>
       {/* nameplate */}
-      <g>
+      <g className="g-room g-r-plate">
         <rect x="128" y="412" width="144" height="38" rx="4" fill={`url(#${id('brass')})`} stroke="#7a5714" strokeWidth="2" />
         <text x="200" y="428" textAnchor="middle" className="g-plate-1">G.R.A.N.T.</text>
         <text x="200" y="443" textAnchor="middle" className="g-plate-2">Herr Oberamtsrat</text>

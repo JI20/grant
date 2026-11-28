@@ -241,3 +241,20 @@ export function hatThud() {
   // tiny "boing" of the feather
   tone(c, out, 520, t + 0.05, 0.35, 'sine', 0.05);
 }
+
+/** Soft wooden "clack" for office pieces snapping into place (room assembling). */
+export function clack(pitch = 1) {
+  const c = ctx; if (!c) return;
+  const out = master(c, 0.22);
+  const t = c.currentTime + 0.01;
+  const n = c.createBufferSource(); n.buffer = noiseBuffer(c, 0.06);
+  const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1400 * pitch; bp.Q.value = 3;
+  const g = c.createGain(); g.gain.setValueAtTime(0.6, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+  n.connect(bp).connect(g).connect(out); n.start(t);
+  tone(c, out, 260 * pitch, t, 0.09, 'triangle', 0.12);
+}
+
+/** Big rubber stamp slam for the verdict card (slightly heavier than stampThud). */
+export function verdictSlam() {
+  stampThud();
+}

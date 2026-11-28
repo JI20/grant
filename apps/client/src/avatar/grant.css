@@ -59,3 +59,27 @@
   .grant .g-hat-drop { animation-duration: .5s; }
   .grant.power-boot .g-face-leds, .grant.power-boot .g-ear-led { animation-duration: .3s; }
 }
+
+/* ---------- room: robot alone first, then the office assembles around him ---------- */
+.grant .g-room { transform-box: view-box; }
+.grant.room-hidden .g-room { opacity: 0; }
+.grant.room-hidden .g-shutter, .grant.room-assembling .g-shutter { visibility: hidden; }
+.grant.room-assembling .g-r-frame   { transform-origin: 200px 218px; animation: g-r-pop .5s cubic-bezier(.2,1.35,.4,1) 0s both; }
+.grant.room-assembling .g-r-wall    { animation: g-r-fade .45s ease-out .08s both; }
+.grant.room-assembling .g-r-counter { animation: g-r-rise .55s cubic-bezier(.2,1.25,.4,1) .18s both; }
+.grant.room-assembling .g-r-cabinet { animation: g-r-left .5s cubic-bezier(.2,1.3,.4,1) .42s both; }
+.grant.room-assembling .g-r-clock   { transform-origin: 318px 112px; animation: g-r-drop .55s cubic-bezier(.2,1.4,.4,1) .52s both; }
+.grant.room-assembling .g-r-papers  { animation: g-r-right .5s cubic-bezier(.2,1.3,.4,1) .62s both; }
+.grant.room-assembling .g-r-sign    { transform-origin: 200px 28px; animation: g-r-sign .6s cubic-bezier(.2,1.5,.4,1) .74s both; }
+.grant.room-assembling .g-r-plate   { transform-origin: 200px 450px; animation: g-r-flip .45s cubic-bezier(.2,1.5,.4,1) .95s both; }
+@keyframes g-r-pop   { from { opacity: 0; transform: scale(.82); } to { opacity: 1; transform: none; } }
+@keyframes g-r-fade  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes g-r-rise  { from { opacity: 0; transform: translateY(130px); } to { opacity: 1; transform: none; } }
+@keyframes g-r-left  { from { opacity: 0; transform: translateX(-110px); } to { opacity: 1; transform: none; } }
+@keyframes g-r-right { from { opacity: 0; transform: translateX(110px); } to { opacity: 1; transform: none; } }
+@keyframes g-r-drop  { from { opacity: 0; transform: translateY(-90px) rotate(-40deg); } to { opacity: 1; transform: none; } }
+@keyframes g-r-sign  { from { opacity: 0; transform: translateY(-110px) rotate(-6deg); } to { opacity: 1; transform: none; } }
+@keyframes g-r-flip  { from { opacity: 0; transform: scaleY(0); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .grant.room-assembling .g-room { animation-duration: .25s !important; animation-delay: 0s !important; }
+}

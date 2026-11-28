@@ -1,20 +1,23 @@
 // /screen — the projector view (designed at 1920×1080, scaled to fit).
-// G.R.A.N.T. is the star: big on the left. Right: ONE context panel per phase (lobby QR · live
-// face-mesh wall · bribe gallery). Subtitles under him (German + English, toggle "E" / ?en=0).
+// G.R.A.N.T. is the star. Lobby: him behind the closed shutter + big QR. During the show he stands
+// centre stage; only while a challenge is ACTIVE does the context panel (live face-mesh wall + meter, or the
+// bribe gallery) fly in from the right and he glides left to make room. No QR after the show has started.
+// Subtitles under him (German + English, toggle "E" / ?en=0).
 //
 // Intro choreography (driven by phase + the say beat ids):
 //   LOBBY ──start──▶ ALARM (intro.announce: amber beacon, "Störung im Betriebsablauf", soft alarm)
-//         ──▶ ENTRANCE (intro.hello: Grant rises huge, shutter up, LEDs boot, Tirolerhut drops on his head,
-//              then he speaks) ──▶ MAIN (he zooms into his slot, boss bar + HUD fly in).
+//         ──▶ ENTRANCE (intro.hello: the robot rises alone, LEDs boot, Tirolerhut drops on his head, he grumbles,
+//              and while he says "das Amt übernimmt" his office assembles around him)
+//         ──▶ MAIN (zoom out, boss bar flies in).
 // A screen that (re)loads mid-show jumps straight to MAIN.
 import { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import {
   BRIBE_LABELS, FORM_ORDER, FORM_TITLES, PHASE_FORM,
-  type Action, type BribeMsg, type FormId, type Phase, type SayMsg, type StateMsg,
+  type Action, type BribeMsg, type FormId, type Phase, type SayMsg, type StampResult, type StateMsg,
 } from '@grant/shared';
 import { useSocket } from '../net/useSocket';
-import Grant, { type HatState, type Power, type Shutter } from '../avatar/Grant';
+import Grant, { type HatState, type Power, type RoomState, type Shutter } from '../avatar/Grant';
 import { useAvatarState, PHASE_TITLE, useNow } from '../ui/components';
 import { useGrantVoice, primeSpeech } from '../ui/useGrantVoice';
 import { fetchInfo, mmss, parseEta, type ServerInfo } from '../ui/api';
@@ -26,8 +29,9 @@ import '../ui/screen.css';
 type Stage = 'lobby' | 'alarm' | 'entrance' | 'main';
 const STAGE_RANK: Record<Stage, number> = { lobby: 0, alarm: 1, entrance: 2, main: 3 };
 
-/** Timeline (ms after intro.hello arrives). */
-const ENT = { shutterUp: 800, boot: 1000, hatDrop: 1250, hatLand: 1250 + 750, speak: 2200 };
+/** Timeline (ms after intro.hello arrives). The office assembles during the end of his line. */
+const ENT = { boot: 950, hatDrop: 1200, hatLand: 1200 + 750, speak: 2250, roomLead: 2500, roomMin: 1400 };
+const VERDICT_MS = 4200;
 const ANNOUNCE_DELAY = 1750; // let the soft alarm ring before the announcement
 const HUD_FLY_MS = 3200;
 
@@ -119,7 +123,9 @@ export default function Screen() {
     : introLive.current && stage === 'alarm' && sayBeat === 'intro.announce' ? ANNOUNCE_DELAY : 0;
 
   // entrance timeline
-  const [ent, setEnt] = useState<{ shutter: Shutter; power: Power; hat: HatState }>({ shutter: 'down', power: 'off', hat: 'off' });
+  const [ent, setEnt] = useState<{ shutter: Shutter; power: Power; hat: HatState; room: RoomState }>({ shutter: 'down', power: 'off', hat: 'off', room: 'shown' });
+  const helloMsRef = useRef(7000);
+  if (sayBeat === 'intro.hello' && liveSay) helloMsRef.current = liveSay.durationMs || 7000;
   const [hudFlyAt, setHudFlyAt] = useState(0);
   const prevStage = useRef<Stage>(stage);
   useEffect(() => {
@@ -130,16 +136,22 @@ export default function Screen() {
     const at = (ms: number, f: () => void) => timers.push(setTimeout(f, ms));
     const snd = (f: () => void) => { if (unlockedRef.current) f(); };
     if (stage === 'alarm') {
-      setEnt({ shutter: 'down', power: 'off', hat: 'off' });
+      // he slides off (still in his office, shutter closed), then the office is packed away for the entrance
+      setEnt({ shutter: 'down', power: 'on', hat: 'on', room: 'shown' });
       snd(sfx.alarmSoft);
+      at(950, () => setEnt({ shutter: 'up', power: 'off', hat: 'off', room: 'hidden' }));
     }
     if (stage === 'entrance') {
-      setEnt({ shutter: 'down', power: 'off', hat: 'off' });
+      // 1) the robot rises alone  2) LEDs boot  3) the hat drops onto his head  4) he grumbles
+      // 5) "…das Amt für Gute Laune übernimmt": his office assembles around him
+      setEnt({ shutter: 'up', power: 'off', hat: 'off', room: 'hidden' });
       snd(() => sfx.whoosh(0.7, 0.1, 300, 1400));
-      at(ENT.shutterUp, () => { setEnt((e) => ({ ...e, shutter: 'up' })); snd(() => sfx.shutterRattle(false)); });
       at(ENT.boot, () => { setEnt((e) => ({ ...e, power: 'boot' })); snd(sfx.bootBlip); });
       at(ENT.hatDrop, () => { setEnt((e) => ({ ...e, hat: 'dropping' })); snd(() => sfx.whoosh(0.55, 0.12, 2400, 500)); });
       at(ENT.hatLand, () => snd(sfx.hatThud));
+      const roomAt = ENT.speak + Math.max(ENT.roomMin, helloMsRef.current - ENT.roomLead);
+      at(roomAt, () => { setEnt((e) => ({ ...e, room: 'assembling' })); snd(() => sfx.whoosh(0.45, 0.07, 500, 1800)); });
+      [180, 420, 520, 620, 740, 950].forEach((d, i) => at(roomAt + d + 260, () => snd(() => sfx.clack(0.8 + i * 0.12))));
     }
     if (stage === 'main' && from !== 'lobby' && from !== 'main') {
       setHudFlyAt(Date.now());
@@ -165,7 +177,7 @@ export default function Screen() {
   const [hitAt, setHitAt] = useState(0);
   const [flashAt, setFlashAt] = useState(0);
   const [banner, setBanner] = useState<{ phase: Phase; at: number } | null>(null);
-  const [freshStamp, setFreshStamp] = useState<FormId | null>(null);
+  const [verdict, setVerdict] = useState<{ form: FormId; res: StampResult; at: number } | null>(null);
   useEffect(() => {
     if (!st) return;
     const p = prev.current;
@@ -176,9 +188,10 @@ export default function Screen() {
       if (unlocked && st.phase === 'ARRIVAL') sfx.fanfare();
     }
     for (const f of FORM_ORDER) {
-      if (st.stamps[f] && !p.stamps[f]) {
-        setFreshStamp(f);
-        if (unlocked) setTimeout(sfx.stampThud, 120);
+      const res = st.stamps[f];
+      if (res && !p.stamps[f]) {
+        setVerdict({ form: f, res, at: Date.now() });
+        if (unlocked) setTimeout(sfx.verdictSlam, 420);
       }
     }
     if (st.grumpiness < p.grumpiness - 0.6 && Date.now() - hitAt > 450) {
@@ -209,6 +222,10 @@ export default function Screen() {
   const feierabend = eta ? mmss(eta - conn.serverNow()) : '--:--';
   const lobby = stage === 'lobby';
   const curForm = PHASE_FORM[phase];
+  // the context panel only flies in while a challenge is actually running
+  const panelOn = lobby || (stage === 'main' && !!curForm && st?.step === 'ACTIVE');
+  const showVerdict = verdict && stage === 'main' && now - verdict.at < VERDICT_MS;
+  const finale = stage === 'main' && (phase === 'FINALE' || phase === 'ARRIVAL');
   const shortUrl = info ? info.joinUrl.replace(/^https?:\/\//, '').replace(/\?mock=1$/, '') : '';
   const r = st?.room;
 
@@ -217,12 +234,13 @@ export default function Screen() {
   const grantShutter: Shutter = intro ? ent.shutter : av.shutter;
   const grantPower: Power = intro ? ent.power : 'on';
   const grantHat: HatState = intro ? ent.hat : 'on';
+  const grantRoom: RoomState = intro ? ent.room : 'shown';
   const subDelay = voiceDelay ? `${voiceDelay / 1000}s` : undefined;
 
   return (
     <div className="scr-viewport">
       <div
-        className={`scr-stage stage-${stage} ${flying ? 'hud-fly' : ''}`}
+        className={`scr-stage stage-${stage} ${panelOn ? 'panel-on' : 'panel-off'} ${flying ? 'hud-fly' : ''}`}
         style={{ transform: `translate(-50%, -50%) scale(${scale})` }}
       >
         <div className="scr-bg" />
@@ -252,7 +270,7 @@ export default function Screen() {
           <div className="lh-s">Öffnungszeiten: nur bei Verspätung</div>
         </div>
 
-        {/* ---------- top bar: boss bar + stamp strip ---------- */}
+        {/* ---------- top bar: boss bar ---------- */}
         <header className="scr-top">
           <div className={`boss ${hitting ? 'hit' : ''}`}>
             <div className="boss-head">
@@ -263,21 +281,6 @@ export default function Screen() {
               <div className="boss-ghost" style={{ width: `${g}%` }} />
               <div className="boss-fill" style={{ width: `${g}%` }} />
               <div className="boss-notches" />
-            </div>
-            <div className="stamps">
-              {FORM_ORDER.map((f, i) => {
-                const res = st?.stamps[f];
-                const active = curForm === f && !res;
-                return (
-                  <div key={f} className={`stp ${active ? 'active' : ''} ${res ?? ''}`}>
-                    <span className="stp-no">{i + 1}</span>
-                    <span className="stp-t">{FORM_TITLES[f].de}</span>
-                    {res === 'approved' && <span className={`stamp green ${freshStamp === f ? 'slam' : ''}`}>GENEHMIGT</span>}
-                    {res === 'rejected' && <span className={`stamp red ${freshStamp === f ? 'slam' : ''}`}>ABGELEHNT</span>}
-                    {!res && active && <span className="stp-run">läuft<i>.</i><i>.</i><i>.</i></span>}
-                  </div>
-                );
-              })}
             </div>
           </div>
         </header>
@@ -311,16 +314,31 @@ export default function Screen() {
         <div className="grant-rig">
           <ScreenAvatar
             say={conn.say} send={conn.send} enabled={unlocked} av={av} delay={voiceDelay}
-            shutter={grantShutter} power={grantPower} hat={grantHat}
+            shutter={grantShutter} power={grantPower} hat={grantHat} room={grantRoom}
           />
         </div>
         {st?.step === 'ACTIVE' && st.timeLeftMs != null && stage === 'main' && (
           <div className="countdown"><span>{Math.ceil(st.timeLeftMs / 1000)}</span><small>Sek</small></div>
         )}
-        {showBanner && banner && stage === 'main' && (
+        {showBanner && banner && stage === 'main' && !showVerdict && (
           <div className="phase-banner" key={banner.at}>
             <div className="pb-kicker">{PHASE_TITLE[banner.phase].kicker}</div>
             <div className="pb-title">{PHASE_TITLE[banner.phase].title}</div>
+          </div>
+        )}
+        {showVerdict && verdict && (
+          <div className={`verdict ${verdict.res}`} key={verdict.at}>
+            <div className="vd-k">Formular {FORM_ORDER.indexOf(verdict.form) + 1}</div>
+            <div className="vd-t">{FORM_TITLES[verdict.form].de}</div>
+            <div className="vd-lines"><i /><i /><i /><i /></div>
+            <div className="vd-sig">gez. G.R.A.N.T., Oberamtsrat</div>
+            <div className="vd-stamp">{verdict.res === 'approved' ? 'GENEHMIGT' : 'ABGELEHNT'}</div>
+          </div>
+        )}
+        {finale && (
+          <div className="friends-line">
+            <div className="fl-n">{r?.players ?? 0}</div>
+            <div className="fl-t">neue Bekanntschaften<small>Laune im Wartebereich: wiederhergestellt</small></div>
           </div>
         )}
 
@@ -342,7 +360,7 @@ export default function Screen() {
                 label="Bestechungsvolumen" value={r?.bribeValue ?? st?.progress ?? 0} color="#ffcf3a"
                 right={<><b>{r?.bribes ?? bribes.length}</b> Geschenke erkannt</>}
               />
-              <TechHud items={['KI-Gutachter: CLIP ViT-B/32 · lokal', `${BRIBE_LABELS.length} Kategorien · Zero-Shot`, 'nichts gespeichert']} />
+              <TechHud items={['KI-Gutachter läuft auf jedem Handy', `${BRIBE_LABELS.length} Kategorien · Zero-Shot`, 'Server rechnet nichts']} />
             </Panel>
           ) : (
             <Panel kicker={meshKicker(phase)} title={meshTitle(phase)} live>
@@ -360,19 +378,14 @@ export default function Screen() {
           )}
         </aside>
 
-        {/* ---------- bottom right: counter-offer + QR ---------- */}
+        {/* ---------- counter-offer note (no QR after the show has started) ---------- */}
         <div className="scr-corner">
-          {st?.offer && !lobby ? (
+          {st?.offer && !lobby && !finale && (
             <div className="offer" key={st.offer}>
               <div className="offer-k">Gegenangebot</div>
               <div className="offer-t">{st.offer.replace(/^(Gegenangebot|Neues Angebot|Letztes Angebot|Revidiertes Gegenangebot)\s*:\s*/i, '')}</div>
             </div>
-          ) : <div />}
-          <div className="corner-qr">
-            {qr && <img src={qr} alt="QR-Code zum Mitmachen" />}
-            <div className="cq-t">Mitmachen</div>
-            <div className="cq-c">{r?.players ?? 0} dabei</div>
-          </div>
+          )}
         </div>
 
         {/* ---------- subtitles ---------- */}
@@ -513,11 +526,11 @@ function Gallery({ items, fresh }: { items: BribeMsg[]; fresh: string | null }) 
   );
 }
 
-function ScreenAvatar({ say, send, enabled, av, delay, shutter, power, hat }: {
+function ScreenAvatar({ say, send, enabled, av, delay, shutter, power, hat, room }: {
   say: SayMsg | null; send: (m: import('@grant/shared').ClientMsg) => void; enabled: boolean;
-  av: ReturnType<typeof useAvatarState>; delay: number; shutter: Shutter; power: Power; hat: HatState;
+  av: ReturnType<typeof useAvatarState>; delay: number; shutter: Shutter; power: Power; hat: HatState; room: RoomState;
 }) {
   const { mouth } = useGrantVoice(say, send, enabled, delay);
-  return <Grant size={GRANT_SIZE} emotion={power === "off" ? "neutral" : av.emotion} mouthOpen={mouth} shutter={shutter} slam={av.slam} selfStamp={av.selfStamp} power={power} hat={hat} />;
+  return <Grant size={GRANT_SIZE} emotion={power === 'off' ? 'neutral' : av.emotion} mouthOpen={mouth} shutter={shutter} slam={av.slam} selfStamp={av.selfStamp} power={power} hat={hat} room={room} />;
 }
 
