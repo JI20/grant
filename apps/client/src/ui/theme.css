@@ -1,0 +1,64 @@
+:root {
+  --navy: #0b1d3a;
+  --navy-2: #12295a;
+  --navy-3: #1a3a78;
+  --bav: #1f6fd1;
+  --bav-light: #7cc0ff;
+  --paper: #f4edda;
+  --paper-2: #e7dcc0;
+  --ink: #1f1a14;
+  --red: #e0253f;
+  --green: #1fa152;
+  --amber: #ffb020;
+  --led: #5ff3ff;
+  --sbahn: #2f9a44;
+  --font-display: 'Bungee', 'Impact', system-ui, sans-serif;
+  --font-body: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-type: 'Special Elite', 'Courier New', monospace;
+  --rauten: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14'%3E%3Crect width='24' height='14' fill='%23ffffff'/%3E%3Cpath d='M12 0 L24 7 L12 14 L0 7Z' fill='%231f6fd1'/%3E%3C/svg%3E");
+  --rauten-faint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='38'%3E%3Cpath d='M32 0 L64 19 L32 38 L0 19Z' fill='%23ffffff' fill-opacity='0.025'/%3E%3C/svg%3E");
+}
+
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; padding: 0; height: 100%; }
+body {
+  background: var(--navy);
+  color: #fff;
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+button { font-family: inherit; cursor: pointer; }
+
+.rauten-strip { background-image: var(--rauten); background-size: 24px 14px; }
+
+/* ---------- shared stamp ---------- */
+.stamp {
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  letter-spacing: 0.06em;
+  border: 0.14em solid currentColor;
+  border-radius: 0.18em;
+  padding: 0.08em 0.4em 0.02em;
+  transform: rotate(-8deg);
+  mix-blend-mode: multiply;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.6'/%3E%3C/filter%3E%3Crect width='120' height='60' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.6'/%3E%3C/filter%3E%3Crect width='120' height='60' filter='url(%23n)'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+.stamp.green { color: var(--green); }
+.stamp.red { color: var(--red); }
+.stamp.slam { animation: stamp-slam 0.45s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes stamp-slam {
+  0% { transform: rotate(-20deg) scale(3); opacity: 0; }
+  55% { transform: rotate(-8deg) scale(0.9); opacity: 1; }
+  100% { transform: rotate(-8deg) scale(1); opacity: 1; }
+}
+
+/* ---------- mini grumpiness bar (phones) ---------- */
+.mini-bar { width: 100%; }
+.mini-bar-label { display: flex; justify-content: space-between; font-family: var(--font-display); font-size: 12px; letter-spacing: .05em; margin-bottom: 4px; color: #ffd2d8; }
+.mini-bar-track { height: 14px; border-radius: 4px; background: #2b0d16; border: 2px solid #000; overflow: hidden; box-shadow: 0 0 0 2px rgba(255,255,255,.15); }
+.mini-bar-fill { height: 100%; background: linear-gradient(90deg, #ff3b5c, #ff8a00); transition: width .5s ease; box-shadow: inset 0 -4px 0 rgba(0,0,0,.25); }

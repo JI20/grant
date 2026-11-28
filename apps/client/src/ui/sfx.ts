@@ -1,0 +1,157 @@
+// All sound effects are synthesized with Web Audio (no files, no licences, free).
+let ctx: AudioContext | null = null;
+
+/** Create/resume the shared AudioContext. Call inside a user gesture. */
+export function unlockAudio(): AudioContext | null {
+  try {
+    if (!ctx) {
+      const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      ctx = new AC();
+    }
+    if (ctx.state === 'suspended') void ctx.resume();
+  } catch {
+    ctx = null;
+  }
+  return ctx;
+}
+export const getCtx = () => ctx;
+
+function master(c: AudioContext, gain = 0.6) {
+  const g = c.createGain();
+  g.gain.value = gain;
+  g.connect(c.destination);
+  return g;
+}
+
+function noiseBuffer(c: AudioContext, seconds: number) {
+  const buf = c.createBuffer(1, Math.floor(c.sampleRate * seconds), c.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  return buf;
+}
+
+function tone(c: AudioContext, out: AudioNode, freq: number, start: number, dur: number, type: OscillatorType = 'sine', vol = 0.3) {
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, start);
+  g.gain.setValueAtTime(0.0001, start);
+  g.gain.exponentialRampToValueAtTime(vol, start + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  o.connect(g).connect(out);
+  o.start(start);
+  o.stop(start + dur + 0.05);
+}
+
+/** Station announcement chime: three descending bell tones. */
+export function gong() {
+  const c = ctx; if (!c) return;
+  const out = master(c, 0.5);
+  const t = c.currentTime + 0.02;
+  [784, 659, 523].forEach((f, i) => {
+    const s = t + i * 0.55;
+    tone(c, out, f, s, 2.2, 'sine', 0.35);
+    tone(c, out, f * 2.01, s, 1.2, 'sine', 0.08);
+    tone(c, out, f * 3.02, s, 0.6, 'triangle', 0.04);
+  });
+}
+
+/** Heavy rubber stamp thud. */
+export function stampThud() {
+  const c = ctx; if (!c) return;
+  const out = master(c, 0.9);
+  const t = c.currentTime + 0.01;
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.frequency.setValueAtTime(160, t);
+  o.frequency.exponentialRampToValueAtTime(40, t + 0.18);
+  g.gain.setValueAtTime(0.9, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+  o.connect(g).connect(out);
+  o.start(t); o.stop(t + 0.3);
+  const n = c.createBufferSource();
+  n.buffer = noiseBuffer(c, 0.15);
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
+  const ng = c.createGain();
+  ng.gain.setValueAtTime(0.6, t);
+  ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+  n.connect(lp).connect(ng).connect(out);
+  n.start(t);
+}
+
+/** Roller shutter rattle (fast clicks then a clunk). */
+export function shutterRattle(fast = true) {
+  const c = ctx; if (!c) return;
+  const out = master(c, 0.5);
+  const t0 = c.currentTime + 0.01;
+  const clicks = fast ? 14 : 22;
+  const span = fast ? 0.28 : 0.9;
+  const buf = noiseBuffer(c, 0.03);
+  for (let i = 0; i < clicks; i++) {
+    const s = t0 + (span * i) / clicks;
+    const n = c.createBufferSource();
+    n.buffer = buf;
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1800 + Math.random() * 1200; bp.Q.value = 3;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.5, s);
+    g.gain.exponentialRampToValueAtTime(0.0001, s + 0.025);
+    n.connect(bp).connect(g).connect(out);
+    n.start(s);
+  }
+  if (fast) {
+    const s = t0 + span;
+    tone(c, out, 70, s, 0.25, 'square', 0.25);
+  }
+}
+
+/** Fax machine handshake screech. */
+export function fax() {
+  const c = ctx; if (!c) return;
+  const out = master(c, 0.18);
+  const t = c.currentTime + 0.02;
+  const seq: [number, number][] = [[1100, 0.35], [2100, 0.25], [1650, 0.2], [1850, 0.2], [980, 0.25], [2250, 0.3]];
+  let s = t;
+  for (const [f, d] of seq) {
+    tone(c, out, f, s, d, 'square', 0.25);
+    s += d * 0.9;
+  }
+  const n = c.createBufferSource();
+  n.buffer = noiseBuffer(c, 0.6);
+  const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2500; bp.Q.value = 0.8;
+  const g = c.createGain(); g.gain.setValueAtTime(0.2, s); g.gain.exponentialRampToValueAtTime(0.0001, s + 0.6);
+  n.connect(bp).connect(g).connect(out);
+  n.start(s);
+}
+
+/** Game-show VIOLATION buzzer. */
+export function buzzer() {
+  const c = ctx; if (!c) return;
+  const out = master(c, 0.25);
+  const t = c.currentTime + 0.01;
+  tone(c, out, 110, t, 0.55, 'sawtooth', 0.5);
+  tone(c, out, 113, t, 0.55, 'square', 0.3);
+}
+
+/** Little arcade "hit" blip when the boss bar drops. */
+export function hit() {
+  const c = ctx; if (!c) return;
+  const out = master(c, 0.15);
+  const t = c.currentTime + 0.01;
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = 'square';
+  o.frequency.setValueAtTime(660, t);
+  o.frequency.exponentialRampToValueAtTime(110, t + 0.15);
+  g.gain.setValueAtTime(0.4, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+  o.connect(g).connect(out);
+  o.start(t); o.stop(t + 0.2);
+}
+
+/** Train arrival fanfare (finale). */
+export function fanfare() {
+  const c = ctx; if (!c) return;
+  const out = master(c, 0.35);
+  const t = c.currentTime + 0.02;
+  [523, 659, 784, 1047].forEach((f, i) => tone(c, out, f, t + i * 0.14, 0.6 + (i === 3 ? 0.8 : 0), 'triangle', 0.3));
+}

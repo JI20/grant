@@ -1,0 +1,29 @@
+.grant { display: block; overflow: visible; user-select: none; }
+.grant .g-led { fill: var(--led); transition: fill .4s, height .18s, y .18s; }
+.grant .g-led-stroke { stroke: var(--led); stroke-linecap: round; transition: stroke .4s, transform .25s; }
+.grant .g-mouth { fill: var(--led); fill-opacity: .3; stroke: var(--led); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; transition: d .08s linear, stroke .4s; }
+.grant .g-eyes { animation: g-blink 5.2s infinite; transform-origin: 200px 212px; transform-box: view-box; }
+.grant .g-bot { animation: g-hover 4.5s ease-in-out infinite; }
+.grant .g-scanband { fill: rgba(255,255,255,.07); animation: g-scan 3.2s linear infinite; }
+.grant .g-tuft { transform-origin: 252px 132px; transform-box: view-box; animation: g-sway 3.4s ease-in-out infinite; }
+.grant .g-shutter { transition: transform .9s cubic-bezier(.5,0,.3,1); }
+.grant .g-shutter.slam { transition: transform .14s cubic-bezier(.7,0,1,.6); }
+.grant .g-selfstamp { transform-box: view-box; animation: g-stamp .5s cubic-bezier(.2,1.5,.4,1) both; transform-origin: 200px 226px; }
+.grant .g-clockhand { transform-origin: 318px 112px; transform-box: view-box; animation: g-clock 8s steps(60) infinite; }
+.grant text { font-family: var(--font-display); }
+.grant .g-sign-text { fill: #fff; font-size: 15px; letter-spacing: 1.5px; }
+.grant .g-plate-1 { fill: #3a2a08; font-size: 13px; letter-spacing: 1px; }
+.grant .g-plate-2 { fill: #3a2a08; font-size: 10px; font-family: var(--font-body); font-weight: 800; letter-spacing: .5px; }
+.grant .g-stamp-text { fill: #1fa152; font-size: 50px; letter-spacing: 4px; }
+.grant .g-closed-text { fill: #b3261e; font-size: 17px; letter-spacing: 1px; }
+.grant .g-closed-sub { fill: #6b5a3a; font-size: 10px; font-family: var(--font-type); }
+.grant.emo-annoyed .g-bot { animation-duration: 2.6s; }
+.grant.emo-smiling .g-bot { animation: g-hover-happy 1.6s ease-in-out infinite; }
+
+@keyframes g-blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.08); } }
+@keyframes g-hover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes g-hover-happy { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-6px) rotate(-1deg); } 75% { transform: translateY(-6px) rotate(1deg); } }
+@keyframes g-scan { from { transform: translateY(-20px); } to { transform: translateY(120px); } }
+@keyframes g-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
+@keyframes g-clock { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes g-stamp { 0% { transform: rotate(-14deg) scale(3.2); opacity: 0; } 60% { transform: rotate(-14deg) scale(.92); opacity: 1; } 100% { transform: rotate(-14deg) scale(1); opacity: 1; } }
