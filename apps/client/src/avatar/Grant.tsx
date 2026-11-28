@@ -4,6 +4,8 @@ import type { Emotion } from '@grant/shared';
 import './grant.css';
 
 export type Shutter = 'up' | 'half' | 'down';
+export type Power = 'off' | 'boot' | 'on';
+export type HatState = 'off' | 'dropping' | 'on';
 
 export interface GrantProps {
   emotion?: Emotion;
@@ -12,6 +14,8 @@ export interface GrantProps {
   selfStamp?: boolean;
   size?: number;          // width in px (height = width * 1.15)
   slam?: boolean;         // fast shutter transition
+  power?: Power;          // LED face: off (dark), boot (flicker on), on
+  hat?: HatState;         // Tirolerhut: off, dropping (falls from above the frame), on
   className?: string;
 }
 
@@ -57,7 +61,7 @@ function mouthPath(e: Emotion, open: number, twitch: boolean) {
 
 const SHUTTER_Y: Record<Shutter, number> = { up: -310, half: -190, down: 0 };
 
-export default function Grant({ emotion = 'neutral', mouthOpen = 0, shutter = 'up', selfStamp = false, size = 400, slam = false, className }: GrantProps) {
+export default function Grant({ emotion = 'neutral', mouthOpen = 0, shutter = 'up', selfStamp = false, size = 400, slam = false, power = 'on', hat = 'on', className }: GrantProps) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const id = (s: string) => `${uid}-${s}`;
   const [twitch, setTwitch] = useState(false);
@@ -101,9 +105,31 @@ export default function Grant({ emotion = 'neutral', mouthOpen = 0, shutter = 'u
     slats.push(<rect key={`l${i}`} x={44} y={72 + i * 16 + 13} width={312} height={2} fill="rgba(0,0,0,.25)" />);
   }
 
+  const hatSvg = (
+    <g className="g-hat" transform="rotate(-7 200 150)">
+      <ellipse cx="200" cy="156" rx="122" ry="17" fill="#1f3b24" />
+      <ellipse cx="200" cy="151" rx="120" ry="15" fill={`url(#${id('felt')})`} />
+      <path d="M138 152 C140 120 150 96 160 90 Q200 76 240 90 C250 96 260 120 262 152 Z" fill={`url(#${id('felt')})`} stroke="#1f3b24" strokeWidth="2" />
+      <path d="M200 84 Q197 100 200 118" stroke="#1f3b24" strokeWidth="3" fill="none" opacity="0.6" />
+      <path d="M141 130 Q200 140 259 130 L261 150 Q200 160 139 150 Z" fill={`url(#${id('rauten')})`} stroke="#0b2a5b" strokeWidth="1.5" />
+      {/* Gamsbart tuft */}
+      <g className="g-tuft">
+        {Array.from({ length: 13 }).map((_, i) => {
+          const a = -70 + i * 9;
+          const r = 58 + (i % 3) * 8;
+          const rad = (a * Math.PI) / 180;
+          const x2 = 252 + Math.cos(rad) * r * 0.55;
+          const y2 = 128 + Math.sin(rad) * r;
+          return <path key={i} d={`M252 132 Q${252 + (x2 - 252) * 0.3} ${118} ${x2} ${y2}`} stroke={`url(#${id('tuft')})`} strokeWidth="4.5" strokeLinecap="round" fill="none" />;
+        })}
+      </g>
+      <ellipse cx="252" cy="134" rx="9" ry="7" fill="#d7dbe2" stroke="#7d8696" strokeWidth="2" />
+    </g>
+  );
+
   return (
     <svg
-      className={`grant ${className ?? ''} emo-${emotion}`}
+      className={`grant ${className ?? ''} emo-${emotion} power-${power} hat-${hat}`}
       viewBox="0 0 400 460"
       width={size}
       height={size * 1.15}
@@ -202,15 +228,15 @@ export default function Grant({ emotion = 'neutral', mouthOpen = 0, shutter = 'u
           {/* ear bolts */}
           <circle cx="108" cy="228" r="13" fill="#7d899b" stroke="#4a5568" strokeWidth="3" />
           <circle cx="292" cy="228" r="13" fill="#7d899b" stroke="#4a5568" strokeWidth="3" />
-          <circle cx="108" cy="228" r="4" className="g-led" />
-          <circle cx="292" cy="228" r="4" className="g-led" />
+          <circle cx="108" cy="228" r="4" className="g-led g-ear-led" />
+          <circle cx="292" cy="228" r="4" className="g-led g-ear-led" />
           {/* head */}
           <rect x="112" y="150" width="176" height="152" rx="34" fill={`url(#${id('metal')})`} stroke="#4a5568" strokeWidth="3" />
           <rect x="120" y="156" width="160" height="10" rx="5" fill="#fff" opacity="0.35" />
           {/* face screen */}
           <rect x="128" y="168" width="144" height="116" rx="22" fill="#06111d" stroke="#1d2c3f" strokeWidth="3" />
           <g clipPath={`url(#${id('face')})`}>
-            <g filter={`url(#${id('glow')})`}>
+            <g filter={`url(#${id('glow')})`} className="g-face-leds">
               <g className="g-eyes">
                 {smiling ? (
                   <>
@@ -238,26 +264,8 @@ export default function Grant({ emotion = 'neutral', mouthOpen = 0, shutter = 'u
             <rect x="128" y="168" width="144" height="18" className="g-scanband" />
           </g>
 
-          {/* Tirolerhut */}
-          <g className="g-hat" transform="rotate(-7 200 150)">
-            <ellipse cx="200" cy="156" rx="122" ry="17" fill="#1f3b24" />
-            <ellipse cx="200" cy="151" rx="120" ry="15" fill={`url(#${id('felt')})`} />
-            <path d="M138 152 C140 120 150 96 160 90 Q200 76 240 90 C250 96 260 120 262 152 Z" fill={`url(#${id('felt')})`} stroke="#1f3b24" strokeWidth="2" />
-            <path d="M200 84 Q197 100 200 118" stroke="#1f3b24" strokeWidth="3" fill="none" opacity="0.6" />
-            <path d="M141 130 Q200 140 259 130 L261 150 Q200 160 139 150 Z" fill={`url(#${id('rauten')})`} stroke="#0b2a5b" strokeWidth="1.5" />
-            {/* Gamsbart tuft */}
-            <g className="g-tuft">
-              {Array.from({ length: 13 }).map((_, i) => {
-                const a = -70 + i * 9;
-                const r = 58 + (i % 3) * 8;
-                const rad = (a * Math.PI) / 180;
-                const x2 = 252 + Math.cos(rad) * r * 0.55;
-                const y2 = 128 + Math.sin(rad) * r;
-                return <path key={i} d={`M252 132 Q${252 + (x2 - 252) * 0.3} ${118} ${x2} ${y2}`} stroke={`url(#${id('tuft')})`} strokeWidth="4.5" strokeLinecap="round" fill="none" />;
-              })}
-            </g>
-            <ellipse cx="252" cy="134" rx="9" ry="7" fill="#d7dbe2" stroke="#7d8696" strokeWidth="2" />
-          </g>
+          {/* Tirolerhut (hidden while it is off or falling in from above) */}
+          <g className="g-hat-slot" style={{ opacity: hat === 'on' ? 1 : 0 }}>{hatSvg}</g>
         </g>
 
         {/* self stamp */}
@@ -299,6 +307,9 @@ export default function Grant({ emotion = 'neutral', mouthOpen = 0, shutter = 'u
         <text x="200" y="428" textAnchor="middle" className="g-plate-1">G.R.A.N.T.</text>
         <text x="200" y="443" textAnchor="middle" className="g-plate-2">Herr Oberamtsrat</text>
       </g>
+
+      {/* falling hat: drawn on top of everything (outside the window clip) so it can drop in from above */}
+      {hat === 'dropping' && <g className="g-hat-drop">{hatSvg}</g>}
     </svg>
   );
 }

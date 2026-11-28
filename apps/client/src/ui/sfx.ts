@@ -171,3 +171,73 @@ export function kaching() {
   tone(c, out, 2093, t + 0.12, 0.7, 'sine', 0.3);
   tone(c, out, 3136, t + 0.12, 0.35, 'triangle', 0.08);
 }
+
+// ---------------------------------------------------------------- intro choreography (all soft)
+
+/** Gentle two-tone station alarm: 3 soft pulses (deliberately quiet). */
+export function alarmSoft() {
+  const c = ctx; if (!c) return;
+  const out = master(c, 0.11);
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; lp.connect(out);
+  const t = c.currentTime + 0.03;
+  for (let i = 0; i < 3; i++) {
+    const s = t + i * 0.56;
+    tone(c, lp, 740, s, 0.26, 'triangle', 0.8);
+    tone(c, lp, 740 * 2, s, 0.18, 'sine', 0.12);
+    tone(c, lp, 587, s + 0.28, 0.26, 'triangle', 0.8);
+    tone(c, lp, 587 * 2, s + 0.28, 0.18, 'sine', 0.12);
+  }
+}
+
+/** Little power-on blips when his LED face boots. */
+export function bootBlip() {
+  const c = ctx; if (!c) return;
+  const out = master(c, 0.07);
+  const t = c.currentTime + 0.01;
+  [0, 0.28, 0.43].forEach((d, i) => {
+    const o = c.createOscillator(); const g = c.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(380 + i * 160, t + d);
+    o.frequency.exponentialRampToValueAtTime(900 + i * 300, t + d + 0.12);
+    g.gain.setValueAtTime(0.0001, t + d);
+    g.gain.exponentialRampToValueAtTime(0.8, t + d + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.14);
+    o.connect(g).connect(out); o.start(t + d); o.stop(t + d + 0.2);
+  });
+}
+
+/** Soft airy whoosh (hat falling, HUD flying in). */
+export function whoosh(dur = 0.55, vol = 0.16, from = 400, to = 2600) {
+  const c = ctx; if (!c) return;
+  const out = master(c, vol);
+  const t = c.currentTime + 0.01;
+  const n = c.createBufferSource(); n.buffer = noiseBuffer(c, dur + 0.1);
+  const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.2;
+  bp.frequency.setValueAtTime(from, t);
+  bp.frequency.exponentialRampToValueAtTime(to, t + dur);
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.9, t + dur * 0.7);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  n.connect(bp).connect(g).connect(out);
+  n.start(t); n.stop(t + dur + 0.05);
+}
+
+/** Soft felt-hat landing thump. */
+export function hatThud() {
+  const c = ctx; if (!c) return;
+  const out = master(c, 0.32);
+  const t = c.currentTime + 0.01;
+  const o = c.createOscillator(); const g = c.createGain();
+  o.frequency.setValueAtTime(120, t);
+  o.frequency.exponentialRampToValueAtTime(48, t + 0.16);
+  g.gain.setValueAtTime(0.8, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+  o.connect(g).connect(out); o.start(t); o.stop(t + 0.25);
+  const n = c.createBufferSource(); n.buffer = noiseBuffer(c, 0.1);
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700;
+  const ng = c.createGain(); ng.gain.setValueAtTime(0.35, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+  n.connect(lp).connect(ng).connect(out); n.start(t);
+  // tiny "boing" of the feather
+  tone(c, out, 520, t + 0.05, 0.35, 'sine', 0.05);
+}

@@ -35,7 +35,8 @@ export function primeSpeech() {
   synth.speak(u);
 }
 
-export function useGrantVoice(say: SayMsg | null, send: (m: ClientMsg) => void, enabled: boolean) {
+/** startDelayMs: hold this line back (e.g. for an entrance animation); say.done is still sent when it ends. */
+export function useGrantVoice(say: SayMsg | null, send: (m: ClientMsg) => void, enabled: boolean, startDelayMs = 0) {
   const [mouth, setMouth] = useState(0);
   const [talking, setTalking] = useState(false);
   const sendRef = useRef(send);
@@ -58,7 +59,8 @@ export function useGrantVoice(say: SayMsg | null, send: (m: ClientMsg) => void, 
       setTalking(false);
       sendRef.current({ type: 'say.done', id: say.id });
     };
-    const hardStop = setTimeout(finish, say.durationMs + 8000);
+    const delay = Math.max(0, Math.min(3000, startDelayMs));
+    const hardStop = setTimeout(finish, say.durationMs + 8000 + delay);
 
     const simulateMouth = () => {
       let ph = 0;
@@ -99,6 +101,7 @@ export function useGrantVoice(say: SayMsg | null, send: (m: ClientMsg) => void, 
       }
     };
 
+    const begin = () => {
     const ctx = getCtx();
     if (say.audio) {
       const el = new Audio();
@@ -143,6 +146,11 @@ export function useGrantVoice(say: SayMsg | null, send: (m: ClientMsg) => void, 
     } else {
       speak();
     }
+    };
+    if (delay > 0) {
+      const t = setTimeout(begin, delay);
+      cleanups.push(() => clearTimeout(t));
+    } else begin();
 
     return () => {
       clearTimeout(hardStop);
