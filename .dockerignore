@@ -1,0 +1,9 @@
+node_modules
+**/node_modules
+**/dist
+.git
+tmp
+apps/server/cache
+apps/client/public/mediapipe/wasm
+.env
+*.log
