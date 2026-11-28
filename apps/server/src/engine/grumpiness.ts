@@ -14,9 +14,9 @@ export function grumpinessFor(slice: SliceKey, progress: number): number {
  * floor = (t/T)^2, ceil = min(1, t/T + 0.3), progress = clamp(perf, floor, ceil).
  * A shy room still finishes on time; a loud room can't finish in 3 s.
  */
-export function boundedProgress(perf: number, t: number, T: number): number {
+export function boundedProgress(perf: number, t: number, T: number, ceilSlack = 0.3): number {
   const tp = clamp01(T > 0 ? t / T : 1);
   const floor = tp * tp;
-  const ceil = Math.min(1, tp + 0.3);
+  const ceil = Math.min(1, tp + ceilSlack);
   return Math.min(Math.max(clamp01(perf), floor), ceil);
 }

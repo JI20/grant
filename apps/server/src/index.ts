@@ -20,7 +20,7 @@ const CONSOLE_KEY = process.env.CONSOLE_KEY || 'grant';
 const RAW_PUBLIC_URL = (process.env.PUBLIC_URL ?? '').trim();
 const PUBLIC_URL = /your-public-url/.test(RAW_PUBLIC_URL) ? '' : RAW_PUBLIC_URL.replace(/\/+$/, '');
 const TIME_SCALE = Number(process.env.TIME_SCALE ?? 1) || 1;
-const SUFFERING_TARGET = Number(process.env.SUFFERING_TARGET ?? 3) || 3;
+const SUFFERING_TARGET = Number(process.env.SUFFERING_TARGET ?? 2) || 2; // v4: voice complaint points per phone
 const CLIENT_DIST = resolve(__dirname, '../../client/dist');
 const CLIPS_DIR = resolve(__dirname, '../public/clips');
 

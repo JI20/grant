@@ -1,6 +1,6 @@
 // Story state machine: phases/steps, say queue, timers, 10 Hz tick, state broadcast.
 import {
-  BRIBE_LABELS, DEFAULT_THRESHOLDS, DEMO_BUDGETS_MS, IMPROV_TIMEOUT_MS, MESH_HZ, STATE_HZ,
+  BRIBE_LABELS, DEFAULT_THRESHOLDS, DEMO_BUDGETS_MS, IMPROV_TIMEOUT_MS, MESH_HZ, SMILE_HITS_PER_PLAYER, STATE_HZ,
   type BribeMsg, type CmdName, type DelayInfo, type FaceState, type FormId, type MeshFace, type Phase,
   type PlayerDrawingMsg, type PlayerMeshMsg, type PlayerMetricsMsg, type RoomStats,
   type SayMsg, type StampResult, type StateMsg, type Step, type SubStep, type Thresholds,
@@ -11,7 +11,8 @@ import { simulateDelay } from '../delay/simulator';
 import { Aggregator, type AggCtx } from './aggregate';
 import {
   BRIBE_GALLERY_MAX, BRIBE_MAX_PER_PLAYER, BRIBE_REACT_GAP_MS, BRIBE_TARGET_PER_PLAYER,
-  FALLBACK_OFFERS, FINALE_BEATS, FORM2_JOKES, FORMS, INTRO_BEATS, JOIN_MILESTONES, PHASE_FORM, type RoundDef,
+  FALLBACK_OFFERS, FINALE_BEATS, FORM2_JOKES, FORMS, INTRO_BEATS, JOIN_MILESTONES, PHASE_FORM, SMILE_CEIL_SLACK,
+  type RoundDef,
 } from './forms';
 import { UNKNOWN, bribeComment, bribeValue, sanitizeVerdict } from './bribe';
 import { boundedProgress, clamp01, grumpinessFor, type SliceKey } from './grumpiness';
@@ -68,6 +69,7 @@ export class Engine {
   thresholds: Thresholds = { ...DEFAULT_THRESHOLDS };
   sufferingTarget: number;
   bribeTarget = BRIBE_TARGET_PER_PLAYER;
+  smileHitsPerPlayer = SMILE_HITS_PER_PLAYER;
   stats: RoomStats = { ...EMPTY_STATS };
 
   private readonly brain: Brain;
@@ -87,7 +89,6 @@ export class Engine {
   private timer: ReturnType<typeof setInterval> | null = null;
   private milestonesHit = new Set<number>();
   private progressMarks = new Set<number>();
-  private echtHighSince: number | null = null;
   private form3OfferPlayed = false;
   private lastPlayers = -1;
   // bribery
@@ -216,6 +217,8 @@ export class Engine {
           this.sufferingTarget = Math.max(0.1, value);
         } else if (key === 'bribeTarget') {
           this.bribeTarget = Math.max(0.1, value);
+        } else if (key === 'smileHitsPerPlayer') {
+          this.smileHitsPerPlayer = Math.max(0.5, value);
         } else if (key in this.thresholds) {
           (this.thresholds as unknown as Record<string, number>)[key] = value;
           this.room.broadcast({ type: 'thresholds', thresholds: this.thresholds });
@@ -330,11 +333,14 @@ export class Engine {
     const ctx = this.aggCtx(now);
     const computed = this.agg.compute(players, ctx);
     const denom = Math.max(1, computed.active || computed.players) * this.bribeTarget;
+    const smile = this.form === 'form3';
     this.stats = {
       ...computed,
       bribes: this.bribeCount,
       bribeValue: this.form === 'bribe' || this.bribeCount > 0 ? Math.round(clamp01(this.bribeValueSum / denom) * 1000) / 1000 : 0,
       meshes: this.lastMeshCount,
+      hits: smile ? computed.hits ?? 0 : 0,
+      hitsTarget: smile ? this.hitsTarget(computed) : 0,
     };
     this.agg.detect(this.stats, players, ctx);
     this.relayMeshes(now, players);
@@ -347,19 +353,16 @@ export class Engine {
       let rp: number;
       if (w.round.kind === 'linear') rp = clamp01(t / w.T);
       else {
-        const perf = w.form === 'form1'
-          ? this.stats.suffering
-          : w.form === 'bribe'
-            ? this.stats.bribeValue ?? 0
-            : this.stats.active > 0 ? this.stats.echt / this.stats.active : 0;
-        rp = boundedProgress(perf, t, w.T);
+        if (w.form === 'form3') {
+          // laugh together: every genuine laugh is a hit; the bar drops with the hits (floor/ceil keep it on time)
+          const perf = (this.stats.hits ?? 0) / Math.max(1, this.stats.hitsTarget ?? 1);
+          rp = boundedProgress(perf, t, w.T, SMILE_CEIL_SLACK);
+        } else {
+          const perf = w.form === 'form1' ? this.stats.suffering : this.stats.bribeValue ?? 0;
+          rp = boundedProgress(perf, t, w.T);
+        }
       }
       this.setProgress(w.round.base + w.round.span * rp);
-
-      if (w.form === 'form3') {
-        const share = this.stats.active > 0 ? this.stats.echt / this.stats.active : 0;
-        if (share >= 0.8) { if (this.echtHighSince == null) this.echtHighSince = now; } else this.echtHighSince = null;
-      }
     }
 
     // waiters
@@ -377,6 +380,11 @@ export class Engine {
     }
   }
 
+  /** form3: hits needed = max(3, active phones x smileHitsPerPlayer). */
+  private hitsTarget(s: RoomStats): number {
+    return Math.max(3, Math.round(Math.max(1, s.active) * this.smileHitsPerPlayer));
+  }
+
   // ------------------------------------------------------------------ mesh relay
 
   private relayMeshes(now: number, players: import('../room').PlayerRec[]) {
@@ -384,9 +392,25 @@ export class Engine {
     if (now < this.lastMeshAt) return;
     this.lastMeshAt = Math.max(this.lastMeshAt + 1000 / MESH_HZ, now - 1000 / MESH_HZ);
     const faces: MeshFace[] = [];
+    const voice = this.phase === 'FORM1_SUFFERING';
+    const smile = this.phase === 'FORM3_SMILE';
     for (const p of players) {
-      if (!p.connected || !p.mesh || now - p.mesh.t > MESH_FRESH_MS) continue;
-      faces.push({ id: p.playerId.slice(0, 8), nickname: p.nickname, pts: p.mesh.pts, state: p.mesh.state, grumpy: p.mesh.grumpy });
+      if (!p.connected) continue;
+      const hasMesh = !!p.mesh && now - p.mesh.t <= MESH_FRESH_MS;
+      // voice form: a tile for every active phone, even without camera/mesh (pts = [])
+      if (!hasMesh && !(voice && now - p.lastSeen <= MESH_FRESH_MS + 1500)) continue;
+      const face: MeshFace = {
+        id: p.playerId.slice(0, 8), nickname: p.nickname,
+        pts: hasMesh ? p.mesh!.pts : [], state: hasMesh ? p.mesh!.state : undefined, grumpy: hasMesh ? p.mesh!.grumpy : undefined,
+      };
+      if (voice) {
+        const m = p.metrics;
+        const lvl = m && now - p.metricsAt <= MESH_FRESH_MS && typeof m.level === 'number' && Number.isFinite(m.level) ? m.level : 0;
+        face.level = Math.round(clamp01(lvl) * 100) / 100;
+        face.done = p.sufferDone;
+      }
+      if (smile) face.hits = p.hits;
+      faces.push(face);
     }
     faces.sort((a, b) => a.id.localeCompare(b.id)); // stable tile order on the wall
     if (faces.length > MESH_MAX_FACES) faces.length = MESH_MAX_FACES;
@@ -603,7 +627,7 @@ export class Engine {
     this.phase = 'LOBBY'; this.step = null; this.subStep = null;
     this.form = null; this.slice = null; this.progress = 0;
     this.stamps = {}; this.offer = null; this.delay = null;
-    this.progressMarks.clear(); this.echtHighSince = null; this.form3OfferPlayed = false;
+    this.progressMarks.clear(); this.form3OfferPlayed = false;
     this.agg.resetForm();
     this.room.resetPlayerMetrics();
     this.resetBribes();
@@ -627,10 +651,11 @@ export class Engine {
 
   private async runShow(g: number) {
     try {
+      // v4 order: Formular 1 = §12 Lachverbot, 2 = Leidensnachweis (voice), 3 = Bestechung, 4 = Lächelpflicht
       await this.intro(g);
+      await this.form2(g);
       await this.form1(g);
       await this.bribe(g);
-      await this.form2(g);
       await this.form3(g);
       await this.finale(g);
     } catch (e) {
@@ -650,11 +675,12 @@ export class Engine {
     this.progress = 0;
     this.forced = null;
     this.progressMarks.clear();
-    this.echtHighSince = null;
     this.form3OfferPlayed = false;
     this.offer = null; // offers belong between challenges, never during one
     this.agg.resetForm();
-    for (const p of this.room.players.values()) { p.sufferDone = false; p.bribesThisForm = 0; }
+    for (const p of this.room.players.values()) {
+      p.sufferDone = false; p.bribesThisForm = 0; p.hits = 0; p.lastHitAt = 0; p.prevManualHigh = false;
+    }
     if (id === 'bribe') { this.resetBribes(); this.gallery = []; }
     this.phase = FORMS[id].phase;
     this.setStep('INSTRUCT', FORMS[id].rounds[0].subStep);
@@ -673,7 +699,7 @@ export class Engine {
     if (!stamped) this.stampForm(id, result);
   }
 
-  /** Form 1 (v2): Leidensnachweis = grumpiest face, one 10 s round. */
+  /** Formular 2 (v4): Leidensnachweis = complain out loud (mic sufferingPoints), one 10 s round, sticky per phone. */
   private async form1(g: number) {
     const [r] = FORMS.form1.rounds;
     this.enterForm('form1');
@@ -690,7 +716,7 @@ export class Engine {
     await this.sayOffer('form1.offer', g);
   }
 
-  /** Form 2: Bestechung = draw a bribe on the phone, judged on-device by MobileCLIP (phones send the verdict). */
+  /** Formular 3: Bestechung = draw a bribe on the phone, judged on-device by MobileCLIP (phones send the verdict). */
   private async bribe(g: number) {
     const [r] = FORMS.bribe.rounds;
     this.enterForm('bribe');
@@ -708,6 +734,7 @@ export class Engine {
     await this.sayOffer('bribe.offer', g);
   }
 
+  /** Formular 1 (v4, the opener): §12 Lachverbot with jokes + neighbour eye contact. Designed to fail. */
   private async form2(g: number) {
     const [rA, rB] = FORMS.form2.rounds;
     this.enterForm('form2');
@@ -746,6 +773,7 @@ export class Engine {
     await this.sayOffer('form2.offer', g);
   }
 
+  /** Formular 4: Lächelpflicht = laugh together; the only form where G.R.A.N.T.'s grumpiness (bar) drops. */
   private async form3(g: number) {
     const [r] = FORMS.form3.rounds;
     this.enterForm('form3');
@@ -754,7 +782,8 @@ export class Engine {
       this.setStep('ACTIVE', null);
       await this.say('form3.go', g);
       if (!this.forced) {
-        await this.window('form3', r, g, () => this.echtHighSince != null && Date.now() - this.echtHighSince >= 2000 * this.scale);
+        // ends once the room has landed enough genuine-laugh hits and the bar has caught up (or time is up)
+        await this.window('form3', r, g, () => this.progress >= 1);
       }
     }
     const result: StampResult = this.forced === 'fail' ? 'rejected' : 'approved';

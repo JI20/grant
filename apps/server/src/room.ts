@@ -22,8 +22,12 @@ export interface PlayerRec {
   lastViolationAt: number;
   prevFaceState: FaceState;
   fakeSince: number | null;
-  /** form1: reached the suffering target this form (sticky). */
+  /** form1 (voice): reached the complaint target this form (sticky). */
   sufferDone: boolean;
+  /** form3: genuine-laugh hits this form + debounce/edge bookkeeping. */
+  hits: number;
+  lastHitAt: number;
+  prevManualHigh: boolean;
   /** Latest face-mesh frame (relayed to screens, never stored beyond this). */
   mesh: { pts: number[]; state?: FaceState; grumpy?: number; t: number } | null;
   /** FORM_BRIBE: accepted bribes this form. */
@@ -67,7 +71,7 @@ export class Room {
         caps: caps ?? { camera: false, mic: false, motion: false },
         connected: true, lastSeen: now, metrics: null, metricsAt: 0,
         lastLaughAt: 0, lastViolationAt: 0, prevFaceState: 'neutral', fakeSince: null,
-        sufferDone: false, mesh: null, bribesThisForm: 0,
+        sufferDone: false, mesh: null, bribesThisForm: 0, hits: 0, lastHitAt: 0, prevManualHigh: false,
       };
       this.players.set(playerId, p);
     } else {
@@ -101,7 +105,7 @@ export class Room {
     for (const p of this.players.values()) {
       p.metrics = null; p.metricsAt = 0; p.lastLaughAt = 0; p.lastViolationAt = 0;
       p.prevFaceState = 'neutral'; p.fakeSince = null;
-      p.sufferDone = false; p.bribesThisForm = 0;
+      p.sufferDone = false; p.bribesThisForm = 0; p.hits = 0; p.lastHitAt = 0; p.prevManualHigh = false;
     }
   }
 }

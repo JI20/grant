@@ -20,7 +20,7 @@ export interface FormDef {
 }
 
 export const FORMS: Record<FormId, FormDef> = {
-  // v2: one 10 s "grumpiest face" round.
+  // v4: Formular 2 = complain out loud (mic), one 10 s round, each phone counts once.
   form1: {
     id: 'form1', phase: 'FORM1_SUFFERING',
     rounds: [{ subStep: 'A', budget: 'form1A', base: 0, span: 1, kind: 'perf' }],
@@ -46,11 +46,15 @@ export const PHASE_FORM = SHARED_PHASE_FORM;
 
 /** Used only if the brain has no line for an offer beat. */
 export const FALLBACK_OFFERS: Record<string, string> = {
-  'form1.offer': 'Gegenangebot: ein E-Scooter. Für alle. Abwechselnd.',
-  'bribe.offer': 'Neues Angebot: Schienenersatzverkehr. Kommt in vierzig Minuten. Vielleicht.',
-  'form2.offer': 'Letztes Angebot: ein Tretboot. Auf der Isar.',
-  'form3.offer': 'Allerletztes Angebot: eine Rikscha. Der Fahrer ist mein Cousin.',
+  // v4 order: form2 (Lachverbot) -> form1 (Beschwerde) -> bribe -> form3 (Lächeln)
+  'form2.offer': 'Gegenangebot: ein E-Scooter. Für alle. Abwechselnd.',
+  'form1.offer': 'Neues Angebot: Schienenersatzverkehr. Kommt in vierzig Minuten. Vielleicht.',
+  'bribe.offer': 'Neues Angebot: ein Tretboot. Auf der Isar.',
+  'form3.offer': 'Letztes Angebot: eine Rikscha. Der Fahrer ist mein Cousin.',
 };
+
+/** form3: the bar may run at most this far ahead of time (so a fast room still needs ~half the budget). */
+export const SMILE_CEIL_SLACK = 0.5;
 
 export const INTRO_BEATS = ['intro.announce', 'intro.hello', 'intro.colleagues', 'intro.authority', 'intro.obliged'];
 export const FORM2_JOKES = ['form2.joke1', 'form2.joke2', 'form2.joke3'];

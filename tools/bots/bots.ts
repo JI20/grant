@@ -1,5 +1,6 @@
 // N fake phones for testing only.  pnpm bots --n 30 --url ws://localhost:8080/ws [--churn] [--quiet] [--no-mesh] [--no-draw]
-// v2: grumpy faces in form 1, doodled bribes (PNG) in FORM_BRIBE, synthetic face meshes for the screen's mesh wall.
+// v4: laughing slips in Formular 1 (§12), complaining out loud (mic level) in Formular 2, doodled bribes (PNG) in
+// FORM_BRIBE, genuine-laugh pulses (ECHT <-> neutral, some FAKE) in Formular 4, synthetic face meshes throughout.
 import WebSocket from 'ws';
 import {
   HEARTBEAT_MS, MESH_HZ, METRICS_HZ, PHASE_FORM, ROOM_ID_DEFAULT,
@@ -42,7 +43,8 @@ class Bot {
   laughPending = false;
   rate = 0.15 + Math.random() * 0.35; // suffering points per second
   shy = Math.random() < 0.15;
-  grumpiness = 0.45 + Math.random() * 0.5; // how grumpy this bot can look
+  grumpiness = 0.45 + Math.random() * 0.5; // unused since v4 (kept for mesh colouring)
+  loudness = 0.25 + Math.random() * 0.55;  // how loud this bot complains (voice form)
   seed = Math.random() * 100;
   drawPlan: number[] = [];               // ms after ACTIVE start to submit bribes
   drawKey = '';
@@ -156,13 +158,13 @@ class Bot {
     const m: Record<string, unknown> = { type: 'player.metrics', playerId: this.playerId, t: now, form, subStep };
 
     if (form === 'form1') {
-      // grumpiest face: ramps up over ~2 s, wobbles; points = time spent above the grumpy threshold
-      const ramp = Math.min(1, elapsed / 2000);
-      const grumpy = Math.max(0, Math.min(1, this.grumpiness * ramp * (this.shy ? 0.4 : 1) + (Math.random() - 0.5) * 0.15));
-      if (grumpy >= 0.35) this.points += grumpy * dt;
-      this.face = grumpy >= 0.35 ? 'grumpy' : 'neutral';
-      m.grumpy = Math.round(grumpy * 100) / 100;
-      m.state = this.face;
+      // complain out loud: bursts of loud talking with pauses; points = level above floor + margin, per second
+      const talking = Math.sin(now / (380 + this.seed * 3) + this.seed) > -0.35;
+      const ramp = Math.min(1, elapsed / 1500);
+      const level = Math.max(0, Math.min(1, (talking ? this.loudness * ramp * (this.shy ? 0.35 : 1) : 0.03) + (Math.random() - 0.5) * 0.08));
+      this.points += Math.max(0, level - 0.08) * dt;
+      this.face = 'neutral';
+      m.level = Math.round(level * 100) / 100;
       m.sufferingPoints = Math.round(this.points * 100) / 100;
     } else if (form === 'bribe') {
       this.face = 'neutral';
@@ -175,12 +177,16 @@ class Bot {
       m.smile = laugh ? 0.7 + Math.random() * 0.3 : Math.random() * 0.2;
       m.level = laugh ? 0.4 : 0.05;
     } else if (form === 'form3') {
+      // laugh together: alternate genuine laughs (ECHT) with neutral pauses so every laugh is a new hit
       if (now > this.faceUntil) {
-        const pEcht = Math.min(0.92, 0.1 + elapsed / 25000);
-        const r = Math.random();
-        this.face = r < pEcht ? 'ECHT' : r < pEcht + 0.15 ? 'FAKE' : 'neutral';
-        if (this.shy && Math.random() < 0.5) this.face = 'neutral';
-        this.faceUntil = now + 800 + Math.random() * 1500;
+        if (this.face === 'ECHT' || this.face === 'FAKE') {
+          this.face = 'neutral';
+          this.faceUntil = now + 700 + Math.random() * 1600;
+        } else {
+          const r = Math.random();
+          this.face = this.shy && r < 0.6 ? 'neutral' : r < 0.82 ? 'ECHT' : 'FAKE';
+          this.faceUntil = now + 800 + Math.random() * 1600;
+        }
       }
       m.state = this.face;
       m.smile = this.face === 'neutral' ? 0.1 : 0.7;
@@ -204,7 +210,7 @@ let lastLine = '';
 setInterval(() => {
   const s = bots.find((b) => b.state)?.state;
   if (!s || QUIET) return;
-  const line = `[bots] ${N} bots · ${s.phase} ${s.step ?? '-'} ${s.subStep ?? '-'} · G=${s.grumpiness.toFixed(1)} · prog=${s.progress.toFixed(2)} · active=${s.room.active} suffering=${s.room.suffering.toFixed(2)} grumpy=${s.room.grumpy ?? 0} bribes=${s.room.bribes ?? 0}/${(s.room.bribeValue ?? 0).toFixed(2)} meshes=${s.room.meshes ?? 0} laughing=${s.room.laughing} viol=${s.room.violations} echt=${s.room.echt} fake=${s.room.fake}${CHURN ? ` · reconnects=${reconnects} idMismatch=${idMismatch}` : ''}`;
+  const line = `[bots] ${N} bots · ${s.phase} ${s.step ?? '-'} ${s.subStep ?? '-'} · G=${s.grumpiness.toFixed(1)} · prog=${s.progress.toFixed(2)} · active=${s.room.active} suffering=${s.room.suffering.toFixed(2)} hits=${s.room.hits ?? 0}/${s.room.hitsTarget ?? 0} bribes=${s.room.bribes ?? 0}/${(s.room.bribeValue ?? 0).toFixed(2)} meshes=${s.room.meshes ?? 0} laughing=${s.room.laughing} viol=${s.room.violations} echt=${s.room.echt} fake=${s.room.fake}${CHURN ? ` · reconnects=${reconnects} idMismatch=${idMismatch}` : ''}`;
   if (line !== lastLine) console.log(line);
   lastLine = line;
 }, 1000);

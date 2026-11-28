@@ -1,5 +1,6 @@
-// player.metrics -> RoomStats + brain events (§6 Aggregation; v2: form1 = grumpiest face, sticky per player).
-import { ACTIVE_WINDOW_MS, type FormId, type PlayerMetricsMsg, type RoomStats, type Step, type SubStep } from '@grant/shared';
+// player.metrics -> RoomStats + brain events (§6 Aggregation).
+// v4: form1 = complain out loud (mic sufferingPoints, sticky per player); form3 = genuine-laugh hits.
+import { ACTIVE_WINDOW_MS, SMILE_HIT_DEBOUNCE_MS, type FormId, type PlayerMetricsMsg, type RoomStats, type Step, type SubStep } from '@grant/shared';
 import type { BrainEvent } from '../contracts';
 import type { PlayerRec } from '../room';
 
@@ -20,6 +21,8 @@ const VIOLATION_DEBOUNCE_MS = 1500;
 
 export class Aggregator {
   violations = 0;
+  /** form3: genuine-laugh hits across all phones this form. */
+  hits = 0;
   private fakeHistory: Array<[t: number, fake: number]> = [];
   private lastFakeEventAt = 0;
   private sighCrossed = new Set<number>();
@@ -33,6 +36,7 @@ export class Aggregator {
   /** Reset per form (violations etc.). */
   resetForm() {
     this.violations = 0;
+    this.hits = 0;
     this.lastViolationsSeen = 0;
     this.resetRound();
   }
@@ -57,8 +61,30 @@ export class Aggregator {
       p.lastViolationAt = now;
       this.violations++;
     }
+    if (ctx.form === 'form3' && ctx.step === 'ACTIVE') this.countHit(p, m, state, now);
     if (state === 'FAKE') { if (p.fakeSince == null) p.fakeSince = now; } else p.fakeSince = null;
     p.prevFaceState = state;
+  }
+
+  /**
+   * form3: a hit = this phone starts a genuine laugh/smile (transition into ECHT or laughing, or a laugh flag),
+   * debounced per phone; manual (no camera) phones: each rising edge of manual >= 0.5.
+   */
+  private countHit(p: PlayerRec, m: PlayerMetricsMsg, state: string, now: number) {
+    let onset = false;
+    if (typeof m.manual === 'number') {
+      const high = m.manual >= 0.5;
+      onset = high && !p.prevManualHigh;
+      p.prevManualHigh = high;
+    } else {
+      const wasHappy = p.prevFaceState === 'ECHT' || p.prevFaceState === 'laughing';
+      const isHappy = state === 'ECHT' || state === 'laughing';
+      onset = (isHappy && !wasHappy) || m.laugh === true;
+    }
+    if (!onset || now - p.lastHitAt < SMILE_HIT_DEBOUNCE_MS) return;
+    p.lastHitAt = now;
+    p.hits++;
+    this.hits++;
   }
 
   private fresh(p: PlayerRec, ctx: AggCtx): PlayerMetricsMsg | null {
@@ -71,6 +97,7 @@ export class Aggregator {
   compute(players: PlayerRec[], ctx: AggCtx): RoomStats {
     const stats: RoomStats = {
       players: 0, active: 0, echt: 0, fake: 0, laughing: 0, violations: this.violations, suffering: 0, grumpy: 0,
+      hits: this.hits,
     };
     let sufferSum = 0;
     let sufferN = 0;
@@ -121,7 +148,7 @@ export class Aggregator {
       for (const th of [0.5, 0.8]) {
         if (stats.suffering >= th && !this.sighCrossed.has(th)) {
           this.sighCrossed.add(th);
-          this.emit({ type: 'grumpy_face', detail: { suffering: stats.suffering, grumpy: stats.grumpy ?? 0, threshold: th } });
+          this.emit({ type: 'big_sigh', detail: { suffering: stats.suffering, threshold: th } });
         }
       }
       this.silence(stats.active > 0 && stats.suffering < 0.05, 5000, now, { suffering: stats.suffering });
