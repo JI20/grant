@@ -562,7 +562,8 @@ function OfferCardView({ card }: { card: OfferCard }) {
   const rest = (m ? card.text.slice(m[0].length) : card.text).trim();
   const parts = rest.split(/(?<=[.!?…])\s+/);
   const head0 = (parts[0] ?? rest).replace(/[.!]$/, '');
-  const head = head0.charAt(0).toUpperCase() + head0.slice(1);
+  // non-breaking hyphens so 'E-Scooter' never splits as 'E- / Scooter'
+  const head = (head0.charAt(0).toUpperCase() + head0.slice(1)).replace(/-/g, '\u2011');
   const sub = parts.slice(1).join(' ');
   const longest = Math.max(...head.split(/\s+/).map((w) => w.length), 6);
   const fontSize = Math.max(54, Math.min(104, Math.floor(860 / (longest * 0.74))));
