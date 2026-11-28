@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+tmp/
+*.log
+.DS_Store
+apps/server/cache/
+apps/client/public/mediapipe/wasm/
