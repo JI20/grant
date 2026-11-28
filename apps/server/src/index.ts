@@ -14,7 +14,7 @@ import { Room, type Client } from './room';
 import { Engine } from './engine/machine';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const PORT = Number(process.env.PORT ?? 8080);
+const PORT = Number(process.env.SERVER_PORT || process.env.PORT || 8080);
 const ROOM_ID = process.env.ROOM_ID || ROOM_ID_DEFAULT;
 const CONSOLE_KEY = process.env.CONSOLE_KEY || 'grant';
 const RAW_PUBLIC_URL = (process.env.PUBLIC_URL ?? '').trim();
