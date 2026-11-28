@@ -81,6 +81,11 @@ export interface PlayerMeshMsg {
 export interface PlayerDrawingMsg {
   type: 'player.drawing'; playerId: string; t: number;
   drawingId: string; png: string; final: boolean;
+  // v3: the PHONE judges the drawing on-device (the server has no ML). Present on final submits.
+  label?: BribeLabelId;                       // best BRIBE_LABELS id or 'unknown'
+  confidence?: number;                        // 0..1
+  top?: { label: BribeLabelId; p: number }[]; // top-3
+  judgedBy?: 'device' | 'none';               // 'none' = model unavailable on this phone
 }
 export interface HeartbeatMsg { type: 'heartbeat'; playerId: string; t: number }
 export interface SayDoneMsg { type: 'say.done'; id: string }
