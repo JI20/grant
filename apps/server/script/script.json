@@ -46,24 +46,24 @@
   {
     "beat": "form1.instruct",
     "id": "form1.instruct.1",
-    "text": "Formular eins: Leidensnachweis. Einen Ersatzzug gibt es nur für Leute, die wirklich leiden. Zeigen Sie mir Ihr grantigstes Gesicht.",
-    "en": "Form one: proof of suffering. Replacement trains are only for people who truly suffer. Show me your grumpiest face.",
+    "text": "Formular zwei: Leidensnachweis. Ersatzzüge gibt es nur für Fahrgäste, die wirklich leiden. Und Leid muss man hören. Beschweren Sie sich. Laut. Über alles.",
+    "en": "Form two: proof of suffering. Replacement trains are only for passengers who truly suffer. And suffering must be heard. Complain. Loudly. About everything.",
     "emotion": "annoyed",
     "actions": []
   },
   {
     "beat": "form1.go",
     "id": "form1.go.1",
-    "text": "Und jetzt: grantig schauen!",
-    "en": "And now: look grumpy!",
+    "text": "Und jetzt: beschweren Sie sich!",
+    "en": "And now: complain!",
     "emotion": "neutral",
     "actions": []
   },
   {
     "beat": "form1.success",
     "id": "form1.success.1",
-    "text": "Respekt. Fast so grantig wie ich. Formular eins: genehmigt.",
-    "en": "Respect. Almost as grumpy as me. Form one: approved.",
+    "text": "Leid dokumentiert. Laut und deutlich. Formular zwei: genehmigt.",
+    "en": "Suffering documented. Loud and clear. Form two: approved.",
     "emotion": "annoyed",
     "actions": [
       "stamp_approved"
@@ -72,8 +72,8 @@
   {
     "beat": "form1.fail",
     "id": "form1.fail.1",
-    "text": "Das soll grantig sein? Das ist ja fast fröhlich. Abgelehnt.",
-    "en": "That’s supposed to be grumpy? That’s practically cheerful. Rejected.",
+    "text": "Das war Leid? Das war ja fast Smalltalk. Abgelehnt.",
+    "en": "That was suffering? That was practically small talk. Rejected.",
     "emotion": "smug",
     "actions": [
       "stamp_rejected"
@@ -82,16 +82,16 @@
   {
     "beat": "form1.offer",
     "id": "form1.offer.1",
-    "text": "Gegenangebot: ein E-Scooter. Für alle. Abwechselnd.",
-    "en": "Counter-offer: one e-scooter. For all of you. Take turns.",
+    "text": "Neues Angebot: Schienenersatzverkehr. Kommt in vierzig Minuten. Vielleicht.",
+    "en": "New offer: rail replacement bus. Arrives in forty minutes. Maybe.",
     "emotion": "smug",
     "actions": []
   },
   {
     "beat": "bribe.instruct",
     "id": "bribe.instruct.1",
-    "text": "Formular zwei: Bestechung. Streng verboten, natürlich. Rein hypothetisch: Zeichnen Sie mir doch ein kleines Geschenk.",
-    "en": "Form two: bribery. Strictly forbidden, of course. Purely hypothetically: why not draw me a little gift?",
+    "text": "Formular drei: Bestechung. Ohne kleine Aufmerksamkeit bewegt sich in diesem Amt gar nichts. Offiziell natürlich streng verboten. Zeichnen Sie mir ein Geschenk.",
+    "en": "Form three: bribery. Without a small token of appreciation, nothing moves in this office. Officially strictly forbidden, of course. Draw me a gift.",
     "emotion": "suspicious",
     "actions": []
   },
@@ -242,8 +242,8 @@
   {
     "beat": "bribe.success",
     "id": "bribe.success.1",
-    "text": "Ich wurde selbstverständlich nicht bestochen. Formular zwei: genehmigt. Rein zufällig.",
-    "en": "I was of course not bribed. Form two: approved. Purely by coincidence.",
+    "text": "Ich wurde selbstverständlich nicht bestochen. Formular drei: genehmigt. Rein zufällig.",
+    "en": "I was of course not bribed. Form three: approved. Purely by coincidence.",
     "emotion": "annoyed",
     "actions": [
       "stamp_approved"
@@ -262,16 +262,16 @@
   {
     "beat": "bribe.offer",
     "id": "bribe.offer.1",
-    "text": "Neues Angebot: Schienenersatzverkehr. Kommt in vierzig Minuten. Vielleicht.",
-    "en": "New offer: rail replacement bus. Arrives in forty minutes. Maybe.",
+    "text": "Neues Angebot: ein Tretboot. Auf der Isar. Treten müssen Sie selbst.",
+    "en": "New offer: a pedal boat. On the Isar. You pedal yourselves.",
     "emotion": "smug",
     "actions": []
   },
   {
     "beat": "form2.instruct",
     "id": "form2.instruct.1",
-    "text": "Formular drei, § 12: Lachen ist während der Amtshandlung verboten. Schauen Sie auf Ihr Handy. Keine Miene verziehen.",
-    "en": "Form three, section 12: laughing during official proceedings is prohibited. Look at your phone. Keep a straight face.",
+    "text": "Formular eins, § 12: Lachverbot. Wer lacht, leidet nicht. Und wer nicht leidet, braucht auch keinen Ersatzzug. Schauen Sie auf Ihr Handy. Ich überwache jedes Gesicht.",
+    "en": "Form one, section 12: no laughing. Whoever laughs isn’t suffering. And whoever isn’t suffering doesn’t need a replacement train. Look at your phone. I am watching every face.",
     "emotion": "suspicious",
     "actions": []
   },
@@ -310,8 +310,8 @@
   {
     "beat": "form2.fail",
     "id": "form2.fail.1",
-    "text": "Wie erwartet: Verstöße überall. Formular drei: abgelehnt.",
-    "en": "As expected: violations everywhere. Form three: rejected.",
+    "text": "Wie erwartet: Verstöße überall. Formular eins: abgelehnt.",
+    "en": "As expected: violations everywhere. Form one: rejected.",
     "emotion": "smug",
     "actions": [
       "stamp_rejected"
@@ -320,8 +320,8 @@
   {
     "beat": "form2.success",
     "id": "form2.success.1",
-    "text": "Kein einziges Lachen. Beunruhigend. Formular drei: genehmigt.",
-    "en": "Not a single laugh. Disturbing. Form three: approved.",
+    "text": "Kein einziges Lachen. Beunruhigend. Formular eins: genehmigt.",
+    "en": "Not a single laugh. Disturbing. Form one: approved.",
     "emotion": "suspicious",
     "actions": [
       "stamp_approved"
@@ -330,32 +330,32 @@
   {
     "beat": "form2.aside",
     "id": "form2.aside.1",
-    "text": "Ich stelle fest: Sie haben gemeinsam gelacht. Irrelevant. Meine Laune ist davon völlig unbeeinflusst.",
-    "en": "I note that you laughed together. Irrelevant. My mood is completely unaffected.",
+    "text": "Ich stelle fest: Sie haben gemeinsam gelacht. Irrelevant. Wir machen trotzdem weiter.",
+    "en": "I note that you laughed together. Irrelevant. We carry on anyway.",
     "emotion": "cracking",
     "actions": []
   },
   {
     "beat": "form2.offer",
     "id": "form2.offer.1",
-    "text": "Neues Angebot: ein Tretboot. Auf der Isar. Treten müssen Sie selbst.",
-    "en": "New offer: a pedal boat. On the Isar. You pedal yourselves.",
+    "text": "Gegenangebot: ein E-Scooter. Für alle. Abwechselnd.",
+    "en": "Counter-offer: one e-scooter. For all of you. Take turns.",
     "emotion": "smug",
     "actions": []
   },
   {
     "beat": "form3.instruct",
     "id": "form3.instruct.1",
-    "text": "Letztes Formular. Das hier ist leider das Amt für Gute Laune. Also: Lächeln Sie. Aber bitte echt.",
-    "en": "Final form. This is, regrettably, the Office of Good Mood. So: smile. But genuinely, please.",
+    "text": "Letztes Formular. Laut Satzung ist das hier das Amt für Gute Laune. Ohne gute Laune keine Bearbeitung. Meine Grantigkeit liegt bei hundert Prozent. Bringen Sie sie runter. Gemeinsam. Mit echtem Lachen.",
+    "en": "Final form. According to the statutes, this is the Office of Good Mood. No good mood, no processing. My grumpiness is at one hundred percent. Bring it down. Together. With real laughter.",
     "emotion": "suspicious",
     "actions": []
   },
   {
     "beat": "form3.go",
     "id": "form3.go.1",
-    "text": "Lächeln. Das ist eine dienstliche Anordnung.",
-    "en": "Smile. That is an official order.",
+    "text": "Lachen. Das ist eine dienstliche Anordnung.",
+    "en": "Laugh. That is an official order.",
     "emotion": "annoyed",
     "actions": []
   },
@@ -370,8 +370,8 @@
   {
     "beat": "form3.success",
     "id": "form3.success.1",
-    "text": "Na schön. Formular vier: genehmigt.",
-    "en": "Fine. Form four: approved.",
+    "text": "Das… tut weh. Formular vier: genehmigt.",
+    "en": "That… hurts. Form four: approved.",
     "emotion": "annoyed",
     "actions": [
       "stamp_approved"
@@ -380,8 +380,8 @@
   {
     "beat": "form3.fail",
     "id": "form3.fail.1",
-    "text": "Nicht überzeugend. Abgelehnt. Obwohl… meine Laune ist irgendwie… anders.",
-    "en": "Unconvincing. Rejected. Although… my mood is somehow… different.",
+    "text": "Nicht genug Lachen. Abgelehnt. Obwohl… meine Laune ist irgendwie… anders.",
+    "en": "Not enough laughter. Rejected. Although… my mood is somehow… different.",
     "emotion": "cracking",
     "actions": [
       "stamp_rejected"
@@ -538,6 +538,30 @@
     "actions": []
   },
   {
+    "beat": "canned.big_sigh",
+    "id": "canned.big_sigh.1",
+    "text": "Herrlich. Das ist echtes Leid.",
+    "en": "Beautiful. That is real suffering.",
+    "emotion": "cracking",
+    "actions": []
+  },
+  {
+    "beat": "canned.big_sigh",
+    "id": "canned.big_sigh.2",
+    "text": "Ja, ja. Lassen Sie alles raus.",
+    "en": "Yes, yes. Let it all out.",
+    "emotion": "smug",
+    "actions": []
+  },
+  {
+    "beat": "canned.big_sigh",
+    "id": "canned.big_sigh.3",
+    "text": "Ihre Beschwerde wird gründlich ignoriert.",
+    "en": "Your complaint will be thoroughly ignored.",
+    "emotion": "smug",
+    "actions": []
+  },
+  {
     "beat": "canned.grumpy_face",
     "id": "canned.grumpy_face.1",
     "text": "Herrlich. Das ist echtes Leid.",
@@ -630,9 +654,17 @@
   {
     "beat": "canned.form_progress",
     "id": "canned.form_progress.2",
-    "text": "Das ändert gar nichts.",
-    "en": "This changes nothing.",
+    "text": "Das hat überhaupt nicht wehgetan.",
+    "en": "That didn’t hurt at all.",
     "emotion": "annoyed",
+    "actions": []
+  },
+  {
+    "beat": "canned.form_progress",
+    "id": "canned.form_progress.3",
+    "text": "Aua. Ich meine: Das ändert gar nichts.",
+    "en": "Ouch. I mean: that changes nothing.",
+    "emotion": "cracking",
     "actions": []
   }
 ]

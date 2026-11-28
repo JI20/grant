@@ -31,38 +31,38 @@
   },
   "form1.instruct.1": {
     "file": "form1.instruct.1.m4a",
-    "durationMs": 8170,
-    "text": "Formular eins: Leidensnachweis. Einen Ersatzzug gibt es nur für Leute, die wirklich leiden. Zeigen Sie mir Ihr grantigstes Gesicht.",
+    "durationMs": 9587,
+    "text": "Formular zwei: Leidensnachweis. Ersatzzüge gibt es nur für Fahrgäste, die wirklich leiden. Und Leid muss man hören. Beschweren Sie sich. Laut. Über alles.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form1.go.1": {
     "file": "form1.go.1.m4a",
-    "durationMs": 1477,
-    "text": "Und jetzt: grantig schauen!",
+    "durationMs": 1686,
+    "text": "Und jetzt: beschweren Sie sich!",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form1.success.1": {
     "file": "form1.success.1.m4a",
-    "durationMs": 4468,
-    "text": "Respekt. Fast so grantig wie ich. Formular eins: genehmigt.",
+    "durationMs": 4748,
+    "text": "Leid dokumentiert. Laut und deutlich. Formular zwei: genehmigt.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form1.fail.1": {
     "file": "form1.fail.1.m4a",
-    "durationMs": 4051,
-    "text": "Das soll grantig sein? Das ist ja fast fröhlich. Abgelehnt.",
+    "durationMs": 3807,
+    "text": "Das war Leid? Das war ja fast Smalltalk. Abgelehnt.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form1.offer.1": {
     "file": "form1.offer.1.m4a",
-    "durationMs": 3631,
-    "text": "Gegenangebot: ein E-Scooter. Für alle. Abwechselnd.",
+    "durationMs": 4549,
+    "text": "Neues Angebot: Schienenersatzverkehr. Kommt in vierzig Minuten. Vielleicht.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "bribe.instruct.1": {
     "file": "bribe.instruct.1.m4a",
-    "durationMs": 7532,
-    "text": "Formular zwei: Bestechung. Streng verboten, natürlich. Rein hypothetisch: Zeichnen Sie mir doch ein kleines Geschenk.",
+    "durationMs": 9470,
+    "text": "Formular drei: Bestechung. Ohne kleine Aufmerksamkeit bewegt sich in diesem Amt gar nichts. Offiziell natürlich streng verboten. Zeichnen Sie mir ein Geschenk.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "bribe.go.1": {
@@ -175,8 +175,8 @@
   },
   "bribe.success.1": {
     "file": "bribe.success.1.m4a",
-    "durationMs": 5687,
-    "text": "Ich wurde selbstverständlich nicht bestochen. Formular zwei: genehmigt. Rein zufällig.",
+    "durationMs": 5571,
+    "text": "Ich wurde selbstverständlich nicht bestochen. Formular drei: genehmigt. Rein zufällig.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "bribe.fail.1": {
@@ -187,14 +187,14 @@
   },
   "bribe.offer.1": {
     "file": "bribe.offer.1.m4a",
-    "durationMs": 4549,
-    "text": "Neues Angebot: Schienenersatzverkehr. Kommt in vierzig Minuten. Vielleicht.",
+    "durationMs": 4270,
+    "text": "Neues Angebot: ein Tretboot. Auf der Isar. Treten müssen Sie selbst.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form2.instruct.1": {
     "file": "form2.instruct.1.m4a",
-    "durationMs": 7961,
-    "text": "Formular drei, § 12: Lachen ist während der Amtshandlung verboten. Schauen Sie auf Ihr Handy. Keine Miene verziehen.",
+    "durationMs": 11305,
+    "text": "Formular eins, § 12: Lachverbot. Wer lacht, leidet nicht. Und wer nicht leidet, braucht auch keinen Ersatzzug. Schauen Sie auf Ihr Handy. Ich überwache jedes Gesicht.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form2.joke1.1": {
@@ -223,38 +223,38 @@
   },
   "form2.fail.1": {
     "file": "form2.fail.1.m4a",
-    "durationMs": 4352,
-    "text": "Wie erwartet: Verstöße überall. Formular drei: abgelehnt.",
+    "durationMs": 4573,
+    "text": "Wie erwartet: Verstöße überall. Formular eins: abgelehnt.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form2.success.1": {
     "file": "form2.success.1.m4a",
-    "durationMs": 4270,
-    "text": "Kein einziges Lachen. Beunruhigend. Formular drei: genehmigt.",
+    "durationMs": 4479,
+    "text": "Kein einziges Lachen. Beunruhigend. Formular eins: genehmigt.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form2.aside.1": {
     "file": "form2.aside.1.m4a",
-    "durationMs": 6047,
-    "text": "Ich stelle fest: Sie haben gemeinsam gelacht. Irrelevant. Meine Laune ist davon völlig unbeeinflusst.",
+    "durationMs": 4862,
+    "text": "Ich stelle fest: Sie haben gemeinsam gelacht. Irrelevant. Wir machen trotzdem weiter.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form2.offer.1": {
     "file": "form2.offer.1.m4a",
-    "durationMs": 4270,
-    "text": "Neues Angebot: ein Tretboot. Auf der Isar. Treten müssen Sie selbst.",
+    "durationMs": 3631,
+    "text": "Gegenangebot: ein E-Scooter. Für alle. Abwechselnd.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form3.instruct.1": {
     "file": "form3.instruct.1.m4a",
-    "durationMs": 5966,
-    "text": "Letztes Formular. Das hier ist leider das Amt für Gute Laune. Also: Lächeln Sie. Aber bitte echt.",
+    "durationMs": 11898,
+    "text": "Letztes Formular. Laut Satzung ist das hier das Amt für Gute Laune. Ohne gute Laune keine Bearbeitung. Meine Grantigkeit liegt bei hundert Prozent. Bringen Sie sie runter. Gemeinsam. Mit echtem Lachen.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form3.go.1": {
     "file": "form3.go.1.m4a",
-    "durationMs": 2343,
-    "text": "Lächeln. Das ist eine dienstliche Anordnung.",
+    "durationMs": 2331,
+    "text": "Lachen. Das ist eine dienstliche Anordnung.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form3.offer.1": {
@@ -265,14 +265,14 @@
   },
   "form3.success.1": {
     "file": "form3.success.1.m4a",
-    "durationMs": 2645,
-    "text": "Na schön. Formular vier: genehmigt.",
+    "durationMs": 3111,
+    "text": "Das… tut weh. Formular vier: genehmigt.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form3.fail.1": {
     "file": "form3.fail.1.m4a",
-    "durationMs": 4539,
-    "text": "Nicht überzeugend. Abgelehnt. Obwohl… meine Laune ist irgendwie… anders.",
+    "durationMs": 4701,
+    "text": "Nicht genug Lachen. Abgelehnt. Obwohl… meine Laune ist irgendwie… anders.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "offer.declined.1": {
@@ -383,6 +383,24 @@
     "text": "Falsches Lächeln erkannt. Wird vermerkt. In dreifacher Ausfertigung.",
     "voice": "say:Markus (Enhanced)+:205"
   },
+  "canned.big_sigh.1": {
+    "file": "canned.big_sigh.1.m4a",
+    "durationMs": 2054,
+    "text": "Herrlich. Das ist echtes Leid.",
+    "voice": "say:Markus (Enhanced)+:205"
+  },
+  "canned.big_sigh.2": {
+    "file": "canned.big_sigh.2.m4a",
+    "durationMs": 2065,
+    "text": "Ja, ja. Lassen Sie alles raus.",
+    "voice": "say:Markus (Enhanced)+:205"
+  },
+  "canned.big_sigh.3": {
+    "file": "canned.big_sigh.3.m4a",
+    "durationMs": 2342,
+    "text": "Ihre Beschwerde wird gründlich ignoriert.",
+    "voice": "say:Markus (Enhanced)+:205"
+  },
   "canned.grumpy_face.1": {
     "file": "canned.grumpy_face.1.m4a",
     "durationMs": 2054,
@@ -451,8 +469,14 @@
   },
   "canned.form_progress.2": {
     "file": "canned.form_progress.2.m4a",
-    "durationMs": 1273,
-    "text": "Das ändert gar nichts.",
+    "durationMs": 1880,
+    "text": "Das hat überhaupt nicht wehgetan.",
+    "voice": "say:Markus (Enhanced)+:205"
+  },
+  "canned.form_progress.3": {
+    "file": "canned.form_progress.3.m4a",
+    "durationMs": 2653,
+    "text": "Aua. Ich meine: Das ändert gar nichts.",
     "voice": "say:Markus (Enhanced)+:205"
   }
 }
