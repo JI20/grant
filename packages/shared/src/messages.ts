@@ -130,7 +130,13 @@ export interface PongMsg { type: 'pong'; t: number; serverTime: number }
 export interface ThresholdsMsg { type: 'thresholds'; thresholds: Thresholds }
 
 /** Screens only, MESH_HZ: latest wireframe of every player streaming a mesh. */
-export interface MeshFace { id: string; nickname?: string; pts: number[]; state?: FaceState; grumpy?: number }
+export interface MeshFace {
+  id: string; nickname?: string; pts: number[]; state?: FaceState; grumpy?: number;
+  // v4: also sent for players without a mesh (pts = []) so the screen can show per-phone tiles
+  level?: number;   // latest mic level above background 0..1 (voice form)
+  done?: boolean;   // this phone's complaint target reached (voice form)
+  hits?: number;    // genuine-laugh hits by this phone (smile form)
+}
 export interface MeshMsg { type: 'mesh'; faces: MeshFace[] }
 
 /** To the drawing player: CLIP verdict on their drawing. */
