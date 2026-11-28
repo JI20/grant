@@ -4,6 +4,7 @@ services:
     name: grant
     runtime: docker
     plan: free
+    region: frankfurt   # closest to Munich; chosen once at creation, immutable afterwards
     healthCheckPath: /healthz
     envVars:
       - key: CONSOLE_KEY
