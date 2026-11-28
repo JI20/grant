@@ -5,7 +5,8 @@
 //   tsx tools/bots/drive.ts say form1.offer
 //   tsx tools/bots/drive.ts watch                             (log state + lines)
 //   tsx tools/bots/drive.ts auto [--force]                    (start, log until ARRIVAL; --force = force_success each form)
-//   tsx tools/bots/drive.ts screen                            (act as a screen: acks say.done after durationMs)
+//   tsx tools/bots/drive.ts screen                            (act as a screen: acks say.done after durationMs,
+//                                                              logs mesh-wall frames + bribe gallery)
 import WebSocket from 'ws';
 import { ROOM_ID_DEFAULT, type CmdName, type ServerMsg, type StateMsg } from '@grant/shared';
 
@@ -41,6 +42,8 @@ function logState(s: StateMsg) {
 
 ws.on('open', () => {
   send({ type: 'join', role: cmd === 'screen' ? 'screen' : 'console', room: ROOM_ID_DEFAULT, key: KEY });
+  // keep-alive: the server reaps sockets that stay silent for 45 s
+  setInterval(() => send({ type: 'ping', t: Date.now() }), 10_000);
 });
 ws.on('close', (code, reason) => {
   console.log(`[drive] closed ${code} ${String(reason)}`);
@@ -48,8 +51,20 @@ ws.on('close', (code, reason) => {
 });
 
 let forcedPhase = '';
+const meshStats = { frames: 0, faces: 0, bytes: 0 };
+if (cmd === 'screen') {
+  setInterval(() => {
+    if (meshStats.frames) console.log(`${ts()}   [mesh] ${meshStats.frames} frames/5s · ${meshStats.faces} faces · ${Math.round(meshStats.bytes / 5 / 1024)} KB/s`);
+    meshStats.frames = 0; meshStats.bytes = 0;
+  }, 5000);
+}
 ws.on('message', (raw) => {
   const msg = JSON.parse(String(raw)) as ServerMsg;
+  if (msg.type === 'mesh') { meshStats.frames++; meshStats.faces = msg.faces.length; meshStats.bytes += String(raw).length; return; }
+  if (msg.type === 'bribe') {
+    console.log(`${ts()}   🎁 bribe from ${msg.nickname}: ${msg.label} ${Math.round(msg.confidence * 100)} % (+${msg.value}) png=${msg.png.length}B`);
+    return;
+  }
   if (msg.type === 'welcome') {
     if (cmd === 'watch' || cmd === 'screen') return;
     if (cmd === 'auto') { sendCmd('start_delay', { delayMin: 7 }); return; }

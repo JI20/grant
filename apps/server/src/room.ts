@@ -22,6 +22,12 @@ export interface PlayerRec {
   lastViolationAt: number;
   prevFaceState: FaceState;
   fakeSince: number | null;
+  /** form1: reached the suffering target this form (sticky). */
+  sufferDone: boolean;
+  /** Latest face-mesh frame (relayed to screens, never stored beyond this). */
+  mesh: { pts: number[]; state?: FaceState; grumpy?: number; t: number } | null;
+  /** FORM_BRIBE: accepted bribes this form. */
+  bribesThisForm: number;
 }
 
 export class Room {
@@ -61,6 +67,7 @@ export class Room {
         caps: caps ?? { camera: false, mic: false, motion: false },
         connected: true, lastSeen: now, metrics: null, metricsAt: 0,
         lastLaughAt: 0, lastViolationAt: 0, prevFaceState: 'neutral', fakeSince: null,
+        sufferDone: false, mesh: null, bribesThisForm: 0,
       };
       this.players.set(playerId, p);
     } else {
@@ -81,6 +88,11 @@ export class Room {
     if (p) p.connected = false;
   }
 
+  /** Send to every open socket of one player. */
+  sendToPlayer(playerId: string, msg: ServerMsg) {
+    for (const c of this.clients) if (c.role === 'player' && c.playerId === playerId) this.send(c, msg);
+  }
+
   connectedPlayers(): PlayerRec[] {
     return [...this.players.values()].filter((p) => p.connected);
   }
@@ -89,6 +101,7 @@ export class Room {
     for (const p of this.players.values()) {
       p.metrics = null; p.metricsAt = 0; p.lastLaughAt = 0; p.lastViolationAt = 0;
       p.prevFaceState = 'neutral'; p.fakeSince = null;
+      p.sufferDone = false; p.bribesThisForm = 0;
     }
   }
 }

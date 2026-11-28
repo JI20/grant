@@ -70,7 +70,8 @@ if (existsSync(CLIENT_DIST)) {
 
 // ------------------------------------------------------------------ WebSocket
 
-const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 });
+// 600 KB: bribe drawings are PNG data URLs (~5–60 KB typical, hard cap 500 KB in the engine).
+const wss = new WebSocketServer({ noServer: true, maxPayload: 600 * 1024 });
 app.server.on('upgrade', (req, socket, head) => {
   if (!req.url?.startsWith('/ws')) { socket.destroy(); return; }
   wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, req));
@@ -106,6 +107,7 @@ function handle(c: Client, msg: ClientMsg) {
       if (msg.role === 'screen') {
         const cur = engine.currentSay();
         if (cur) room.send(c, cur);
+        for (const b of engine.galleryItems()) room.send(c, b);
       }
       if (msg.role === 'player') engine.onPlayerJoined();
       return;
@@ -121,6 +123,16 @@ function handle(c: Client, msg: ClientMsg) {
     case 'player.metrics':
       if (c.role !== 'player' || !c.playerId) return;
       engine.onMetrics(c.playerId, { ...msg, playerId: c.playerId });
+      return;
+
+    case 'player.mesh':
+      if (c.role !== 'player' || !c.playerId) return;
+      engine.onMesh(c.playerId, msg);
+      return;
+
+    case 'player.drawing':
+      if (c.role !== 'player' || !c.playerId) return;
+      engine.onDrawing(c.playerId, msg);
       return;
 
     case 'say.done':

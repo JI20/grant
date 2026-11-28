@@ -52,6 +52,17 @@ docker build -t grant .
 docker run -p 8080:8080 -e CONSOLE_KEY=secret -e PUBLIC_URL=https://… grant
 ```
 
+## Bribe AI (CLIP) model
+
+The bribery form judges drawings with CLIP (`Xenova/clip-vit-base-patch32`, q8) **on the server**, free and offline
+once cached. First start downloads ~160 MB into `apps/server/cache/models` (gitignored); after that no network is
+needed. The server logs `[vision] CLIP ready … in ~500 ms` at startup. If the model can't load (no cache, no
+internet), the show still runs: every bribe counts as "unknown" with value 1 and nothing appears in the gallery.
+**Before the demo: start the server once with internet** so the cache is warm. On Render/Docker the cache is not
+persisted, so the first start there downloads it again.
+
+Rates to expect (20 bots): drawing judged in ~50 ms, mesh relay to screens 4 Hz ≈ 4 KB per face per second.
+
 ## Environment
 
 | var | default | meaning |
@@ -64,6 +75,8 @@ docker run -p 8080:8080 -e CONSOLE_KEY=secret -e PUBLIC_URL=https://… grant
 | `TIME_SCALE` | 1 | multiplies all budgets/timeouts (testing) |
 
 ## Rehearsal checklist
+
+- [ ] Server log shows `[vision] CLIP ready` (bribe drawings get recognised).
 
 - [ ] `/healthz` OK on the public URL; `/screen` opened through the public URL, "open the office" clicked (unlocks audio)
 - [ ] Console on a teammate's phone: `/console?key=…`

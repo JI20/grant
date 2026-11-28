@@ -1,14 +1,19 @@
 // Story state machine: phases/steps, say queue, timers, 10 Hz tick, state broadcast.
 import {
-  DEFAULT_THRESHOLDS, DEMO_BUDGETS_MS, IMPROV_TIMEOUT_MS, STATE_HZ,
-  type CmdName, type DelayInfo, type FormId, type Phase, type PlayerMetricsMsg, type RoomStats,
+  BRIBE_LABELS, DEFAULT_THRESHOLDS, DEMO_BUDGETS_MS, IMPROV_TIMEOUT_MS, MESH_HZ, STATE_HZ,
+  type BribeMsg, type CmdName, type DelayInfo, type FaceState, type FormId, type MeshFace, type Phase,
+  type PlayerDrawingMsg, type PlayerMeshMsg, type PlayerMetricsMsg, type RoomStats,
   type SayMsg, type StampResult, type StateMsg, type Step, type SubStep, type Thresholds,
 } from '@grant/shared';
 import type { Brain, BrainEvent, BrainSnapshot } from '../contracts';
 import type { Room } from '../room';
 import { simulateDelay } from '../delay/simulator';
 import { Aggregator, type AggCtx } from './aggregate';
-import { FALLBACK_OFFERS, FINALE_BEATS, FORM2_JOKES, FORMS, INTRO_BEATS, JOIN_MILESTONES, PHASE_FORM, type RoundDef } from './forms';
+import {
+  BRIBE_GALLERY_MAX, BRIBE_MAX_PER_PLAYER, BRIBE_REACT_GAP_MS, BRIBE_TARGET_PER_PLAYER,
+  FALLBACK_OFFERS, FINALE_BEATS, FORM2_JOKES, FORMS, INTRO_BEATS, JOIN_MILESTONES, PHASE_FORM, type RoundDef,
+} from './forms';
+import { BribeJudge, UNKNOWN, bribeComment } from '../vision/clip';
 import { boundedProgress, clamp01, grumpinessFor, type SliceKey } from './grumpiness';
 
 class Aborted extends Error {}
@@ -21,7 +26,16 @@ interface ActiveWin { form: FormId; round: RoundDef; start: number; T: number; d
 
 const PRIO = { scripted: 3, canned: 2, improv: 1 } as const;
 const TICK_MS = 100;
-const EMPTY_STATS: RoomStats = { players: 0, active: 0, echt: 0, fake: 0, laughing: 0, violations: 0, suffering: 0 };
+const EMPTY_STATS: RoomStats = {
+  players: 0, active: 0, echt: 0, fake: 0, laughing: 0, violations: 0, suffering: 0,
+  grumpy: 0, bribes: 0, bribeValue: 0, meshes: 0,
+};
+const FACE_STATES: FaceState[] = ['neutral', 'laughing', 'ECHT', 'FAKE', 'grumpy'];
+const MESH_MAX_FACES = 40;
+const MESH_FRESH_MS = 2000;
+const PNG_MAX_CHARS = 500_000;
+
+interface DrawJob { playerId: string; msg: PlayerDrawingMsg; accept: boolean }
 
 export interface EngineOpts {
   brain: Brain;
@@ -54,7 +68,9 @@ export class Engine {
   offer: string | null = null;
   thresholds: Thresholds = { ...DEFAULT_THRESHOLDS };
   sufferingTarget: number;
+  bribeTarget = BRIBE_TARGET_PER_PLAYER;
   stats: RoomStats = { ...EMPTY_STATS };
+  readonly judge = new BribeJudge();
 
   private readonly brain: Brain;
   private readonly room: Room;
@@ -76,6 +92,19 @@ export class Engine {
   private echtHighSince: number | null = null;
   private form3OfferPlayed = false;
   private lastPlayers = -1;
+  // bribery
+  private bribeCount = 0;
+  private bribeValueSum = 0;
+  private gallery: BribeMsg[] = [];
+  private pendingBribeLabels: string[] = [];
+  private reactedLabels = new Set<string>();
+  private lastBribeReactAt = 0;
+  private drawFinals: DrawJob[] = [];
+  private drawLatest = new Map<string, DrawJob>();
+  private drawBusy = false;
+  // mesh relay
+  private lastMeshAt = 0;
+  private lastMeshCount = 0;
 
   constructor(opts: EngineOpts) {
     this.brain = opts.brain;
@@ -88,6 +117,7 @@ export class Engine {
 
   start() {
     if (!this.timer) this.timer = setInterval(() => this.tick(), TICK_MS);
+    void this.judge.init(); // CLIP loads in the background; the show runs regardless
   }
 
   stop() {
@@ -110,6 +140,55 @@ export class Engine {
     if (!p) return;
     this.agg.onMetrics(p, m, this.aggCtx(Date.now()));
   }
+
+  /** Face-mesh frame from a phone: keep only the latest per player, relayed to screens in tick(). */
+  onMesh(playerId: string, m: PlayerMeshMsg) {
+    const p = this.room.players.get(playerId);
+    if (!p || !Array.isArray(m.pts)) return;
+    const pts = m.pts;
+    if (pts.length < 6 || pts.length > 300 || pts.length % 2 !== 0) return;
+    for (let i = 0; i < pts.length; i++) {
+      const v = pts[i];
+      if (typeof v !== 'number' || !Number.isInteger(v) || v < 0 || v > 255) return;
+    }
+    const now = Date.now();
+    p.lastSeen = now;
+    p.mesh = {
+      pts,
+      state: FACE_STATES.includes(m.state as FaceState) ? m.state : undefined,
+      grumpy: typeof m.grumpy === 'number' && Number.isFinite(m.grumpy) ? Math.round(clamp01(m.grumpy) * 100) / 100 : undefined,
+      t: now,
+    };
+  }
+
+  /** Bribe drawing from a phone (FORM_BRIBE). Judged by CLIP, answered with drawing.result. */
+  onDrawing(playerId: string, m: PlayerDrawingMsg) {
+    const p = this.room.players.get(playerId);
+    if (!p) return;
+    const drawingId = typeof m.drawingId === 'string' ? m.drawingId.slice(0, 64) : '';
+    if (!drawingId || typeof m.png !== 'string' || !m.png.startsWith('data:image/png;base64,') || m.png.length > PNG_MAX_CHARS) {
+      if (drawingId) this.room.sendToPlayer(playerId, {
+        type: 'drawing.result', drawingId, final: !!m.final, label: UNKNOWN, confidence: 0, value: 0, accepted: false, top: [],
+        comment: 'Formfehler. Zeichnung unleserlich.',
+      });
+      return;
+    }
+    p.lastSeen = Date.now();
+    const msg: PlayerDrawingMsg = { ...m, drawingId, final: !!m.final };
+    if (msg.final) {
+      const accept = this.phase === 'FORM_BRIBE' && this.step === 'ACTIVE' && p.bribesThisForm < BRIBE_MAX_PER_PLAYER;
+      if (accept) p.bribesThisForm++; // reserve the slot now
+      this.drawLatest.delete(playerId);
+      this.drawFinals.push({ playerId, msg, accept });
+    } else {
+      if (this.phase !== 'FORM_BRIBE') return;
+      this.drawLatest.set(playerId, { playerId, msg, accept: false });
+    }
+    void this.pumpDrawings();
+  }
+
+  /** Accepted bribes, for a screen that joins late. */
+  galleryItems(): BribeMsg[] { return [...this.gallery]; }
 
   onSayDone(id: string) {
     if (this.current && this.current.msg.id === id) this.finishCurrent();
@@ -145,6 +224,8 @@ export class Engine {
         if (!Number.isFinite(value)) return;
         if (key === 'sufferingTarget' || key === 'SUFFERING_TARGET') {
           this.sufferingTarget = Math.max(0.1, value);
+        } else if (key === 'bribeTarget') {
+          this.bribeTarget = Math.max(0.1, value);
         } else if (key in this.thresholds) {
           (this.thresholds as unknown as Record<string, number>)[key] = value;
           this.room.broadcast({ type: 'thresholds', thresholds: this.thresholds });
@@ -194,7 +275,10 @@ export class Engine {
   }
 
   private aggCtx(now: number): AggCtx {
-    return { now, form: this.form, step: this.step, subStep: this.subStep, sufferingTarget: this.sufferingTarget };
+    return {
+      now, form: this.form, step: this.step, subStep: this.subStep,
+      sufferingTarget: this.sufferingTarget, grumpyOn: this.thresholds.grumpyOn ?? DEFAULT_THRESHOLDS.grumpyOn,
+    };
   }
 
   private snapshot(): BrainSnapshot {
@@ -254,8 +338,17 @@ export class Engine {
     // stats + events
     const players = [...this.room.players.values()];
     const ctx = this.aggCtx(now);
-    this.stats = this.agg.compute(players, ctx);
+    const computed = this.agg.compute(players, ctx);
+    const denom = Math.max(1, computed.active || computed.players) * this.bribeTarget;
+    this.stats = {
+      ...computed,
+      bribes: this.bribeCount,
+      bribeValue: this.form === 'bribe' || this.bribeCount > 0 ? Math.round(clamp01(this.bribeValueSum / denom) * 1000) / 1000 : 0,
+      meshes: this.lastMeshCount,
+    };
     this.agg.detect(this.stats, players, ctx);
+    this.relayMeshes(now, players);
+    this.pumpBribeReaction(now);
 
     // progress within the active window
     const w = this.win;
@@ -266,7 +359,9 @@ export class Engine {
       else {
         const perf = w.form === 'form1'
           ? this.stats.suffering
-          : this.stats.active > 0 ? this.stats.echt / this.stats.active : 0;
+          : w.form === 'bribe'
+            ? this.stats.bribeValue ?? 0
+            : this.stats.active > 0 ? this.stats.echt / this.stats.active : 0;
         rp = boundedProgress(perf, t, w.T);
       }
       this.setProgress(w.round.base + w.round.span * rp);
@@ -294,6 +389,112 @@ export class Engine {
       this.lastPlayers = this.stats.players;
       this.broadcastState();
     }
+  }
+
+  // ------------------------------------------------------------------ mesh relay
+
+  private relayMeshes(now: number, players: import('../room').PlayerRec[]) {
+    // fixed-rate schedule (the 100 ms tick would otherwise round 250 ms up to 300 ms)
+    if (now < this.lastMeshAt) return;
+    this.lastMeshAt = Math.max(this.lastMeshAt + 1000 / MESH_HZ, now - 1000 / MESH_HZ);
+    const faces: MeshFace[] = [];
+    for (const p of players) {
+      if (!p.connected || !p.mesh || now - p.mesh.t > MESH_FRESH_MS) continue;
+      faces.push({ id: p.playerId.slice(0, 8), nickname: p.nickname, pts: p.mesh.pts, state: p.mesh.state, grumpy: p.mesh.grumpy });
+    }
+    faces.sort((a, b) => a.id.localeCompare(b.id)); // stable tile order on the wall
+    if (faces.length > MESH_MAX_FACES) faces.length = MESH_MAX_FACES;
+    const had = this.lastMeshCount;
+    this.lastMeshCount = faces.length;
+    if ((faces.length || had) && this.room.hasRole('screen')) this.room.broadcast({ type: 'mesh', faces }, ['screen']);
+  }
+
+  // ------------------------------------------------------------------ bribery
+
+  private async pumpDrawings() {
+    if (this.drawBusy) return;
+    this.drawBusy = true;
+    try {
+      for (;;) {
+        let job = this.drawFinals.shift();
+        if (!job) {
+          const first = this.drawLatest.entries().next();
+          if (first.done) break;
+          this.drawLatest.delete(first.value[0]);
+          job = first.value[1];
+        }
+        await this.judgeDrawing(job);
+      }
+    } catch (e) {
+      console.error('[engine] drawing pump', e);
+    } finally {
+      this.drawBusy = false;
+    }
+  }
+
+  private async judgeDrawing(job: DrawJob) {
+    const { playerId, msg, accept } = job;
+    const g = this.gen;
+    const r = await this.judge.judge(msg.png);
+    const known = r.label !== UNKNOWN ? BRIBE_LABELS.find((b) => b.id === r.label) : undefined;
+    const value = msg.final && accept ? (known ? known.value : 1) : 0;
+    this.room.sendToPlayer(playerId, {
+      type: 'drawing.result', drawingId: msg.drawingId, final: msg.final,
+      label: r.label, confidence: r.confidence, value, accepted: msg.final ? accept : undefined, top: r.top,
+      comment: bribeComment(r.label, msg.final, accept, r.confidence),
+    });
+    if (!msg.final || !accept || g !== this.gen) return;
+
+    const p = this.room.players.get(playerId);
+    this.bribeCount++;
+    this.bribeValueSum += value;
+    if (this.log) console.log(`[bribe] ${p?.nickname ?? playerId}: ${r.label} (${Math.round(r.confidence * 100)} %, ${r.ms} ms${r.model ? '' : ', heuristic'}) +${value}`);
+    if (known) {
+      // Only recognised bribes go on the big screen (keeps random scribbles off the projector).
+      const item: BribeMsg = {
+        type: 'bribe', id: msg.drawingId, nickname: p?.nickname, png: msg.png,
+        label: r.label, confidence: r.confidence, value,
+      };
+      this.gallery.push(item);
+      if (this.gallery.length > BRIBE_GALLERY_MAX) this.gallery.shift();
+      this.room.broadcast(item, ['screen']);
+    }
+    const reactKey = known ? r.label : UNKNOWN;
+    if (!this.reactedLabels.has(reactKey) && !this.pendingBribeLabels.includes(reactKey)) {
+      this.pendingBribeLabels.push(reactKey);
+    } else {
+      this.maybeReact({ type: 'bribe_received', detail: { label: r.label, value, nickname: p?.nickname, bribes: this.bribeCount } });
+    }
+    this.broadcastState();
+  }
+
+  /** During FORM_BRIBE ACTIVE: G.R.A.N.T. comments on newly seen bribe types (max one per BRIBE_REACT_GAP_MS). */
+  private pumpBribeReaction(now: number) {
+    if (this.phase !== 'FORM_BRIBE' || this.step !== 'ACTIVE' || !this.pendingBribeLabels.length) return;
+    if (this.reacting || this.current || this.queue.length || this.pendingScripted > 0) return;
+    if (now - this.lastBribeReactAt < BRIBE_REACT_GAP_MS * this.scale) return;
+    const label = this.pendingBribeLabels.pop()!; // most recent first
+    this.reactedLabels.add(label);
+    this.lastBribeReactAt = now;
+    this.reacting = true;
+    const g = this.gen;
+    withTimeout(this.brain.scripted(`bribe.react.${label}`), 4000)
+      .then((msg) => {
+        if (!msg || g !== this.gen || this.phase !== 'FORM_BRIBE') return;
+        void this.play(msg, PRIO.canned);
+      })
+      .catch(() => {})
+      .finally(() => { this.reacting = false; });
+  }
+
+  private resetBribes() {
+    this.bribeCount = 0;
+    this.bribeValueSum = 0;
+    this.pendingBribeLabels = [];
+    this.reactedLabels.clear();
+    this.lastBribeReactAt = 0;
+    this.drawFinals = [];
+    this.drawLatest.clear();
   }
 
   // ------------------------------------------------------------------ say queue
@@ -439,6 +640,8 @@ export class Engine {
     this.progressMarks.clear(); this.echtHighSince = null; this.form3OfferPlayed = false;
     this.agg.resetForm();
     this.room.resetPlayerMetrics();
+    this.resetBribes();
+    this.gallery = [];
     if (fullReset) {
       this.thresholds = { ...DEFAULT_THRESHOLDS };
       this.milestonesHit.clear();
@@ -460,6 +663,7 @@ export class Engine {
     try {
       await this.intro(g);
       await this.form1(g);
+      await this.bribe(g);
       await this.form2(g);
       await this.form3(g);
       await this.finale(g);
@@ -483,6 +687,8 @@ export class Engine {
     this.echtHighSince = null;
     this.form3OfferPlayed = false;
     this.agg.resetForm();
+    for (const p of this.room.players.values()) { p.sufferDone = false; p.bribesThisForm = 0; }
+    if (id === 'bribe') { this.resetBribes(); this.gallery = []; }
     this.phase = FORMS[id].phase;
     this.setStep('INSTRUCT', FORMS[id].rounds[0].subStep);
   }
@@ -500,29 +706,39 @@ export class Engine {
     if (!stamped) this.stampForm(id, result);
   }
 
+  /** Form 1 (v2): Leidensnachweis = grumpiest face, one 10 s round. */
   private async form1(g: number) {
-    const [rA, rB] = FORMS.form1.rounds;
+    const [r] = FORMS.form1.rounds;
     this.enterForm('form1');
     await this.say('form1.instruct', g);
     if (!this.forced) {
       this.setStep('ACTIVE', 'A');
       await this.say('form1.go', g);
-      if (!this.forced) await this.window('form1', rA, g);
-    }
-    if (!this.forced) {
-      this.setStep('RESULT', 'A');
-      await this.say('form1.round1_result', g);
-    }
-    if (!this.forced) {
-      this.setStep('ACTIVE', 'B');
-      await this.say('form1.go2', g);
-      if (!this.forced) await this.window('form1', rB, g, () => this.progress >= 1);
+      if (!this.forced) await this.window('form1', r, g, () => this.progress >= 1);
     }
     const result: StampResult = this.forced === 'fail' ? 'rejected' : 'approved';
     this.forced = null;
-    this.setStep('RESULT', 'B');
+    this.setStep('RESULT', 'A');
     await this.resultLine('form1', result === 'approved' ? 'form1.success' : 'form1.fail', result, g);
     await this.sayOffer('form1.offer', g);
+  }
+
+  /** Form 2 (v2): Bestechung = draw a bribe on the phone, judged by CLIP on the server. */
+  private async bribe(g: number) {
+    const [r] = FORMS.bribe.rounds;
+    this.enterForm('bribe');
+    await this.say('bribe.instruct', g);
+    if (!this.forced) {
+      this.setStep('ACTIVE', null);
+      await this.say('bribe.go', g);
+      if (!this.forced) await this.window('bribe', r, g, () => this.progress >= 1);
+    }
+    const result: StampResult = this.forced === 'fail' ? 'rejected' : 'approved';
+    this.forced = null;
+    this.pendingBribeLabels = [];
+    this.setStep('RESULT', null);
+    await this.resultLine('bribe', result === 'approved' ? 'bribe.success' : 'bribe.fail', result, g);
+    await this.sayOffer('bribe.offer', g);
   }
 
   private async form2(g: number) {

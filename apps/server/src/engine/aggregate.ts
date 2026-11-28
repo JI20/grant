@@ -1,4 +1,4 @@
-// player.metrics -> RoomStats + brain events (§6 Aggregation).
+// player.metrics -> RoomStats + brain events (§6 Aggregation; v2: form1 = grumpiest face, sticky per player).
 import { ACTIVE_WINDOW_MS, type FormId, type PlayerMetricsMsg, type RoomStats, type Step, type SubStep } from '@grant/shared';
 import type { BrainEvent } from '../contracts';
 import type { PlayerRec } from '../room';
@@ -9,6 +9,7 @@ export interface AggCtx {
   step: Step;
   subStep: SubStep;
   sufferingTarget: number;
+  grumpyOn: number;
 }
 
 /** Heartbeats come every 2 s; give a little slack so players don't flicker in/out of "active". */
@@ -68,28 +69,46 @@ export class Aggregator {
   }
 
   compute(players: PlayerRec[], ctx: AggCtx): RoomStats {
-    const stats: RoomStats = { players: 0, active: 0, echt: 0, fake: 0, laughing: 0, violations: this.violations, suffering: 0 };
+    const stats: RoomStats = {
+      players: 0, active: 0, echt: 0, fake: 0, laughing: 0, violations: this.violations, suffering: 0, grumpy: 0,
+    };
     let sufferSum = 0;
+    let sufferN = 0;
     for (const p of players) {
       if (!p.connected) continue;
       stats.players++;
-      if (ctx.now - p.lastSeen > ACTIVE_MS) continue;
+      if (ctx.now - p.lastSeen > ACTIVE_MS) {
+        // A form1 player who already proved their suffering keeps counting even if they went quiet.
+        if (ctx.form === 'form1' && p.sufferDone) { sufferSum += 1; sufferN++; }
+        continue;
+      }
       stats.active++;
+      if (ctx.form === 'form1') sufferN++;
       const m = this.fresh(p, ctx);
-      if (!m) continue;
+      if (!m) { if (ctx.form === 'form1' && p.sufferDone) sufferSum += 1; continue; }
       if (ctx.now - p.lastLaughAt < LAUGH_RECENT_MS) stats.laughing++;
       if (typeof m.manual === 'number') {
         if (ctx.form === 'form3' && m.manual >= 0.5) stats.echt++;
-        if (ctx.form === 'form1') sufferSum += clamp01(m.manual);
+        if (ctx.form === 'form1') {
+          const v = p.sufferDone ? 1 : clamp01(m.manual);
+          if (v >= 1) p.sufferDone = true;
+          sufferSum += v;
+        }
         continue;
       }
       if (m.state === 'ECHT') stats.echt++;
       else if (m.state === 'FAKE') stats.fake++;
-      if (ctx.form === 'form1' && m.subStep === ctx.subStep && typeof m.sufferingPoints === 'number') {
-        sufferSum += clamp01(m.sufferingPoints / Math.max(0.01, ctx.sufferingTarget));
+      if (ctx.form === 'form1') {
+        if (m.state === 'grumpy' || (typeof m.grumpy === 'number' && m.grumpy >= ctx.grumpyOn)) stats.grumpy!++;
+        let v = 0;
+        if (typeof m.sufferingPoints === 'number') v = clamp01(m.sufferingPoints / Math.max(0.01, ctx.sufferingTarget));
+        if (p.sufferDone) v = 1;
+        else if (v >= 1) p.sufferDone = true;
+        sufferSum += v;
       }
     }
-    stats.suffering = stats.active > 0 ? clamp01(sufferSum / stats.active) : 0;
+    const denom = ctx.form === 'form1' ? sufferN : stats.active;
+    stats.suffering = denom > 0 ? clamp01(sufferSum / denom) : 0;
     return stats;
   }
 
@@ -102,7 +121,7 @@ export class Aggregator {
       for (const th of [0.5, 0.8]) {
         if (stats.suffering >= th && !this.sighCrossed.has(th)) {
           this.sighCrossed.add(th);
-          this.emit({ type: 'big_sigh', detail: { suffering: stats.suffering, threshold: th } });
+          this.emit({ type: 'grumpy_face', detail: { suffering: stats.suffering, grumpy: stats.grumpy ?? 0, threshold: th } });
         }
       }
       this.silence(stats.active > 0 && stats.suffering < 0.05, 5000, now, { suffering: stats.suffering });

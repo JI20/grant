@@ -1,5 +1,5 @@
 import type { FormId, Phase, SubStep } from '@grant/shared';
-import { DEMO_BUDGETS_MS } from '@grant/shared';
+import { DEMO_BUDGETS_MS, PHASE_FORM as SHARED_PHASE_FORM } from '@grant/shared';
 
 export type BudgetKey = keyof typeof DEMO_BUDGETS_MS;
 
@@ -20,12 +20,14 @@ export interface FormDef {
 }
 
 export const FORMS: Record<FormId, FormDef> = {
+  // v2: one 10 s "grumpiest face" round.
   form1: {
     id: 'form1', phase: 'FORM1_SUFFERING',
-    rounds: [
-      { subStep: 'A', budget: 'form1A', base: 0, span: 0.35, kind: 'perf' },
-      { subStep: 'B', budget: 'form1B', base: 0.35, span: 0.65, kind: 'perf' },
-    ],
+    rounds: [{ subStep: 'A', budget: 'form1A', base: 0, span: 1, kind: 'perf' }],
+  },
+  bribe: {
+    id: 'bribe', phase: 'FORM_BRIBE',
+    rounds: [{ subStep: null, budget: 'bribe', base: 0, span: 1, kind: 'perf' }],
   },
   form2: {
     id: 'form2', phase: 'FORM2_NO_LAUGH',
@@ -40,15 +42,14 @@ export const FORMS: Record<FormId, FormDef> = {
   },
 };
 
-export const PHASE_FORM: Partial<Record<Phase, FormId>> = {
-  FORM1_SUFFERING: 'form1', FORM2_NO_LAUGH: 'form2', FORM3_SMILE: 'form3',
-};
+export const PHASE_FORM = SHARED_PHASE_FORM;
 
 /** Used only if the brain has no line for an offer beat. */
 export const FALLBACK_OFFERS: Record<string, string> = {
-  'form1.offer': 'Counter-offer: one e-scooter. For all of you. Take turns.',
-  'form2.offer': 'Revised counter-offer: a rail replacement bus. It arrives in forty minutes. Probably.',
-  'form3.offer': 'Final offer. A rickshaw. The driver is my cousin.',
+  'form1.offer': 'Gegenangebot: ein E-Scooter. Für alle. Abwechselnd.',
+  'bribe.offer': 'Neues Angebot: Schienenersatzverkehr. Kommt in vierzig Minuten. Vielleicht.',
+  'form2.offer': 'Letztes Angebot: ein Tretboot. Auf der Isar.',
+  'form3.offer': 'Allerletztes Angebot: eine Rikscha. Der Fahrer ist mein Cousin.',
 };
 
 export const INTRO_BEATS = ['intro.announce', 'intro.hello', 'intro.colleagues', 'intro.authority', 'intro.obliged'];
@@ -63,3 +64,9 @@ export const FINALE_BEATS: Array<[beat: string, progressAfter: number]> = [
 
 /** Milestones for player_joined events. */
 export const JOIN_MILESTONES = [1, 5, 10, 20, 30, 50];
+
+/** Bribe rules. */
+export const BRIBE_MAX_PER_PLAYER = 3;
+export const BRIBE_REACT_GAP_MS = 6000;
+export const BRIBE_GALLERY_MAX = 24;
+export const BRIBE_TARGET_PER_PLAYER = 3;
