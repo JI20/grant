@@ -1,12 +1,13 @@
 // Screen-only: plays G.R.A.N.T.'s lines, drives his mouth, reports say.done.
-// Order of preference: server audio clip (AnalyserNode → mouth) → browser speechSynthesis (de-DE voice
-// for the accent) → silent timer. All free, no API keys.
+// Order of preference: server audio clip (AnalyserNode → mouth) → browser speechSynthesis (clear English voice)
+// → silent timer. All free, no API keys.
 import { useEffect, useRef, useState } from 'react';
 import type { ClientMsg, SayMsg } from '@grant/shared';
 import { getCtx } from './sfx';
 
 let cachedVoice: SpeechSynthesisVoice | null | undefined;
-const PREFERRED = ['Grandpa', 'Eddy', 'Reed', 'Rocko', 'Markus', 'Yannick', 'Viktor', 'Google Deutsch', 'Microsoft Conrad', 'Microsoft Stefan'];
+// Clear English voices first (a German voice reading English is unintelligible).
+const PREFERRED = ['Google UK English Male', 'Daniel', 'Microsoft Ryan', 'Microsoft George', 'Google US English', 'Arthur', 'Samantha'];
 
 export function pickVoice(): SpeechSynthesisVoice | null {
   if (cachedVoice !== undefined && cachedVoice !== null) return cachedVoice;
@@ -14,12 +15,12 @@ export function pickVoice(): SpeechSynthesisVoice | null {
   if (!synth) return null;
   const voices = synth.getVoices();
   if (!voices.length) return null;
-  const de = voices.filter((v) => v.lang.toLowerCase().startsWith('de'));
+  const en = voices.filter((v) => v.lang.toLowerCase().startsWith('en'));
   for (const name of PREFERRED) {
-    const v = de.find((x) => x.name.includes(name));
+    const v = en.find((x) => x.name.includes(name));
     if (v) return (cachedVoice = v);
   }
-  cachedVoice = de[0] ?? voices.find((v) => v.lang.startsWith('en-GB')) ?? null;
+  cachedVoice = en.find((v) => v.lang.startsWith('en-GB')) ?? en[0] ?? null;
   return cachedVoice;
 }
 
@@ -80,8 +81,8 @@ export function useGrantVoice(say: SayMsg | null, send: (m: ClientMsg) => void, 
         synth.cancel();
         const u = new SpeechSynthesisUtterance(say.text.replace(/G\.R\.A\.N\.T\./g, 'Grant'));
         const v = pickVoice();
-        if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'de-DE';
-        u.pitch = 0.7;
+        if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
+        u.pitch = 0.85;
         u.rate = 0.95;
         let started = false;
         u.onstart = () => { started = true; };

@@ -1,290 +1,290 @@
 {
   "intro.announce.1": {
     "file": "intro.announce.1.m4a",
-    "durationMs": 9279,
+    "durationMs": 8043,
     "text": "Sehr geehrte Fahrgäste. Due to a Föhn-related disagreement between two pigeons, the S8 to the airport is delayed by seven minutes.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "intro.hello.1": {
     "file": "intro.hello.1.m4a",
-    "durationMs": 5535,
+    "durationMs": 5867,
     "text": "Amt für Gute Laune, Department of Replacement Trains. Oberamtsrat G.R.A.N.T. speaking.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "intro.colleagues.1": {
     "file": "intro.colleagues.1.m4a",
-    "durationMs": 7886,
+    "durationMs": 7515,
     "text": "Like all my colleagues, I am deeply unmotivated. Present employees of the City of Munich are, of course, exempt.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "intro.authority.1": {
     "file": "intro.authority.1.m4a",
-    "durationMs": 6351,
+    "durationMs": 4928,
     "text": "I have the authority to send you a replacement train. I have no intention of using it.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "intro.obliged.1": {
     "file": "intro.obliged.1.m4a",
-    "durationMs": 7183,
+    "durationMs": 6677,
     "text": "Sadly, paragraph one obliges me to accept applications. Three forms. Let us get this over with.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "form1.instruct.1": {
     "file": "form1.instruct.1.m4a",
-    "durationMs": 9183,
+    "durationMs": 8473,
     "text": "Form one: proof of suffering. Replacement trains are only for citizens who suffer. On my signal: one long, heartfelt Ja mei.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "form1.go.1": {
     "file": "form1.go.1.m4a",
-    "durationMs": 1343,
+    "durationMs": 1186,
     "text": "Suffer. Now.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "form1.round1_result.1": {
     "file": "form1.round1_result.1.m4a",
-    "durationMs": 7630,
+    "durationMs": 6540,
     "text": "Unconvincing. I have heard more suffering from a Prussian ordering Weißwurst after noon. Again. With feeling.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "form1.round1_result.2": {
     "file": "form1.round1_result.2.m4a",
-    "durationMs": 6670,
+    "durationMs": 5913,
     "text": "Unconvincing. My fax machine suffers more, and it is switched off. Again. With feeling.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "form1.go2.1": {
     "file": "form1.go2.1.m4a",
-    "durationMs": 1487,
+    "durationMs": 1199,
     "text": "Again. Louder.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "form1.success.1": {
     "file": "form1.success.1.m4a",
-    "durationMs": 4751,
+    "durationMs": 4154,
     "text": "Fine. Suffering: documented. Form one: approved.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "form1.offer.1": {
     "file": "form1.offer.1.m4a",
-    "durationMs": 4810,
+    "durationMs": 4126,
     "text": "Counter-offer: one e-scooter. For all of you. Take turns.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "form2.instruct.1": {
     "file": "form2.instruct.1.m4a",
-    "durationMs": 8911,
+    "durationMs": 7777,
     "text": "Form two. Paragraph twelve: laughing during official proceedings is prohibited. Look at your phone. Keep a straight face.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "form2.joke1.1": {
     "file": "form2.joke1.1.m4a",
-    "durationMs": 6191,
+    "durationMs": 5181,
     "text": "Why did the civil servant not cross the road? It was not within his area of responsibility.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "form2.joke2.1": {
     "file": "form2.joke2.1.m4a",
-    "durationMs": 3658,
+    "durationMs": 2871,
     "text": "Knock knock. Who's there? Please take a number.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "form2.joke3.1": {
     "file": "form2.joke3.1.m4a",
-    "durationMs": 5471,
+    "durationMs": 4290,
     "text": "I once processed an application in under a week. They had me investigated.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "form2.stepB.1": {
     "file": "form2.stepB.1.m4a",
-    "durationMs": 6222,
+    "durationMs": 5413,
     "text": "Now look at the person next to you. Eye contact. Ten seconds. Do not laugh.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "form2.fail.1": {
     "file": "form2.fail.1.m4a",
-    "durationMs": 5103,
+    "durationMs": 4183,
     "text": "As expected. Violations everywhere. Form two: rejected.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "form2.aside.1": {
     "file": "form2.aside.1.m4a",
-    "durationMs": 6191,
+    "durationMs": 4717,
     "text": "Although I note that several of you laughed together. Irrelevant. My mood is unaffected.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "form2.offer.1": {
     "file": "form2.offer.1.m4a",
-    "durationMs": 6301,
+    "durationMs": 5553,
     "text": "Revised counter-offer: a rail replacement bus. It arrives in forty minutes. Probably.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "form3.instruct.1": {
     "file": "form3.instruct.1.m4a",
-    "durationMs": 9983,
+    "durationMs": 8833,
     "text": "Final form. This is, regrettably, the Office of Good Mood. Every applicant must smile. Genuinely. Fake smiles will be prosecuted.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "form3.go.1": {
     "file": "form3.go.1.m4a",
-    "durationMs": 1983,
+    "durationMs": 1647,
     "text": "Smile. That is an order.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "form3.offer.1": {
     "file": "form3.offer.1.m4a",
-    "durationMs": 4223,
+    "durationMs": 3144,
     "text": "Final offer. A rickshaw. The driver is my cousin.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "form3.success.1": {
     "file": "form3.success.1.m4a",
-    "durationMs": 2687,
+    "durationMs": 2343,
     "text": "Fine. Form three: approved.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "form1.fail.1": {
     "file": "form1.fail.1.m4a",
-    "durationMs": 5519,
+    "durationMs": 4798,
     "text": "Insufficient suffering. Form one: rejected. Have you tried being Prussian?",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "form2.success.1": {
     "file": "form2.success.1.m4a",
-    "durationMs": 7086,
+    "durationMs": 6516,
     "text": "Not a single laugh. Disturbing. Form two: approved. I am filing a complaint against myself.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "form3.fail.1": {
     "file": "form3.fail.1.m4a",
-    "durationMs": 6751,
+    "durationMs": 6129,
     "text": "Smiles: unconvincing. Form three: rejected. But my mood is… oddly unaffected.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "finale.detector.1": {
     "file": "finale.detector.1.m4a",
-    "durationMs": 4990,
+    "durationMs": 4391,
     "text": "One moment. The system has detected a genuine smile… at the counter.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "finale.malfunction.1": {
     "file": "finale.malfunction.1.m4a",
-    "durationMs": 1962,
+    "durationMs": 1357,
     "text": "That is a malfunction.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "finale.confession.1": {
     "file": "finale.confession.1.m4a",
-    "durationMs": 9039,
+    "durationMs": 7846,
     "text": "Fine. You beat me. I'll be honest. There is no replacement train. There never was. Our fax machine doesn't even work.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "finale.friends.1": {
     "file": "finale.friends.1.m4a",
-    "durationMs": 6589,
+    "durationMs": 6017,
     "text": "But look around you. Seven minutes ago, you were strangers. That is… not entirely terrible.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "finale.delete.1": {
     "file": "finale.delete.1.m4a",
-    "durationMs": 3658,
+    "durationMs": 2971,
     "text": "This smile was not authorised. It will be deleted.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "arrival.train.1": {
     "file": "arrival.train.1.m4a",
-    "durationMs": 8138,
+    "durationMs": 7022,
     "text": "The S8 to the airport is now arriving. As promised: your train. …Okay, it's the same train. But still.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "lobby.idle.1": {
     "file": "lobby.idle.1.m4a",
-    "durationMs": 7162,
+    "durationMs": 5885,
     "text": "The office is open. Please scan the code. Please take a number. Please do not expect anything.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "lobby.idle.2": {
     "file": "lobby.idle.2.m4a",
-    "durationMs": 4318,
+    "durationMs": 3886,
     "text": "Opening hours: now until my Feierabend. Which is soon.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "canned.fake_smile.1": {
     "file": "canned.fake_smile.1.m4a",
-    "durationMs": 3706,
+    "durationMs": 3226,
     "text": "That smile wouldn't pass at the Kfz-Zulassungsstelle.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "canned.fake_smile.2": {
     "file": "canned.fake_smile.2.m4a",
-    "durationMs": 3327,
+    "durationMs": 2583,
     "text": "I have seen warmer smiles on a parking ticket.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "canned.fake_smile.3": {
     "file": "canned.fake_smile.3.m4a",
-    "durationMs": 4015,
+    "durationMs": 3086,
     "text": "Fake smile detected. Noted. In triplicate.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "canned.big_sigh.1": {
     "file": "canned.big_sigh.1.m4a",
-    "durationMs": 3054,
+    "durationMs": 2534,
     "text": "Now that… that is suffering. Beautiful.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "canned.big_sigh.2": {
     "file": "canned.big_sigh.2.m4a",
-    "durationMs": 2991,
+    "durationMs": 2672,
     "text": "Somewhere, the Stammstrecke is crying with you.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "canned.room_silent.1": {
     "file": "canned.room_silent.1.m4a",
-    "durationMs": 1999,
+    "durationMs": 1608,
     "text": "I can hear you not suffering.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "canned.room_silent.2": {
     "file": "canned.room_silent.2.m4a",
-    "durationMs": 3391,
+    "durationMs": 2604,
     "text": "Is anyone there, or did you all take the bus?",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "canned.laugh_violation.1": {
     "file": "canned.laugh_violation.1.m4a",
-    "durationMs": 3567,
+    "durationMs": 2799,
     "text": "Someone laughed. Noted. In triplicate.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "canned.laugh_violation.2": {
     "file": "canned.laugh_violation.2.m4a",
-    "durationMs": 2442,
+    "durationMs": 2194,
     "text": "Paragraph twelve. I warned you.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "canned.player_joined.1": {
     "file": "canned.player_joined.1.m4a",
-    "durationMs": 4111,
+    "durationMs": 3266,
     "text": "Another applicant. Wonderful. Please take a number.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "canned.player_joined.2": {
     "file": "canned.player_joined.2.m4a",
-    "durationMs": 2158,
+    "durationMs": 1605,
     "text": "More of you. Splendid.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "canned.form_progress.1": {
     "file": "canned.form_progress.1.m4a",
-    "durationMs": 1853,
+    "durationMs": 1257,
     "text": "Don't get your hopes up.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   },
   "canned.form_progress.2": {
     "file": "canned.form_progress.2.m4a",
-    "durationMs": 1514,
+    "durationMs": 1347,
     "text": "This changes nothing.",
-    "voice": "say:Grandpa (German (Germany)):215"
+    "voice": "say:Daniel:185"
   }
 }

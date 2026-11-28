@@ -8,7 +8,7 @@ him together by completing three bureaucratic forms: a collective *"Ja mei…"* 
 ordinance, and a mandatory *genuine* smile. His grumpiness bar drops with every form. At 0% he admits
 there never was a replacement train, but you've made some new friends.
 
-Everything runs **free and offline**. There's no paid API: the voice is macOS `say` with a German voice,
+Everything runs **free and offline**. There's no paid API: the voice is macOS `say` (British "Daniel" voice),
 the brain is a scripted spine plus mock improv, and face and mic sensing run on-device with MediaPipe and
 Web Audio. Only numeric scores ever leave a phone.
 

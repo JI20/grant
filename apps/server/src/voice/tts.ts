@@ -1,5 +1,5 @@
-// TTS adapters. Default is macOS `say` (free, offline): a German voice reading English text
-// gives G.R.A.N.T. his accent. elevenlabs/openai are used only when TTS_PROVIDER + key are set.
+// TTS adapters. Default is macOS `say` (free, offline) with the clear British 'Daniel' voice
+// (German words are spelled phonetically). elevenlabs/openai are used only when TTS_PROVIDER + key are set.
 import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync, writeFileSync, statSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
@@ -13,8 +13,8 @@ const run = promisify(execFile);
 export type TtsProviderName = 'say' | 'elevenlabs' | 'openai' | 'none';
 
 /** Picked by pitch analysis + vibe: deep (~98 Hz), old, tired, German accent on English. */
-export const DEFAULT_SAY_VOICE = 'Grandpa (German (Germany))';
-export const DEFAULT_SAY_RATE = 215; // words per minute (this voice maps rate coarsely; 190 keeps the show tight)
+export const DEFAULT_SAY_VOICE = 'Daniel'; // clear British voice; German words get phonetic spellings (see speakable)
+export const DEFAULT_SAY_RATE = 185; // words per minute: clear but brisk
 
 export interface TtsConfig {
   provider: TtsProviderName;
@@ -64,7 +64,7 @@ async function resolveConfig(): Promise<TtsConfig> {
     if (await sayAvailable()) {
       const voices = await listSayVoices();
       const wanted = env.TTS_VOICE_ID?.trim() || DEFAULT_SAY_VOICE;
-      const voice = [wanted, DEFAULT_SAY_VOICE, 'Anna', 'Daniel'].find((v) => voices.includes(v)) ?? '';
+      const voice = [wanted, DEFAULT_SAY_VOICE, 'Samantha'].find((v) => voices.includes(v)) ?? '';
       return { provider: 'say', voice, rate };
     }
     return { provider: 'none', voice: '', rate };
@@ -88,11 +88,29 @@ export function estimateDurationMs(text: string): number {
   return Math.max(1200, words * 380);
 }
 
-/** Text tweaks so the German voice pronounces a few things better. */
-function speakable(text: string): string {
-  return text
-    .replace(/G\.R\.A\.N\.T\./g, 'Grant')
-    .replace(/…/g, '... ');
+/** Phonetic spellings so an English voice says the German/Bavarian words understandably. */
+const GERMAN_FOR_ENGLISH_VOICE: [RegExp, string][] = [
+  [/Sehr geehrte Fahrgäste/g, 'Zair geh-airteh Far-gesteh'],
+  [/Föhn/g, 'Fern'],
+  [/Amt für Gute Laune/g, 'Amt fear Gooteh Lowneh'],
+  [/Oberamtsrat/g, 'Oberamts-raht'],
+  [/Weißwurst/g, 'Vice-voorst'],
+  [/Ja mei/gi, 'Yah my'],
+  [/\bMei\b/g, 'My'],
+  [/Feierabend/g, 'Fire-ah-bent'],
+  [/Kfz-Zulassungsstelle/g, 'car registration office'],
+  [/Stammstrecke/g, 'Shtam-shtrecka'],
+  [/Formular/g, 'Formoo-lar'],
+  [/\bS8\b/g, 'S 8'],
+];
+
+/** Text tweaks so the voice pronounces a few things better. */
+function speakable(text: string, voice: string): string {
+  let t = text.replace(/G\.R\.A\.N\.T\./g, 'Grant').replace(/…/g, '... ');
+  if (!/German/i.test(voice) && voice !== 'Anna') {
+    for (const [re, sub] of GERMAN_FOR_ENGLISH_VOICE) t = t.replace(re, sub);
+  }
+  return t;
 }
 
 /**
@@ -117,7 +135,7 @@ async function renderSay(text: string, outBase: string, c: TtsConfig): Promise<R
   const txt = `${tmp}.txt`;
   const aiff = `${tmp}.aiff`;
   const out = `${outBase}.m4a`;
-  writeFileSync(txt, speakable(text), 'utf8');
+  writeFileSync(txt, speakable(text, c.voice), 'utf8');
   try {
     const args = ['-r', String(c.rate), '-o', aiff, '-f', txt];
     if (c.voice) args.unshift('-v', c.voice);
