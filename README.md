@@ -4,13 +4,21 @@
 
 When the S-Bahn is delayed, **G.R.A.N.T.** ("Herr Oberamtsrat"), a grumpy robot civil servant in a
 Bavarian hat, takes over the platform. Everyone waiting joins on their phone via QR code and has to beat
-him together by completing three bureaucratic forms: a collective *"Ja mei…"* sigh, a no-laughing
-ordinance, and a mandatory *genuine* smile. His grumpiness bar drops with every form. At 0% he admits
-there never was a replacement train, but you've made some new friends.
+him together by completing four bureaucratic forms (all in German, with English subtitles on the big screen):
 
-Everything runs **free and offline**. There's no paid API: the voice is macOS `say` (British "Daniel" voice),
-the brain is a scripted spine plus mock improv, and face and mic sensing run on-device with MediaPipe and
-Web Audio. Only numeric scores ever leave a phone.
+1. **Leidensnachweis**: pull your grumpiest face (live face mesh + blendshapes measure the frown)
+2. **Bestechung**: draw him a bribe on your phone (Brezn, Maß, Dackel, …), judged live by a CLIP vision model
+3. **§12 Lachverbot**: don't laugh at his jokes, then look your neighbour in the eye (designed to fail)
+4. **Lächelpflicht**: smile *genuinely*; the phone tells real (Duchenne) smiles from fake ones
+
+His grumpiness bar drops with every form. At 0% he admits there never was a replacement train, but you've
+made some new friends.
+
+Everything runs **free and offline**. There's no paid API: the voice is macOS `say` ("Markus (Enhanced)"),
+the brain is a scripted spine plus mock improv, face sensing runs on the phone (MediaPipe FaceLandmarker),
+and bribe drawings are judged by zero-shot CLIP ViT-B/32 on the laptop (transformers.js, cached in
+`apps/server/cache/models` after the first run). Phones never send camera images or audio: only scores,
+~130 face-contour points for the big screen's mesh wall, and the bribe drawings people choose to submit.
 
 ## Quick start
 
@@ -21,7 +29,7 @@ pnpm dev            # server :8080 + Vite :5173 (proxies /ws, /tts, /clips, /api
 
 | Page | URL | Who |
 |---|---|---|
-| Big screen (projector) | http://localhost:5173/screen | laptop, click once to unlock audio |
+| Big screen (projector) | http://localhost:5173/screen | laptop, click once to unlock audio; key **E** toggles English subtitles |
 | Phones | http://localhost:5173/play | everyone (needs HTTPS on real phones, see below) |
 | Operator console | http://localhost:5173/console?key=grant | teammate's phone |
 | Sensor tuning | http://localhost:5173/sensortest | dev tool |
@@ -54,7 +62,7 @@ pnpm grant:try fake_smile  # try one improvised reaction
 1. Laptop on projector: open `/screen` and click *open the office*.
 2. Audience scans the QR, taps **Join**, then looks neutral for 2 s.
 3. Console: **Start delay**. From here timers carry the show, and **Next** / **Force success** / **Force fail** override anything.
-4. LOBBY → INTRO → Form 1 (sigh) → Form 2 (don't laugh) → Form 3 (genuine smile) → FINALE → ARRIVAL.
+4. LOBBY → INTRO → Form 1 (grumpy face) → Form 2 (bribe drawing) → Form 3 (no laughing) → Form 4 (genuine smile) → FINALE → ARRIVAL (~3–3.5 min). Press **Lobby** in the console after every run.
 
 ## Repo layout
 
