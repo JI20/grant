@@ -95,7 +95,6 @@ export function MeshWall({ subscribe, max = 24, compact = false, onStats, forceS
 
       // best grid
       const n = list.length;
-      const labelH = compact ? 0 : 22;
       let cols = 1, cell = 0;
       for (let k = 1; k <= n; k++) {
         const rows = Math.ceil(n / k);
@@ -103,6 +102,7 @@ export function MeshWall({ subscribe, max = 24, compact = false, onStats, forceS
         if (s > cell) { cell = s; cols = k; }
       }
       const rows = Math.ceil(n / cols);
+      const labelH = compact ? 0 : Math.round(Math.max(22, Math.min(38, cell / 7)));
       const offX = (W - cols * cell) / 2, offY = (H - rows * cell) / 2;
       const k = Math.min(1, dt * 12);
 
@@ -156,7 +156,7 @@ export function MeshWall({ subscribe, max = 24, compact = false, onStats, forceS
         if (!compact) {
           // label
           c.save();
-          c.font = `700 ${Math.max(11, Math.min(16, cell / 11))}px Archivo, system-ui, sans-serif`;
+          c.font = `700 ${Math.max(12, Math.min(26, cell / 8.5))}px Archivo, system-ui, sans-serif`;
           c.textAlign = 'center'; c.textBaseline = 'middle';
           const ly = y0 + cell - pad - labelH / 2 + 2;
           c.fillStyle = 'rgba(220,232,250,.85)';

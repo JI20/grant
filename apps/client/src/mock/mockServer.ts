@@ -47,6 +47,7 @@ const FALLBACK: Record<string, Line> = {
   'form3.instruct': { text: 'Letztes Formular. Lächelpflicht. Echt lächeln. Ihre Handys prüfen das.', en: 'Final form. Mandatory smile. Genuinely. Your phones will check.', emotion: 'suspicious' },
   'form3.go': { text: 'Lächeln. Das ist eine Anordnung.', en: 'Smile. That is an order.', emotion: 'annoyed' },
   'form3.offer': { text: 'Ein Tretboot. Auf der Isar. Mein letztes Wort.', en: 'A pedal boat. On the Isar. My final word.', emotion: 'smug' },
+  'offer.declined': { text: 'Nicht? Sie lehnen ab? Ärgerlich. Sehr ärgerlich.', en: 'No? You decline? Annoying. Very annoying.', emotion: 'annoyed' },
   'form3.success': { text: 'Na gut. Formular vier: genehmigt.', en: 'Fine. Form four: approved.', emotion: 'annoyed', actions: ['stamp_approved'] },
   'finale.detector': { text: 'Moment. Das System hat ein echtes Lächeln erkannt… am Schalter.', en: 'One moment. The system detected a genuine smile… at the counter.', emotion: 'cracking' },
   'finale.malfunction': { text: 'Das ist eine Fehlfunktion.', en: 'That is a malfunction.', emotion: 'annoyed', actions: ['self_stamp'] },
@@ -75,9 +76,7 @@ interface Seg {
   beats?: string[];
   activeMs?: number;
   jokes?: string[];          // spread over ACTIVE
-  mid?: string;              // offer beat at 50 % of ACTIVE
   stamp?: [FormId, StampResult];
-  offerBeat?: string;        // sets `offer` to that line's text
   prog?: [number, number];   // progress range during ACTIVE
   hold?: number;             // ms to hold after beats (no active)
 }
@@ -87,18 +86,18 @@ const SEQ: Seg[] = [
   { phase: 'INTRO', step: null, subStep: null, beats: ['intro.announce', 'intro.hello', 'intro.colleagues', 'intro.authority', 'intro.obliged'] },
   { phase: 'FORM1_SUFFERING', step: 'INSTRUCT', subStep: 'A', beats: ['form1.instruct', 'form1.go'] },
   { phase: 'FORM1_SUFFERING', step: 'ACTIVE', subStep: 'A', activeMs: 10000, prog: [0, 1] },
-  { phase: 'FORM1_SUFFERING', step: 'RESULT', subStep: 'A', beats: ['form1.success', 'form1.offer'], stamp: ['form1', 'approved'], offerBeat: 'form1.offer' },
+  { phase: 'FORM1_SUFFERING', step: 'RESULT', subStep: 'A', beats: ['form1.success', 'form1.offer', 'offer.declined'], stamp: ['form1', 'approved'] },
   { phase: 'FORM_BRIBE', step: 'INSTRUCT', subStep: null, beats: ['bribe.instruct', 'bribe.go'] },
   { phase: 'FORM_BRIBE', step: 'ACTIVE', subStep: null, activeMs: 30000, prog: [0, 1] },
-  { phase: 'FORM_BRIBE', step: 'RESULT', subStep: null, beats: ['bribe.success', 'bribe.offer'], stamp: ['bribe', 'approved'], offerBeat: 'bribe.offer' },
+  { phase: 'FORM_BRIBE', step: 'RESULT', subStep: null, beats: ['bribe.success', 'bribe.offer', 'offer.declined'], stamp: ['bribe', 'approved'] },
   { phase: 'FORM2_NO_LAUGH', step: 'INSTRUCT', subStep: 'A', beats: ['form2.instruct'] },
   { phase: 'FORM2_NO_LAUGH', step: 'ACTIVE', subStep: 'A', activeMs: 14000, prog: [0, 0.6], jokes: ['form2.joke1', 'form2.joke2', 'form2.joke3'] },
   { phase: 'FORM2_NO_LAUGH', step: 'INSTRUCT', subStep: 'B', beats: ['form2.stepB'] },
   { phase: 'FORM2_NO_LAUGH', step: 'ACTIVE', subStep: 'B', activeMs: 8000, prog: [0.6, 1] },
-  { phase: 'FORM2_NO_LAUGH', step: 'RESULT', subStep: 'B', beats: ['form2.fail', 'form2.aside', 'form2.offer'], stamp: ['form2', 'rejected'], offerBeat: 'form2.offer' },
+  { phase: 'FORM2_NO_LAUGH', step: 'RESULT', subStep: 'B', beats: ['form2.fail', 'form2.aside', 'form2.offer', 'offer.declined'], stamp: ['form2', 'rejected'] },
   { phase: 'FORM3_SMILE', step: 'INSTRUCT', subStep: null, beats: ['form3.instruct', 'form3.go'] },
-  { phase: 'FORM3_SMILE', step: 'ACTIVE', subStep: null, activeMs: 35000, prog: [0, 1], mid: 'form3.offer' },
-  { phase: 'FORM3_SMILE', step: 'RESULT', subStep: null, beats: ['form3.success'], stamp: ['form3', 'approved'] },
+  { phase: 'FORM3_SMILE', step: 'ACTIVE', subStep: null, activeMs: 35000, prog: [0, 1] },
+  { phase: 'FORM3_SMILE', step: 'RESULT', subStep: null, beats: ['form3.success', 'form3.offer', 'offer.declined'], stamp: ['form3', 'approved'] },
   { phase: 'FINALE', step: null, subStep: null, beats: ['finale.detector', 'finale.malfunction', 'finale.confession', 'finale.friends', 'finale.delete'] },
   { phase: 'ARRIVAL', step: null, subStep: null, beats: ['arrival.train'], hold: 25000 },
 ];
@@ -134,7 +133,6 @@ export function createMockSocket(): SocketLike {
   let stamps: StateMsg['stamps'] = {};
   let delay: StateMsg['delay'] = null;
   let jokesPlayed = 0;
-  let midPlayed = false;
   let lastBribeAt = 0;
   let lastReactAt = 0;
   let pendingDone: (() => void) | null = null;
@@ -161,6 +159,7 @@ export function createMockSocket(): SocketLike {
       type: 'say', id: `${beat}#${++n}`, kind: beat.startsWith('canned') ? 'canned' : 'scripted',
       text: l.text, textEn: l.en, emotion: l.emotion, actions: l.actions ?? [], durationMs,
     };
+    if (/\.offer$/.test(beat)) offer = l.text;
     for (const a of current.actions) {
       if (a === 'stamp_approved' || a === 'stamp_rejected') {
         const g = SEQ[seg];
@@ -171,7 +170,7 @@ export function createMockSocket(): SocketLike {
     emit(state());
     const id = current.id;
     if (sayTimer) clearTimeout(sayTimer);
-    pendingDone = () => { if (current?.id === id) { current = null; emit(state()); onDone?.(); } };
+    pendingDone = () => { if (current?.id === id) { current = null; if (beat === 'offer.declined') offer = null; emit(state()); onDone?.(); } };
     // screens report say.done; others just wait for the estimate
     sayTimer = setTimeout(() => pendingDone?.(), role === 'screen' ? durationMs + 6000 : (durationMs + 700) / speed);
   };
@@ -179,7 +178,7 @@ export function createMockSocket(): SocketLike {
   const enter = (i: number) => {
     seg = Math.max(0, Math.min(SEQ.length - 1, i));
     segStart = Date.now();
-    beatIdx = 0; jokesPlayed = 0; midPlayed = false;
+    beatIdx = 0; jokesPlayed = 0;
     const g = SEQ[seg];
     if (g.phase === 'LOBBY') {
       stamps = {}; offer = null; delay = null; grumpiness = 100; progress = 0;
@@ -190,7 +189,7 @@ export function createMockSocket(): SocketLike {
     if (g.phase === 'INTRO' && !delay) {
       delay = { line: 'S8', destination: 'Flughafen', delayMin: 7, arrivalEta: new Date(Date.now() + 7 * 60000).toISOString() };
     }
-    if (g.offerBeat && L[g.offerBeat]) offer = L[g.offerBeat].text;
+    if (g.step === 'INSTRUCT' || g.step === 'ACTIVE' || g.phase === 'FINALE') offer = null; // offers only between challenges
     if (g.step === 'INSTRUCT' && g.subStep !== 'B') { progress = 0; room.violations = 0; }
     if (g.step === 'ACTIVE' && g.prog) progress = g.prog[0];
     emit(state());
@@ -297,7 +296,6 @@ export function createMockSocket(): SocketLike {
         room.fake = Math.max(0, Math.min(room.active - room.echt, Math.round(room.active * 0.15 * (1 - progress) + Math.random() * 2)));
       }
       if (g.jokes && jokesPlayed < g.jokes.length && !current && f > jokesPlayed / g.jokes.length + 0.05) say(g.jokes[jokesPlayed++]);
-      if (g.mid && !midPlayed && f >= 0.5 && !current) { midPlayed = true; if (L[g.mid]) offer = L[g.mid].text; say(g.mid); }
       if (f >= 1 && !current) enter(seg + 1);
     } else {
       if (g.phase !== 'FORM2_NO_LAUGH') room.laughing = 0;

@@ -19,6 +19,8 @@ export interface GrantProps {
   power?: Power;          // LED face: off (dark), boot (flicker on), on
   hat?: HatState;         // Tirolerhut: off, dropping (falls from above the frame), on
   room?: RoomState;       // office (window, wall, props, counter, sign, nameplate); default shown
+  sign?: boolean;         // 'AMT FÜR GUTE LAUNE' sign above the window (default true). Without it the viewBox is
+                          // cropped to the window, so he renders bigger at the same width.
   className?: string;
 }
 
@@ -64,9 +66,14 @@ function mouthPath(e: Emotion, open: number, twitch: boolean) {
   return `M${x1} ${y + cL} Q200 ${top} ${x2} ${y + cR} Q200 ${bot} ${x1} ${y + cL} Z`;
 }
 
+/** viewBox top when the sign is hidden (window frame starts at y=56). */
+export const NO_SIGN_TOP = 50;
+/** Rendered height / width ratio of <Grant/>. */
+export const grantAspect = (sign = true) => (sign ? 1.15 : (460 - NO_SIGN_TOP) / 400);
+
 const SHUTTER_Y: Record<Shutter, number> = { up: -310, half: -190, down: 0 };
 
-export default function Grant({ emotion = 'neutral', mouthOpen = 0, shutter = 'up', selfStamp = false, size = 400, slam = false, power = 'on', hat = 'on', room = 'shown', className }: GrantProps) {
+export default function Grant({ emotion = 'neutral', mouthOpen = 0, shutter = 'up', selfStamp = false, size = 400, slam = false, power = 'on', hat = 'on', room = 'shown', sign = true, className }: GrantProps) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const id = (s: string) => `${uid}-${s}`;
   const [twitch, setTwitch] = useState(false);
@@ -135,9 +142,9 @@ export default function Grant({ emotion = 'neutral', mouthOpen = 0, shutter = 'u
   return (
     <svg
       className={`grant ${className ?? ''} emo-${emotion} power-${power} hat-${hat} room-${room}`}
-      viewBox="0 0 400 460"
+      viewBox={sign ? '0 0 400 460' : `0 ${NO_SIGN_TOP} 400 ${460 - NO_SIGN_TOP}`}
       width={size}
-      height={size * 1.15}
+      height={sign ? size * 1.15 : (size * (460 - NO_SIGN_TOP)) / 400}
       style={{ ['--led' as string]: led }}
       role="img"
       aria-label={`G.R.A.N.T. looking ${emotion}`}
@@ -195,11 +202,11 @@ export default function Grant({ emotion = 'neutral', mouthOpen = 0, shutter = 'u
       </defs>
 
       {/* sign above the window */}
-      <g className="g-room g-r-sign g-sign">
+      {sign && <g className="g-room g-r-sign g-sign">
         <rect x="96" y="8" width="208" height="40" rx="6" fill="#0b2a5b" stroke="#cfe0ff" strokeWidth="2" />
         <rect x="100" y="12" width="200" height="6" fill={`url(#${id('rauten')})`} opacity="0.9" />
         <text x="200" y="38" textAnchor="middle" className="g-sign-text">AMT FÜR GUTE LAUNE</text>
-      </g>
+      </g>}
 
       {/* window frame */}
       <g className="g-room g-r-frame">

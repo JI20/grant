@@ -3,6 +3,8 @@
 // centre stage; only while a challenge is ACTIVE does the context panel (live face-mesh wall + meter, or the
 // bribe gallery) fly in from the right and he glides left to make room. No QR after the show has started.
 // Subtitles under him (German + English, toggle "E" / ?en=0).
+// Counter-offers only BETWEEN challenges: a big offer card next to him (<form>.offer), stamped ABGELEHNT when
+// he grumbles offer.declined, flying out when state.offer is cleared.
 //
 // Intro choreography (driven by phase + the say beat ids):
 //   LOBBY ──start──▶ ALARM (intro.announce: amber beacon, "Störung im Betriebsablauf", soft alarm)
@@ -20,7 +22,7 @@ import { useSocket } from '../net/useSocket';
 import Grant, { type HatState, type Power, type RoomState, type Shutter } from '../avatar/Grant';
 import { useAvatarState, PHASE_TITLE, useNow } from '../ui/components';
 import { useGrantVoice, primeSpeech } from '../ui/useGrantVoice';
-import { fetchInfo, mmss, parseEta, type ServerInfo } from '../ui/api';
+import { fetchInfo, type ServerInfo } from '../ui/api';
 import { MeshWall, STATE_COLOR, type MeshStats } from '../ui/MeshWall';
 import * as sfx from '../ui/sfx';
 import '../ui/theme.css';
@@ -35,7 +37,8 @@ const VERDICT_MS = 4200;
 const ANNOUNCE_DELAY = 1750; // let the soft alarm ring before the announcement
 const HUD_FLY_MS = 3200;
 
-const GRANT_SIZE = 660;
+const GRANT_SIZE = 780; // rig: 780 × 800 (no sign above the window on the big screen)
+const OFFER_OUT_MS = 750;
 
 function useStageScale() {
   const [scale, setScale] = useState(1);
@@ -50,8 +53,10 @@ function useStageScale() {
 
 const labelDe = (id: string) => BRIBE_LABELS.find((b) => b.id === id)?.de ?? 'Unbekannt';
 const hash = (s: string) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; };
-/** "intro.hello.1~3" -> "intro.hello" */
-const beatOf = (say: SayMsg | null) => (say ? say.id.replace(/\.\d+(~.*)?$/, '').replace(/~.*$/, '') : null);
+/** "intro.hello.1~3" / mock "intro.hello#3" -> "intro.hello" */
+const beatOf = (say: SayMsg | null) => (say ? say.id.replace(/[#~].*$/, '').replace(/\.\d+$/, '') : null);
+
+type OfferCard = { text: string; at: number; declined: boolean; out: boolean };
 
 export default function Screen() {
   const conn = useSocket({ role: 'screen' });
@@ -210,6 +215,34 @@ export default function Screen() {
   const flashing = now - flashAt < 500;
   const flying = now - hudFlyAt < HUD_FLY_MS;
 
+  // ---- counter-offer card: only between challenges (never while a form is ACTIVE)
+  const [offerCard, setOfferCard] = useState<OfferCard | null>(null);
+  const offerRef = useRef<OfferCard | null>(null);
+  offerRef.current = offerCard;
+  const offerNow = stage === 'main' && st?.offer && st.step !== 'ACTIVE' && phase !== 'FINALE' && phase !== 'ARRIVAL' ? st.offer : null;
+  useEffect(() => {
+    if (offerNow) {
+      const c = offerRef.current;
+      if (c && c.text === offerNow && !c.out) return;
+      if (unlockedRef.current) { sfx.whoosh(0.7, 0.09, 260, 1900); setTimeout(() => sfx.clack(1.1), 520); }
+      setOfferCard({ text: offerNow, at: Date.now(), declined: false, out: false });
+      return;
+    }
+    const c = offerRef.current;
+    if (!c) return;
+    if (!c.out) setOfferCard({ ...c, out: true });
+    const t = setTimeout(() => setOfferCard((x) => (x?.out ? null : x)), OFFER_OUT_MS);
+    return () => clearTimeout(t);
+  }, [offerNow]);
+  useEffect(() => {
+    if (sayBeat !== 'offer.declined') return;
+    const c = offerRef.current;
+    if (!c || c.declined || c.out) return;
+    if (unlockedRef.current) setTimeout(sfx.verdictSlam, 480);
+    setOfferCard({ ...c, declined: true });
+  }, [liveSay?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const offerOn = !!offerCard && !offerCard.out;
+
   const unlock = () => {
     sfx.unlockAudio();
     primeSpeech();
@@ -218,13 +251,11 @@ export default function Screen() {
   };
 
   const g = st?.grumpiness ?? 100;
-  const eta = parseEta(st?.delay?.arrivalEta);
-  const feierabend = eta ? mmss(eta - conn.serverNow()) : '--:--';
   const lobby = stage === 'lobby';
   const curForm = PHASE_FORM[phase];
   // the context panel only flies in while a challenge is actually running
   const panelOn = lobby || (stage === 'main' && !!curForm && st?.step === 'ACTIVE');
-  const showVerdict = verdict && stage === 'main' && now - verdict.at < VERDICT_MS;
+  const showVerdict = verdict && stage === 'main' && !offerCard && now - verdict.at < VERDICT_MS;
   const finale = stage === 'main' && (phase === 'FINALE' || phase === 'ARRIVAL');
   const shortUrl = info ? info.joinUrl.replace(/^https?:\/\//, '').replace(/\?mock=1$/, '') : '';
   const r = st?.room;
@@ -240,7 +271,7 @@ export default function Screen() {
   return (
     <div className="scr-viewport">
       <div
-        className={`scr-stage stage-${stage} ${panelOn ? 'panel-on' : 'panel-off'} ${flying ? 'hud-fly' : ''}`}
+        className={`scr-stage stage-${stage} ${panelOn ? 'panel-on' : 'panel-off'} ${offerOn ? 'offer-on' : ''} ${flying ? 'hud-fly' : ''}`}
         style={{ transform: `translate(-50%, -50%) scale(${scale})` }}
       >
         <div className="scr-bg" />
@@ -307,10 +338,6 @@ export default function Screen() {
         )}
 
         {/* ---------- G.R.A.N.T. (one element, moved between slot / fullscreen) ---------- */}
-        <div className="feierabend">
-          <span className="fa-label">Feierabend in</span>
-          <span className="fa-time">{feierabend}</span>
-        </div>
         <div className="grant-rig">
           <ScreenAvatar
             say={conn.say} send={conn.send} enabled={unlocked} av={av} delay={voiceDelay}
@@ -378,15 +405,8 @@ export default function Screen() {
           )}
         </aside>
 
-        {/* ---------- counter-offer note (no QR after the show has started) ---------- */}
-        <div className="scr-corner">
-          {st?.offer && !lobby && !finale && (
-            <div className="offer" key={st.offer}>
-              <div className="offer-k">Gegenangebot</div>
-              <div className="offer-t">{st.offer.replace(/^(Gegenangebot|Neues Angebot|Letztes Angebot|Revidiertes Gegenangebot)\s*:\s*/i, '')}</div>
-            </div>
-          )}
-        </div>
+        {/* ---------- counter-offer: big card between challenges only ---------- */}
+        {offerCard && <OfferCardView card={offerCard} />}
 
         {/* ---------- subtitles ---------- */}
         <footer className="scr-sub">
@@ -526,11 +546,50 @@ function Gallery({ items, fresh }: { items: BribeMsg[]; fresh: string | null }) 
   );
 }
 
+const OFFER_PREFIX = /^\s*(Gegenangebot|Neues Angebot|Letztes Angebot|Revidiertes Gegenangebot|Finales Angebot|Mein letztes Angebot)\s*:\s*/i;
+function offerIcon(t: string) {
+  if (/scooter|roller/i.test(t)) return '🛴';
+  if (/schienenersatz|bus\b/i.test(t)) return '🚌';
+  if (/tretboot|boot/i.test(t)) return '🚣';
+  if (/rikscha/i.test(t)) return '🛺';
+  if (/taxi/i.test(t)) return '🚕';
+  if (/fahrrad|rad\b/i.test(t)) return '🚲';
+  return '📄';
+}
+function OfferCardView({ card }: { card: OfferCard }) {
+  const m = card.text.match(OFFER_PREFIX);
+  const kicker = m ? m[1] : 'Gegenangebot';
+  const rest = (m ? card.text.slice(m[0].length) : card.text).trim();
+  const parts = rest.split(/(?<=[.!?…])\s+/);
+  const head0 = (parts[0] ?? rest).replace(/[.!]$/, '');
+  const head = head0.charAt(0).toUpperCase() + head0.slice(1);
+  const sub = parts.slice(1).join(' ');
+  const longest = Math.max(...head.split(/\s+/).map((w) => w.length), 6);
+  const fontSize = Math.max(54, Math.min(104, Math.floor(860 / (longest * 0.74))));
+  return (
+    <div className={`offer-card ${card.declined ? 'declined' : ''} ${card.out ? 'out' : ''}`} key={card.at}>
+      <div className="oc-top">
+        <span className="oc-k">{kicker}</span>
+        <span className="oc-az">Az. GL-{String(Math.abs(hash(card.text)) % 9000 + 1000)}/26</span>
+      </div>
+      <div className="oc-body">
+        <div className="oc-icon" aria-hidden>{offerIcon(rest)}</div>
+        <div className="oc-text">
+          <div className="oc-t" style={{ fontSize }}>{head}</div>
+          {sub && <div className="oc-s">{sub}</div>}
+        </div>
+      </div>
+      <div className="oc-fine">Gültig bis auf Widerruf · nicht übertragbar · gez. G.R.A.N.T., Oberamtsrat</div>
+      <div className="oc-stamp">ABGELEHNT</div>
+    </div>
+  );
+}
+
 function ScreenAvatar({ say, send, enabled, av, delay, shutter, power, hat, room }: {
   say: SayMsg | null; send: (m: import('@grant/shared').ClientMsg) => void; enabled: boolean;
   av: ReturnType<typeof useAvatarState>; delay: number; shutter: Shutter; power: Power; hat: HatState; room: RoomState;
 }) {
   const { mouth } = useGrantVoice(say, send, enabled, delay);
-  return <Grant size={GRANT_SIZE} emotion={power === 'off' ? 'neutral' : av.emotion} mouthOpen={mouth} shutter={shutter} slam={av.slam} selfStamp={av.selfStamp} power={power} hat={hat} room={room} />;
+  return <Grant size={GRANT_SIZE} sign={false} emotion={power === 'off' ? 'neutral' : av.emotion} mouthOpen={mouth} shutter={shutter} slam={av.slam} selfStamp={av.selfStamp} power={power} hat={hat} room={room} />;
 }
 
