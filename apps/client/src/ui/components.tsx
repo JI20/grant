@@ -57,8 +57,9 @@ export const PHASE_TITLE: Record<Phase, { kicker: string; title: string }> = {
   LOBBY: { kicker: 'Schalter geschlossen', title: 'Bitte warten' },
   INTRO: { kicker: 'Durchsage', title: 'Verspätung' },
   FORM1_SUFFERING: { kicker: 'Formular 1', title: 'Leidensnachweis' },
-  FORM2_NO_LAUGH: { kicker: 'Formular 2 · §12', title: 'Lachverbot' },
-  FORM3_SMILE: { kicker: 'Formular 3', title: 'Lächelpflicht' },
+  FORM_BRIBE: { kicker: 'Formular 2', title: 'Bestechung' },
+  FORM2_NO_LAUGH: { kicker: 'Formular 3 · §12', title: 'Lachverbot' },
+  FORM3_SMILE: { kicker: 'Formular 4', title: 'Lächelpflicht' },
   FINALE: { kicker: 'Systemmeldung', title: 'Fehlfunktion' },
   ARRIVAL: { kicker: 'Einfahrt', title: 'Ihr Zug' },
 };

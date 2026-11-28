@@ -1,22 +1,21 @@
 // /screen — the projector view (designed at 1920×1080, scaled to fit).
-import { useEffect, useMemo, useRef, useState } from 'react';
+// Left: G.R.A.N.T. at his counter. Right: ONE context panel that changes per phase
+// (lobby QR · live face-mesh wall · bribe gallery). Bottom: German subtitles + English (toggle "E" / ?en=0).
+import { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
-import type { Action, FormId, Phase, SayMsg, StateMsg } from '@grant/shared';
+import {
+  BRIBE_LABELS, FORM_ORDER, FORM_TITLES, PHASE_FORM,
+  type Action, type BribeMsg, type FormId, type Phase, type SayMsg, type StateMsg,
+} from '@grant/shared';
 import { useSocket } from '../net/useSocket';
 import Grant from '../avatar/Grant';
 import { useAvatarState, PHASE_TITLE, useNow } from '../ui/components';
 import { useGrantVoice, primeSpeech } from '../ui/useGrantVoice';
 import { fetchInfo, mmss, parseEta, type ServerInfo } from '../ui/api';
+import { MeshWall, STATE_COLOR, type MeshStats } from '../ui/MeshWall';
 import * as sfx from '../ui/sfx';
 import '../ui/theme.css';
 import '../ui/screen.css';
-
-const FORMS: { id: FormId; no: string; title: string; sub: string }[] = [
-  { id: 'form1', no: '01', title: 'Leidensnachweis', sub: 'Proof of suffering · "Ja mei…"' },
-  { id: 'form2', no: '02', title: '§12 Lachverbot', sub: 'Laughing is prohibited' },
-  { id: 'form3', no: '03', title: 'Lächelpflicht', sub: 'Mandatory genuine smile' },
-];
-const PHASE_FORM: Partial<Record<Phase, FormId>> = { FORM1_SUFFERING: 'form1', FORM2_NO_LAUGH: 'form2', FORM3_SMILE: 'form3' };
 
 function useStageScale() {
   const [scale, setScale] = useState(1);
@@ -29,20 +28,45 @@ function useStageScale() {
   return scale;
 }
 
+const labelDe = (id: string) => BRIBE_LABELS.find((b) => b.id === id)?.de ?? 'Unbekannt';
+const hash = (s: string) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; };
+
 export default function Screen() {
   const conn = useSocket({ role: 'screen' });
   const [unlocked, setUnlocked] = useState(false);
   const scale = useStageScale();
   const [info, setInfo] = useState<ServerInfo | null>(null);
   const [qr, setQr] = useState<string>('');
+  const [showEn, setShowEn] = useState(() => new URLSearchParams(location.search).get('en') !== '0');
+  const [bribes, setBribes] = useState<BribeMsg[]>([]);
+  const [freshBribe, setFreshBribe] = useState<string | null>(null);
+  const [meshStats, setMeshStats] = useState<MeshStats>({ faces: 0, framesPerSec: 0 });
   const st = conn.state;
   const phase: Phase = st?.phase ?? 'LOBBY';
+  const unlockedRef = useRef(unlocked);
+  unlockedRef.current = unlocked;
 
   useEffect(() => { void fetchInfo().then(setInfo); }, []);
   useEffect(() => {
     if (!info) return;
     void QRCode.toDataURL(info.joinUrl, { margin: 1, width: 640, errorCorrectionLevel: 'M', color: { dark: '#0b1d3a', light: '#ffffff' } }).then(setQr);
   }, [info]);
+
+  // English subtitles toggle
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'e' || e.key === 'E') setShowEn((v) => !v); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // bribe gallery (kept in memory only, cleared in the lobby)
+  useEffect(() => conn.subscribe((m) => {
+    if (m.type !== 'bribe') return;
+    setBribes((p) => [m, ...p.filter((b) => b.id !== m.id)].slice(0, 10));
+    setFreshBribe(m.id);
+    if (unlockedRef.current) sfx.kaching();
+  }), [conn.subscribe]);
+  useEffect(() => { if (phase === 'LOBBY') setBribes([]); }, [phase]);
 
   const onAction = (a: Action) => {
     if (!unlocked) return;
@@ -71,9 +95,9 @@ export default function Screen() {
         if (st.phase === 'ARRIVAL') sfx.fanfare();
       }
     }
-    for (const f of FORMS) {
-      if (st.stamps[f.id] && !p.stamps[f.id]) {
-        setFreshStamp(f.id);
+    for (const f of FORM_ORDER) {
+      if (st.stamps[f] && !p.stamps[f]) {
+        setFreshStamp(f);
         if (unlocked) setTimeout(sfx.stampThud, 120);
       }
     }
@@ -105,24 +129,39 @@ export default function Screen() {
   const lobby = phase === 'LOBBY';
   const curForm = PHASE_FORM[phase];
   const shortUrl = info ? info.joinUrl.replace(/^https?:\/\//, '').replace(/\?mock=1$/, '') : '';
+  const r = st?.room;
 
   return (
     <div className="scr-viewport">
       <div className="scr-stage" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
         <div className="scr-bg" />
-        {/* ---------- top bar ---------- */}
+        {/* ---------- top bar: boss bar + stamp strip + departure ---------- */}
         <header className="scr-top">
           <div className={`boss ${hitting ? 'hit' : ''}`}>
             <div className="boss-head">
               <span className="boss-name">OBERAMTSRAT G.R.A.N.T.</span>
-              <span className="boss-pct">GRANT {Math.round(g)}%</span>
+              <span className="boss-pct">GRANTIGKEIT {Math.round(g)}%</span>
             </div>
             <div className="boss-track">
               <div className="boss-ghost" style={{ width: `${g}%` }} />
               <div className="boss-fill" style={{ width: `${g}%` }} />
               <div className="boss-notches" />
             </div>
-            <div className="boss-sub">Grumpiness · Grantigkeit · Amt für Gute Laune</div>
+            <div className="stamps">
+              {FORM_ORDER.map((f, i) => {
+                const res = st?.stamps[f];
+                const active = curForm === f && !res;
+                return (
+                  <div key={f} className={`stp ${active ? 'active' : ''} ${res ?? ''}`}>
+                    <span className="stp-no">{i + 1}</span>
+                    <span className="stp-t">{FORM_TITLES[f].de}</span>
+                    {res === 'approved' && <span className={`stamp green ${freshStamp === f ? 'slam' : ''}`}>GENEHMIGT</span>}
+                    {res === 'rejected' && <span className={`stamp red ${freshStamp === f ? 'slam' : ''}`}>ABGELEHNT</span>}
+                    {!res && active && <span className="stp-run">läuft<i>.</i><i>.</i><i>.</i></span>}
+                  </div>
+                );
+              })}
+            </div>
           </div>
           <div className="dep">
             <div className="dep-s">S</div>
@@ -145,9 +184,15 @@ export default function Screen() {
           <div className="counter-wrap">
             <ScreenAvatar say={conn.say} send={conn.send} enabled={unlocked} av={av} />
             {st?.step === 'ACTIVE' && st.timeLeftMs != null && (
-              <div className="countdown"><span>{Math.ceil(st.timeLeftMs / 1000)}</span><small>sek</small></div>
+              <div className="countdown"><span>{Math.ceil(st.timeLeftMs / 1000)}</span><small>Sek</small></div>
             )}
           </div>
+          {st?.offer && !lobby && (
+            <div className="offer" key={st.offer}>
+              <div className="offer-k">Gegenangebot</div>
+              <div className="offer-t">{st.offer.replace(/^(Gegenangebot|Neues Angebot|Letztes Angebot|Revidiertes Gegenangebot)\s*:\s*/i, '')}</div>
+            </div>
+          )}
           {showBanner && banner && (
             <div className="phase-banner" key={banner.at}>
               <div className="pb-kicker">{PHASE_TITLE[banner.phase].kicker}</div>
@@ -156,90 +201,184 @@ export default function Screen() {
           )}
         </section>
 
-        {/* ---------- right column ---------- */}
+        {/* ---------- right: one context panel ---------- */}
         <aside className="scr-right">
           {lobby ? (
             <div className="join-big">
-              <div className="jb-kicker">Verspätung? Wir kümmern uns.</div>
-              <div className="jb-title">Scan to join</div>
-              <div className="jb-qr">{qr ? <img src={qr} alt="QR code to join" /> : <div className="qr-ph" />}</div>
+              <div className="jb-kicker">Verspätung? Das Amt kümmert sich.</div>
+              <div className="jb-title">Scannen &amp; mitmachen</div>
+              <div className="jb-qr">{qr ? <img src={qr} alt="QR-Code zum Mitmachen" /> : <div className="qr-ph" />}</div>
               <div className="jb-url">{shortUrl}</div>
-              <div className="jb-count"><b>{st?.room.players ?? 0}</b> Antragsteller im Wartebereich</div>
+              <div className="jb-count"><b>{r?.players ?? 0}</b> Antragsteller im Wartebereich</div>
+              <div className="jb-faces"><MeshWall subscribe={conn.subscribe} compact max={10} /></div>
             </div>
+          ) : phase === 'FORM_BRIBE' ? (
+            <Panel kicker="Formular 2 · Beweismittel" title="Bestechungsversuche" live>
+              <Gallery items={bribes} fresh={freshBribe} />
+              <Meter
+                label="Bestechungsvolumen" value={r?.bribeValue ?? st?.progress ?? 0} color="#ffcf3a"
+                right={<><b>{r?.bribes ?? bribes.length}</b> Geschenke erkannt</>}
+              />
+              <TechHud items={['KI-Gutachter: CLIP ViT-B/32 · lokal', `Zero-Shot · ${BRIBE_LABELS.length} Kategorien`, 'nichts gespeichert']} />
+            </Panel>
           ) : (
-            <>
-              <div className="file">
-                <div className="file-tab">AKTE Nr. {st?.delay?.line ?? 'S8'}-{new Date().getFullYear()}/0815</div>
-                <div className="file-head">
-                  <div className="file-title">Antrag auf Ersatzzug</div>
-                  <div className="file-meta">Antragsteller: alle Wartenden · Bearbeiter: G.R.A.N.T.</div>
-                </div>
-                {FORMS.map((f) => {
-                  const res = st?.stamps[f.id];
-                  const active = curForm === f.id && !res;
-                  return (
-                    <div key={f.id} className={`file-row ${active ? 'active' : ''}`}>
-                      <div className="fr-no">{f.no}</div>
-                      <div className="fr-text">
-                        <div className="fr-title">{f.title}</div>
-                        <div className="fr-sub">{f.sub}</div>
-                      </div>
-                      <div className="fr-stamp">
-                        {res === 'approved' && <span className={`stamp green ${freshStamp === f.id ? 'slam' : ''}`}>GENEHMIGT</span>}
-                        {res === 'rejected' && <span className={`stamp red ${freshStamp === f.id ? 'slam' : ''}`}>ABGELEHNT</span>}
-                        {!res && active && <span className="fr-progress">in Bearbeitung<i>.</i><i>.</i><i>.</i></span>}
-                        {!res && !active && <span className="fr-pending">ausstehend</span>}
-                      </div>
-                    </div>
-                  );
-                })}
+            <Panel kicker={meshKicker(phase)} title={meshTitle(phase)} live>
+              <div className="mesh-box">
+                <MeshWall subscribe={conn.subscribe} onStats={setMeshStats} forceState={phase === 'FINALE' || phase === 'ARRIVAL' ? 'ECHT' : null} />
+                {meshStats.faces === 0 && <div className="mesh-empty">Warte auf Gesichter …<small>Kamera am Handy freigeben</small></div>}
               </div>
-              <RoomPanel st={st} flashing={flashing} />
-              <div className="right-bottom">
-                {st?.offer && (
-                  <div className="offer" key={st.offer}>
-                    <div className="offer-k">Gegenangebot</div>
-                    <div className="offer-t">{st.offer}</div>
-                  </div>
-                )}
-                <div className="join-small">
-                  {qr && <img src={qr} alt="QR code to join" />}
-                  <div>
-                    <div className="js-t">Mitmachen</div>
-                    <div className="js-u">{shortUrl}</div>
-                    <div className="js-c">{st?.room.players ?? 0} dabei</div>
-                  </div>
-                </div>
-              </div>
-            </>
+              <PhaseMeter st={st} flashing={flashing} />
+              <TechHud items={[
+                `${meshStats.faces} Gesichter live`,
+                'MediaPipe · 478 Punkte · 52 Blendshapes',
+                `${Math.round(meshStats.faces * 478 * 12).toLocaleString('de-DE')} Landmarks/s`,
+                '0 Bilder übertragen',
+              ]} />
+            </Panel>
           )}
         </aside>
 
         {/* ---------- subtitles ---------- */}
-        <footer className="scr-sub">
+        <footer className={`scr-sub ${lobby ? '' : 'with-qr'}`}>
           {conn.say ? (
             <div className={`sub-line ${st?.speaking ? '' : 'dim'}`} key={conn.say.id}>
-              <span className="sub-who">G.R.A.N.T.{conn.say.kind === 'improv' ? ' · live' : ''}</span>
               <span className="sub-text">{conn.say.text}</span>
+              {showEn && conn.say.textEn && <span className="sub-en">{conn.say.textEn}</span>}
             </div>
           ) : (
-            <div className="sub-idle">{lobby ? 'Schalter öffnet bei Verspätung. Bitte Nummer ziehen.' : '…'}</div>
+            <div className="sub-idle">{lobby ? 'Der Schalter öffnet bei Verspätung. Bitte Nummer ziehen.' : '…'}</div>
           )}
         </footer>
+        {!lobby && (
+          <div className="corner-qr">
+            {qr && <img src={qr} alt="QR-Code zum Mitmachen" />}
+            <div className="cq-t">Mitmachen</div>
+            <div className="cq-c">{r?.players ?? 0} dabei</div>
+          </div>
+        )}
 
         {flashing && <div className="violation-flash"><span>VERSTOSS §12</span></div>}
-        {!conn.connected && <div className="conn-lost">Verbindung zum Amt unterbrochen… (reconnecting)</div>}
+        {!conn.connected && <div className="conn-lost">Verbindung zum Amt unterbrochen … verbinde neu</div>}
       </div>
 
       {!unlocked && (
         <button className="unlock" onClick={unlock}>
           <div className="unlock-inner">
             <div className="unlock-k">Amt für Gute Laune</div>
-            <div className="unlock-t">Click to open the office</div>
-            <div className="unlock-s">(enables sound · fullscreen)</div>
+            <div className="unlock-t">Schalter öffnen</div>
+            <div className="unlock-s">Klicken aktiviert Ton &amp; Vollbild · Taste E: englische Untertitel</div>
           </div>
         </button>
       )}
+    </div>
+  );
+}
+
+function meshKicker(p: Phase) {
+  switch (p) {
+    case 'FORM1_SUFFERING': return 'Formular 1 · Leidensnachweis';
+    case 'FORM2_NO_LAUGH': return 'Formular 3 · §12 Lachverbot';
+    case 'FORM3_SMILE': return 'Formular 4 · Lächelpflicht';
+    case 'FINALE': case 'ARRIVAL': return 'Abschlussbericht';
+    default: return 'Wartebereich';
+  }
+}
+function meshTitle(p: Phase) {
+  switch (p) {
+    case 'FORM1_SUFFERING': return 'Grantigkeitsprüfung';
+    case 'FORM2_NO_LAUGH': return 'Lachüberwachung';
+    case 'FORM3_SMILE': return 'Lächelprüfung';
+    case 'FINALE': case 'ARRIVAL': return 'Alle Gesichter: echt';
+    default: return 'Live-Gesichtserkennung';
+  }
+}
+
+function Panel({ kicker, title, live, children }: { kicker: string; title: string; live?: boolean; children: React.ReactNode }) {
+  return (
+    <div className="ctx">
+      <div className="ctx-head">
+        <div>
+          <div className="ctx-k">{kicker}</div>
+          <div className="ctx-t">{title}</div>
+        </div>
+        {live && <div className="ctx-live"><i />LIVE</div>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function Meter({ label, value, color, right, target }: { label: string; value: number; color: string; right?: React.ReactNode; target?: number }) {
+  const v = Math.max(0, Math.min(1, value));
+  return (
+    <div className="meter">
+      <div className="meter-head"><span className="meter-k">{label}</span><span className="meter-r">{right}</span></div>
+      <div className="meter-track">
+        <div className="meter-fill" style={{ width: `${v * 100}%`, background: color, boxShadow: `0 0 18px ${color}` }} />
+        {target != null && <span className="meter-target" style={{ left: `${target * 100}%` }} />}
+      </div>
+    </div>
+  );
+}
+
+function PhaseMeter({ st, flashing }: { st: StateMsg | null; flashing: boolean }) {
+  const r = st?.room;
+  const phase = st?.phase ?? 'LOBBY';
+  if (!r) return null;
+  if (phase === 'FORM1_SUFFERING') {
+    return <Meter label="Grant-o-Meter" value={r.suffering} color={STATE_COLOR.grumpy}
+      right={<><b>{r.grumpy ?? 0}</b> von {r.active} schauen grantig</>} />;
+  }
+  if (phase === 'FORM2_NO_LAUGH') {
+    return (
+      <div className="meter violations">
+        <span className="meter-k">Verstöße gegen §12</span>
+        <span className={`viol-n ${flashing ? 'pop' : ''}`}>{r.violations}</span>
+        <span className="meter-r"><b>{r.laughing}</b> lachen gerade · {r.active} unter Beobachtung</span>
+      </div>
+    );
+  }
+  if (phase === 'FORM3_SMILE') {
+    const share = r.active ? r.echt / r.active : 0;
+    return <Meter label="Echte Lächeln" value={share} color={STATE_COLOR.ECHT} target={0.8}
+      right={<><b className="echt">{r.echt}</b> von {r.active} ECHT · <span className="fake">{r.fake} FAKE</span></>} />;
+  }
+  if (phase === 'FINALE' || phase === 'ARRIVAL') {
+    return <Meter label="Laune im Wartebereich" value={1} color={STATE_COLOR.ECHT}
+      right={<><b>{r.players}</b> neue Bekanntschaften</>} />;
+  }
+  return <Meter label="Wartebereich" value={r.players ? r.active / r.players : 0} color={STATE_COLOR.neutral}
+    right={<><b>{r.players}</b> Antragsteller · {r.active} aktiv</>} />;
+}
+
+function TechHud({ items }: { items: string[] }) {
+  return (
+    <div className="hud">
+      {items.map((t) => <span key={t} className="hud-chip">{t}</span>)}
+    </div>
+  );
+}
+
+function Gallery({ items, fresh }: { items: BribeMsg[]; fresh: string | null }) {
+  if (!items.length) {
+    return <div className="gallery empty"><div className="mesh-empty">Noch keine Bestechung eingegangen …<small>Zeichnet auf euren Handys!</small></div></div>;
+  }
+  return (
+    <div className="gallery">
+      {items.map((b) => {
+        const rot = ((hash(b.id) % 9) - 4) * 1.1;
+        return (
+          <figure key={b.id} className={`pola ${fresh === b.id ? 'fresh' : ''}`} style={{ ['--rot' as string]: `${rot}deg` }}>
+            <img src={b.png} alt={labelDe(b.label)} />
+            <figcaption>
+              <span className="pola-l">{labelDe(b.label)}</span>
+              <span className="pola-c">{Math.round(b.confidence * 100)} %</span>
+            </figcaption>
+            <div className="pola-v">{'●'.repeat(Math.max(0, Math.min(5, Math.round(b.value))))}<span>{'●'.repeat(Math.max(0, 5 - Math.round(b.value)))}</span></div>
+            {b.nickname && <div className="pola-n">von {b.nickname}</div>}
+          </figure>
+        );
+      })}
     </div>
   );
 }
@@ -249,65 +388,6 @@ function ScreenAvatar({ say, send, enabled, av }: {
   av: ReturnType<typeof useAvatarState>;
 }) {
   const { mouth } = useGrantVoice(say, send, enabled);
-  return <Grant size={570} emotion={av.emotion} mouthOpen={mouth} shutter={av.shutter} slam={av.slam} selfStamp={av.selfStamp} />;
+  return <Grant size={600} emotion={av.emotion} mouthOpen={mouth} shutter={av.shutter} slam={av.slam} selfStamp={av.selfStamp} />;
 }
 
-function RoomPanel({ st, flashing }: { st: StateMsg | null; flashing: boolean }) {
-  const r = st?.room;
-  const phase = st?.phase ?? 'LOBBY';
-  const content = useMemo(() => {
-    if (!r) return null;
-    if (phase === 'FORM1_SUFFERING') {
-      const segs = 20;
-      const lit = Math.round(r.suffering * segs);
-      return (
-        <>
-          <div className="rp-k">Raum-Leidensmesser</div>
-          <div className="vu">
-            {Array.from({ length: segs }).map((_, i) => (
-              <div key={i} className={`vu-seg ${i < lit ? 'on' : ''}`} style={{ ['--h' as string]: `${120 - i * 6}` }} />
-            ))}
-          </div>
-          <div className="rp-big">{Math.round(r.suffering * 100)}<small>% Jammer</small></div>
-        </>
-      );
-    }
-    if (phase === 'FORM2_NO_LAUGH') {
-      return (
-        <>
-          <div className="rp-k">Verstöße gegen §12</div>
-          <div className={`rp-violations ${flashing ? 'pop' : ''}`}>{r.violations}</div>
-          <div className="rp-small">{r.laughing} lachen gerade · {r.active} unter Beobachtung</div>
-        </>
-      );
-    }
-    if (phase === 'FORM3_SMILE') {
-      const share = r.active ? r.echt / r.active : 0;
-      return (
-        <>
-          <div className="rp-k">Lächelprüfung</div>
-          <div className="rp-big"><b className="echt">{r.echt}</b> <small>von</small> {r.active} <small className="echt">ECHT</small></div>
-          <div className="smilebar"><div style={{ width: `${share * 100}%` }} /><span style={{ left: '80%' }} /></div>
-          <div className="rp-small"><span className="fake">{r.fake} FAKE</span> · Ziel: 80 % echt</div>
-        </>
-      );
-    }
-    if (phase === 'FINALE' || phase === 'ARRIVAL') {
-      return (
-        <>
-          <div className="rp-k">Stimmung im Wartebereich</div>
-          <div className="rp-big">{r.players} <small>neue Bekanntschaften</small></div>
-          <div className="rp-small">Laune: wiederhergestellt ✓</div>
-        </>
-      );
-    }
-    return (
-      <>
-        <div className="rp-k">Wartebereich</div>
-        <div className="rp-big">{r.players} <small>Antragsteller</small></div>
-        <div className="rp-small">{r.active} aktiv · Nummer gezogen</div>
-      </>
-    );
-  }, [r, phase, flashing]);
-  return <div className={`room-panel ph-${phase}`}>{content}</div>;
-}

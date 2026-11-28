@@ -1,18 +1,28 @@
-// /console?key=… — hidden operator panel (teammate's phone).
+// /console?key=… — Leitstelle: hidden operator panel (teammate's phone).
 import { useEffect, useMemo, useState } from 'react';
-import type { CmdName, Thresholds } from '@grant/shared';
+import { FORM_ORDER, FORM_TITLES, type CmdName, type Phase, type Thresholds } from '@grant/shared';
 import { useSocket } from '../net/useSocket';
 import { fetchBeats, FALLBACK_BEATS, mmss } from '../ui/api';
 import '../ui/theme.css';
 import '../ui/console.css';
 
-const SLIDERS: { key: keyof Thresholds | 'sufferingTarget'; label: string; min: number; max: number; step: number }[] = [
-  { key: 'smileOn', label: 'smileOn', min: 0.1, max: 0.9, step: 0.01 },
-  { key: 'eyesDelta', label: 'eyesDelta', min: 0, max: 0.4, step: 0.005 },
-  { key: 'micMargin', label: 'micMargin', min: 0, max: 0.3, step: 0.005 },
-  { key: 'laughBurst', label: 'laughBurst', min: 0.02, max: 0.5, step: 0.005 },
-  { key: 'sufferingTarget', label: 'SUFFERING_TARGET', min: 0.5, max: 10, step: 0.1 },
+type SliderKey = keyof Thresholds | 'sufferingTarget' | 'bribeTarget';
+const SLIDERS: { key: SliderKey; label: string; hint: string; min: number; max: number; step: number; def: number }[] = [
+  { key: 'grumpyOn', label: 'Grantig ab', hint: 'Formular 1', min: 0.05, max: 0.9, step: 0.01, def: 0.35 },
+  { key: 'sufferingTarget', label: 'Leidensziel', hint: 'Formular 1', min: 0.5, max: 10, step: 0.1, def: 3 },
+  { key: 'bribeTarget', label: 'Bestechungsziel', hint: 'Formular 2', min: 0.5, max: 10, step: 0.1, def: 3 },
+  { key: 'smileLaugh', label: 'Lachen ab', hint: 'Formular 3', min: 0.2, max: 0.95, step: 0.01, def: 0.6 },
+  { key: 'laughBurst', label: 'Lach-Peak (Mic)', hint: 'Formular 3', min: 0.02, max: 0.5, step: 0.005, def: 0.15 },
+  { key: 'smileOn', label: 'Lächeln ab', hint: 'Formular 4', min: 0.1, max: 0.9, step: 0.01, def: 0.5 },
+  { key: 'eyesDelta', label: 'Augen (echt)', hint: 'Formular 4', min: 0, max: 0.4, step: 0.005, def: 0.12 },
+  { key: 'micMargin', label: 'Mic-Marge', hint: 'Mic', min: 0, max: 0.3, step: 0.005, def: 0.08 },
 ];
+
+const PHASE_DE: Record<Phase, string> = {
+  LOBBY: 'Lobby', INTRO: 'Intro', FORM1_SUFFERING: '1 · Leidensnachweis', FORM_BRIBE: '2 · Bestechung',
+  FORM2_NO_LAUGH: '3 · Lachverbot', FORM3_SMILE: '4 · Lächelpflicht', FINALE: 'Finale', ARRIVAL: 'Einfahrt',
+};
+const STEP_DE: Record<string, string> = { INSTRUCT: 'Anleitung', ACTIVE: 'LÄUFT', RESULT: 'Ergebnis' };
 
 export default function Console() {
   const key = new URLSearchParams(location.search).get('key') ?? '';
@@ -20,7 +30,7 @@ export default function Console() {
   const st = conn.state;
   const [beats, setBeats] = useState<string[]>(FALLBACK_BEATS);
   const [filter, setFilter] = useState('');
-  const [suffTarget, setSuffTarget] = useState(3);
+  const [local, setLocal] = useState<Record<string, number>>({ sufferingTarget: 3, bribeTarget: 3 });
   const [delayMin, setDelayMin] = useState(7);
   const [lastCmd, setLastCmd] = useState<string>('');
 
@@ -35,66 +45,78 @@ export default function Console() {
   const shown = useMemo(() => beats.filter((b) => b.includes(filter.trim())), [beats, filter]);
 
   if (!key) {
-    return <div className="con"><div className="con-warn">Missing <code>?key=…</code> in the URL.</div></div>;
+    return <div className="con"><div className="con-warn">Es fehlt <code>?key=…</code> in der URL.</div></div>;
   }
 
   const r = st?.room;
+  const phase = st?.phase;
   return (
     <div className="con">
       <header className="con-head">
         <div className="con-title">G.R.A.N.T. · Leitstelle</div>
-        <div className={`con-dot ${conn.connected && conn.welcome ? 'on' : ''}`}>{conn.connected ? (conn.welcome ? 'live' : 'auth…') : 'offline'}</div>
+        <div className={`con-dot ${conn.connected && conn.welcome ? 'on' : ''}`}>{conn.connected ? (conn.welcome ? 'live' : 'Auth…') : 'offline'}</div>
       </header>
 
       <section className="con-status">
-        <div className="cs-phase">{st?.phase ?? '—'}<span>{st?.step ?? ''}{st?.subStep ? ` · ${st.subStep}` : ''}</span></div>
-        <div className="cs-grid">
-          <Stat k="Grumpiness" v={st ? `${st.grumpiness.toFixed(1)}%` : '—'} hot />
-          <Stat k="Progress" v={st ? `${Math.round(st.progress * 100)}%` : '—'} />
-          <Stat k="Time left" v={st?.timeLeftMs != null ? mmss(st.timeLeftMs) : '—'} />
-          <Stat k="Speaking" v={st?.speaking ? 'yes' : 'no'} />
-          <Stat k="Players" v={r ? `${r.active}/${r.players}` : '—'} />
-          <Stat k="Suffering" v={r ? `${Math.round(r.suffering * 100)}%` : '—'} />
-          <Stat k="Laughing" v={r ? String(r.laughing) : '—'} />
-          <Stat k="Violations" v={r ? String(r.violations) : '—'} />
-          <Stat k="ECHT" v={r ? String(r.echt) : '—'} />
-          <Stat k="FAKE" v={r ? String(r.fake) : '—'} />
-          <Stat k="Improv" v={st?.improv ? 'ON' : 'off'} />
-          <Stat k="Stamps" v={st ? Object.entries(st.stamps).map(([f, s]) => `${f.slice(-1)}${s === 'approved' ? '✓' : '✗'}`).join(' ') || '—' : '—'} />
+        <div className="cs-phase">
+          <span className="cs-ph">{phase ? PHASE_DE[phase] : '—'}</span>
+          <span className="cs-step">{st?.step ? STEP_DE[st.step] ?? st.step : ''}{st?.subStep ? ` · ${st.subStep}` : ''}</span>
         </div>
-        {conn.say && <div className="cs-say">“{conn.say.text}” <i>{conn.say.kind}</i></div>}
+        <div className="cs-stamps">
+          {FORM_ORDER.map((f, i) => {
+            const s = st?.stamps[f];
+            return <span key={f} className={`cs-stamp ${s ?? ''}`}>{i + 1} {FORM_TITLES[f].de}{s === 'approved' ? ' ✓' : s === 'rejected' ? ' ✗' : ''}</span>;
+          })}
+        </div>
+        <div className="cs-grid">
+          <Stat k="Grantigkeit" v={st ? `${st.grumpiness.toFixed(1)}%` : '—'} hot />
+          <Stat k="Fortschritt" v={st ? `${Math.round(st.progress * 100)}%` : '—'} />
+          <Stat k="Restzeit" v={st?.timeLeftMs != null ? mmss(st.timeLeftMs) : '—'} />
+          <Stat k="Spricht" v={st?.speaking ? 'ja' : 'nein'} />
+          <Stat k="Spieler" v={r ? `${r.active}/${r.players}` : '—'} />
+          <Stat k="Gesichter" v={r ? String(r.meshes ?? 0) : '—'} />
+          <Stat k="Leiden" v={r ? `${Math.round(r.suffering * 100)}%` : '—'} />
+          <Stat k="Grantig" v={r ? String(r.grumpy ?? 0) : '—'} />
+          <Stat k="Bestechungen" v={r ? `${r.bribes ?? 0} · ${Math.round((r.bribeValue ?? 0) * 100)}%` : '—'} />
+          <Stat k="Lachen / Verstöße" v={r ? `${r.laughing} / ${r.violations}` : '—'} />
+          <Stat k="ECHT / FAKE" v={r ? `${r.echt} / ${r.fake}` : '—'} />
+          <Stat k="Improv" v={st?.improv ? 'AN' : 'aus'} />
+        </div>
+        {conn.say && <div className="cs-say">„{conn.say.text}“ <i>{conn.say.kind}</i></div>}
       </section>
 
       <section className="con-btns">
         <div className="start-row">
-          <button className="cb start" onClick={() => cmd('start_delay', { delayMin })}>▶ Start delay</button>
+          <button className="cb start" onClick={() => cmd('start_delay', { delayMin })}>▶ Verspätung starten</button>
           <label className="delay-in">+<input type="number" min={1} max={30} value={delayMin} onChange={(e) => setDelayMin(Number(e.target.value) || 7)} />min</label>
         </div>
-        <button className="cb next" onClick={() => cmd('next')}>⏭ Next</button>
+        <button className="cb next" onClick={() => cmd('next')}>⏭ Weiter</button>
         <div className="cb-row">
-          <button className="cb ok" onClick={() => cmd('force_success')}>✓ Force success</button>
-          <button className="cb bad" onClick={() => cmd('force_fail')}>✗ Force fail</button>
+          <button className="cb ok" onClick={() => cmd('force_success')}>✓ Genehmigen</button>
+          <button className="cb bad" onClick={() => cmd('force_fail')}>✗ Ablehnen</button>
         </div>
         <div className="cb-row">
-          <button className={`cb ${st?.improv ? 'on' : ''}`} onClick={() => cmd(st?.improv ? 'improv_off' : 'improv_on')}>Improv: {st?.improv ? 'ON' : 'off'}</button>
+          <button className={`cb ${st?.improv ? 'on' : ''}`} onClick={() => cmd(st?.improv ? 'improv_off' : 'improv_on')}>Improv: {st?.improv ? 'AN' : 'aus'}</button>
           <button className="cb" onClick={() => cmd('back_to_lobby')}>↺ Lobby</button>
-          <button className="cb warn" onClick={() => { if (confirm('Reset stamps (keeps players)?')) cmd('reset'); }}>Reset</button>
+          <button className="cb warn" onClick={() => { if (confirm('Stempel zurücksetzen (Spieler bleiben)?')) cmd('reset'); }}>Reset</button>
         </div>
-        {lastCmd && <div className="con-last">sent: {lastCmd}</div>}
+        {lastCmd && <div className="con-last">gesendet: {lastCmd}</div>}
       </section>
 
       <section className="con-sliders">
-        <h3>Thresholds (live)</h3>
+        <h3>Schwellenwerte (live)</h3>
         {SLIDERS.map((s) => {
-          const val = s.key === 'sufferingTarget' ? suffTarget : conn.thresholds[s.key];
+          const isThr = s.key in conn.thresholds;
+          const raw = isThr ? conn.thresholds[s.key as keyof Thresholds] : local[s.key];
+          const val = typeof raw === 'number' ? raw : s.def;
           return (
             <label key={s.key} className="sl">
-              <span>{s.label}</span>
+              <span>{s.label}<small>{s.hint}</small></span>
               <input
                 type="range" min={s.min} max={s.max} step={s.step} value={val}
                 onChange={(e) => {
                   const v = Number(e.target.value);
-                  if (s.key === 'sufferingTarget') setSuffTarget(v);
+                  if (!isThr) setLocal((p) => ({ ...p, [s.key]: v }));
                   cmd('set_threshold', { key: s.key, value: v });
                 }}
               />
@@ -105,8 +127,8 @@ export default function Console() {
       </section>
 
       <section className="con-beats">
-        <h3>Say a beat</h3>
-        <input className="beat-filter" placeholder="filter… (e.g. canned)" value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <h3>Satz abspielen</h3>
+        <input className="beat-filter" placeholder="filtern … (z. B. bribe, canned)" value={filter} onChange={(e) => setFilter(e.target.value)} />
         <div className="beat-list">
           {shown.map((b) => <button key={b} className="beat" onClick={() => cmd('say', { beatId: b })}>{b}</button>)}
         </div>

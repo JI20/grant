@@ -1,4 +1,5 @@
 import { isMock } from '../net/useSocket';
+import { MOCK_BEATS } from '../mock/mockServer';
 
 export interface ServerInfo { room: string; joinUrl: string; publicUrl: string }
 
@@ -23,16 +24,18 @@ export async function fetchInfo(): Promise<ServerInfo> {
 
 export const FALLBACK_BEATS = [
   'intro.announce', 'intro.hello', 'intro.colleagues', 'intro.authority', 'intro.obliged',
-  'form1.instruct', 'form1.go', 'form1.round1_result', 'form1.go2', 'form1.success', 'form1.offer',
-  'form2.instruct', 'form2.joke1', 'form2.joke2', 'form2.joke3', 'form2.stepB', 'form2.fail', 'form2.aside', 'form2.offer',
-  'form3.instruct', 'form3.go', 'form3.offer', 'form3.success',
+  'form1.instruct', 'form1.go', 'form1.success', 'form1.fail', 'form1.offer',
+  'bribe.instruct', 'bribe.go', 'bribe.success', 'bribe.fail', 'bribe.offer',
+  'bribe.react.beer', 'bribe.react.pretzel', 'bribe.react.sausage', 'bribe.react.coffee', 'bribe.react.heart', 'bribe.react.money', 'bribe.react.fax', 'bribe.react.unknown',
+  'form2.instruct', 'form2.joke1', 'form2.joke2', 'form2.joke3', 'form2.stepB', 'form2.fail', 'form2.success', 'form2.aside', 'form2.offer',
+  'form3.instruct', 'form3.go', 'form3.offer', 'form3.success', 'form3.fail',
   'finale.detector', 'finale.malfunction', 'finale.confession', 'finale.friends', 'finale.delete',
-  'arrival.train',
-  'canned.fake_smile', 'canned.big_sigh', 'canned.room_silent', 'canned.laugh_violation', 'canned.player_joined', 'canned.form_progress',
+  'arrival.train', 'lobby.idle',
+  'canned.fake_smile', 'canned.grumpy_face', 'canned.bribe_received', 'canned.room_silent', 'canned.laugh_violation', 'canned.player_joined', 'canned.form_progress',
 ];
 
 export async function fetchBeats(): Promise<string[]> {
-  if (isMock()) return FALLBACK_BEATS;
+  if (isMock()) return MOCK_BEATS;
   try {
     const r = await fetch('/api/beats');
     if (r.ok) {

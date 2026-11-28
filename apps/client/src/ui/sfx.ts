@@ -155,3 +155,19 @@ export function fanfare() {
   const t = c.currentTime + 0.02;
   [523, 659, 784, 1047].forEach((f, i) => tone(c, out, f, t + i * 0.14, 0.6 + (i === 3 ? 0.8 : 0), 'triangle', 0.3));
 }
+
+/** Cash-register "ka-ching" for an accepted bribe. */
+export function kaching() {
+  const c = ctx; if (!c) return;
+  const out = master(c, 0.3);
+  const t = c.currentTime + 0.01;
+  // drawer clunk
+  const n = c.createBufferSource(); n.buffer = noiseBuffer(c, 0.08);
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600;
+  const g = c.createGain(); g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+  n.connect(lp).connect(g).connect(out); n.start(t);
+  // bell
+  tone(c, out, 1568, t + 0.07, 0.5, 'sine', 0.35);
+  tone(c, out, 2093, t + 0.12, 0.7, 'sine', 0.3);
+  tone(c, out, 3136, t + 0.12, 0.35, 'triangle', 0.08);
+}

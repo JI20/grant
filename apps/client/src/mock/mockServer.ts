@@ -1,59 +1,83 @@
-// In-browser fake game server (`?mock=1`). Cycles through every phase/step with real script lines,
-// animates room stats, honours console commands. Each tab runs its own instance.
+// In-browser fake game server (`?mock=1`), v2 lineup:
+// LOBBY → INTRO → FORM1 (grumpiest face, one round) → FORM_BRIBE (draw a bribe) → FORM2 (no laughing)
+// → FORM3 (genuine smile) → FINALE → ARRIVAL.
+// Uses the real (German) script lines from apps/server/script/script.json, streams synthetic face meshes
+// and fake bribe drawings to screens, and answers phone drawings with fake CLIP verdicts.
+// Each tab runs its own instance. `?speed=4` = faster timers, `?autostart=0` = stay in the lobby,
+// `?phase=FORM_BRIBE&step=ACTIVE` = jump straight to a phase/step (design + testing).
 import {
-  DEFAULT_THRESHOLDS, SLICES,
-  type Action, type ClientMsg, type Emotion, type FormId, type Phase, type RoomStats,
-  type SayMsg, type ServerMsg, type StampResult, type StateMsg, type Step, type SubStep, type Thresholds,
+  BRIBE_LABELS, DEFAULT_THRESHOLDS, MESH_HZ, SLICES,
+  type Action, type ClientMsg, type Emotion, type FaceState, type FormId, type MeshFace, type Phase,
+  type RoomStats, type SayMsg, type ServerMsg, type StampResult, type StateMsg, type Step, type SubStep,
+  type Thresholds,
 } from '@grant/shared';
 import type { SocketLike } from '../net/useSocket';
+import scriptJson from '../../../server/script/script.json';
+import { synthFace } from './synthFace';
+import { FAKE_LABELS, fakeDrawing } from './fakeDrawings';
 
-type Line = { text: string; emotion: Emotion; actions?: Action[] };
-const L: Record<string, Line> = {
-  'intro.announce': { text: 'Sehr geehrte Fahrgäste. Due to a Föhn-related disagreement between two pigeons, the S8 to the airport is delayed by seven minutes. Responsibility has been transferred to the Amt für Gute Laune.', emotion: 'neutral', actions: ['gong'] },
-  'intro.hello': { text: 'Good afternoon. Amt für Gute Laune, Department of Replacement Trains. Oberamtsrat G.R.A.N.T. speaking.', emotion: 'neutral' },
-  'intro.colleagues': { text: 'Like all my colleagues, I am deeply unmotivated. Present employees of the City of Munich are, of course, exempt.', emotion: 'smug' },
-  'intro.authority': { text: 'I have the authority to send you a replacement train. I have no intention of using it.', emotion: 'smug' },
-  'intro.obliged': { text: "Unfortunately, paragraph one of the Replacement Train Ordinance obliges me to accept applications. Three forms. Let's get this over with.", emotion: 'annoyed', actions: ['fax'] },
-  'form1.instruct': { text: "Form one: proof of suffering. Replacement trains are only granted to citizens who are suffering. Demonstrate. Collectively. On my signal: one long, heartfelt 'Ja mei'.", emotion: 'annoyed' },
-  'form1.go': { text: 'Suffer. Now.', emotion: 'neutral' },
-  'form1.round1_result': { text: 'Unconvincing. I have heard more suffering from a Prussian ordering Weißwurst after noon. Again. With feeling.', emotion: 'smug' },
-  'form1.go2': { text: 'Again. Louder.', emotion: 'annoyed' },
-  'form1.success': { text: 'Fine. Suffering: documented. Form one: approved.', emotion: 'annoyed', actions: ['stamp_approved'] },
-  'form1.offer': { text: 'Counter-offer: one e-scooter. For all of you. Take turns.', emotion: 'smug' },
-  'form2.instruct': { text: 'Form two. Paragraph twelve: laughing during official proceedings is prohibited. Any laugh invalidates your application. Look at your phone. Keep a straight face.', emotion: 'suspicious' },
-  'form2.joke1': { text: 'Why did the civil servant not cross the road? It was not within his area of responsibility.', emotion: 'neutral' },
-  'form2.joke2': { text: "Knock knock. Who's there? Please take a number.", emotion: 'neutral' },
-  'form2.joke3': { text: 'I once processed an application in under a week. They had me investigated.', emotion: 'neutral' },
-  'form2.stepB': { text: 'Now look at the person next to you. Eye contact. Ten seconds. Do not laugh.', emotion: 'suspicious' },
-  'form2.fail': { text: 'As expected. Violations everywhere. Form two: rejected.', emotion: 'smug', actions: ['stamp_rejected'] },
-  'form2.aside': { text: 'Although I note that several of you laughed together. Irrelevant. My mood is unaffected.', emotion: 'cracking' },
-  'form2.offer': { text: 'Revised counter-offer: a rail replacement bus. It arrives in forty minutes. Probably.', emotion: 'smug' },
-  'form3.instruct': { text: 'Final form. This is, regrettably, the Office of Good Mood. Paragraph one: every applicant must smile. Genuinely. Your phones will check. Fake smiles will be prosecuted.', emotion: 'suspicious' },
-  'form3.go': { text: 'Smile. That is an order.', emotion: 'annoyed' },
-  'form3.offer': { text: 'Final offer. A rickshaw. The driver is my cousin.', emotion: 'smug' },
-  'form3.success': { text: 'Fine. Form three: approved.', emotion: 'annoyed', actions: ['stamp_approved'] },
-  'finale.detector': { text: 'One moment. The system has detected a genuine smile… at the counter.', emotion: 'cracking' },
-  'finale.malfunction': { text: 'That is a malfunction.', emotion: 'annoyed', actions: ['self_stamp'] },
-  'finale.confession': { text: "Fine. You beat me. I'll be honest. There is no replacement train. There never was. Our fax machine doesn't even work.", emotion: 'cracking', actions: ['fax'] },
-  'finale.friends': { text: 'But look around you. Seven minutes ago, you were strangers. That is… not entirely terrible.', emotion: 'smiling' },
-  'finale.delete': { text: 'This smile was not authorised. It will be deleted.', emotion: 'smiling' },
-  'arrival.train': { text: "The S8 to the airport is now arriving. As promised: your train. …Okay, it's the same train. But still.", emotion: 'smiling' },
-  'canned.fake_smile': { text: "That smile wouldn't pass at the Kfz-Zulassungsstelle.", emotion: 'suspicious', actions: ['shutter_slam'] },
-  'canned.big_sigh': { text: 'Now that… that is suffering. Beautiful.', emotion: 'smug' },
-  'canned.room_silent': { text: 'I can hear you not suffering.', emotion: 'annoyed' },
-  'canned.laugh_violation': { text: 'Someone laughed. Noted. In triplicate.', emotion: 'suspicious' },
-  'canned.player_joined': { text: 'Another applicant. Wonderful. Please take a number.', emotion: 'annoyed' },
-  'canned.form_progress': { text: "Don't get your hopes up.", emotion: 'annoyed' },
+type Line = { text: string; en?: string; emotion: Emotion; actions?: Action[] };
+type RawLine = { beat: string; id: string; text: string; en?: string; emotion: Emotion; actions?: Action[] };
+
+// German fallbacks for beats the script might not have (yet).
+const FALLBACK: Record<string, Line> = {
+  'intro.announce': { text: 'Sehr geehrte Fahrgäste. Wegen einer Störung im Betriebsablauf verspätet sich die S8 zum Flughafen um sieben Minuten.', en: 'Dear passengers. Due to an operational disruption, the S8 to the airport is delayed by seven minutes.', emotion: 'neutral', actions: ['gong'] },
+  'intro.hello': { text: 'Amt für Gute Laune, Abteilung Ersatzzüge. Oberamtsrat G.R.A.N.T. am Apparat.', en: 'Office of Good Mood, replacement trains. Senior Official G.R.A.N.T. speaking.', emotion: 'neutral' },
+  'intro.authority': { text: 'Ich könnte Ihnen einen Ersatzzug schicken. Ich habe nicht vor, das zu tun.', en: 'I could send you a replacement train. I have no intention of doing so.', emotion: 'smug' },
+  'intro.obliged': { text: 'Leider verpflichtet mich Paragraf eins, Anträge anzunehmen. Vier Formulare. Bringen wir es hinter uns.', en: 'Sadly, paragraph one obliges me to accept applications. Four forms. Let’s get it over with.', emotion: 'annoyed', actions: ['fax'] },
+  'form1.instruct': { text: 'Formular eins: Leidensnachweis. Zeigen Sie mir Ihr grantigstes Gesicht. Zehn Sekunden.', en: 'Form one: proof of suffering. Show me your grumpiest face. Ten seconds.', emotion: 'annoyed' },
+  'form1.go': { text: 'Grantig schauen. Jetzt.', en: 'Look grumpy. Now.', emotion: 'neutral' },
+  'form1.success': { text: 'Na gut. Leiden dokumentiert. Formular eins: genehmigt.', en: 'Fine. Suffering documented. Form one: approved.', emotion: 'annoyed', actions: ['stamp_approved'] },
+  'form1.offer': { text: 'Gegenangebot: ein E-Scooter. Für alle. Abwechselnd.', en: 'Counter-offer: one e-scooter. For all of you. Take turns.', emotion: 'smug' },
+  'bribe.instruct': { text: 'Formular zwei: Bestechung. Selbstverständlich verboten. Zeichnen Sie trotzdem, was mich umstimmen könnte.', en: 'Form two: bribery. Strictly forbidden, of course. Draw what might change my mind anyway.', emotion: 'suspicious' },
+  'bribe.go': { text: 'Zeichnen. Ich schaue weg.', en: 'Draw. I am looking away.', emotion: 'neutral' },
+  'bribe.react.beer': { text: 'Eine Maß. Das ist… Beweismittel. Ich beschlagnahme das.', en: 'A litre of beer. That is… evidence. Confiscated.', emotion: 'cracking' },
+  'bribe.react.pretzel': { text: 'Eine Brezn. Ich nehme sie. Nur zur Prüfung.', en: 'A pretzel. I’ll take it. For inspection only.', emotion: 'cracking' },
+  'bribe.react.heart': { text: 'Ein Herz. Unangemessen. Abgeheftet.', en: 'A heart. Inappropriate. Filed.', emotion: 'suspicious' },
+  'bribe.success': { text: 'Ich habe nichts gesehen. Formular zwei: genehmigt.', en: 'I saw nothing. Form two: approved.', emotion: 'smug', actions: ['stamp_approved'] },
+  'bribe.offer': { text: 'Neues Angebot: Schienenersatzverkehr. Kommt in vierzig Minuten. Vielleicht.', en: 'New offer: a rail replacement bus. Arrives in forty minutes. Maybe.', emotion: 'smug' },
+  'form2.instruct': { text: 'Formular drei. Paragraf zwölf: Lachen im Amt ist verboten. Schauen Sie aufs Handy. Keine Miene verziehen.', en: 'Form three. Paragraph twelve: laughing is prohibited. Look at your phone. Straight face.', emotion: 'suspicious' },
+  'form2.joke1': { text: 'Warum ist der Beamte nicht über die Straße gegangen? Nicht zuständig.', en: 'Why didn’t the civil servant cross the road? Not his department.', emotion: 'neutral' },
+  'form2.joke2': { text: 'Klopf klopf. Wer ist da? Ziehen Sie eine Nummer.', en: 'Knock knock. Who’s there? Please take a number.', emotion: 'neutral' },
+  'form2.joke3': { text: 'Ich habe einmal einen Antrag in unter einer Woche bearbeitet. Es gab ein Disziplinarverfahren.', en: 'I once processed an application in under a week. There was a disciplinary hearing.', emotion: 'neutral' },
+  'form2.stepB': { text: 'Jetzt schauen Sie Ihren Nachbarn an. Augenkontakt. Nicht lachen.', en: 'Now look at your neighbour. Eye contact. Do not laugh.', emotion: 'suspicious' },
+  'form2.fail': { text: 'Wie erwartet. Verstöße überall. Formular drei: abgelehnt.', en: 'As expected. Violations everywhere. Form three: rejected.', emotion: 'smug', actions: ['stamp_rejected'] },
+  'form2.aside': { text: 'Mehrere von Ihnen haben gemeinsam gelacht. Irrelevant. Meine Laune ist unverändert.', en: 'Several of you laughed together. Irrelevant. My mood is unaffected.', emotion: 'cracking' },
+  'form2.offer': { text: 'Letztes Angebot: eine Rikscha. Der Fahrer ist mein Cousin.', en: 'Final offer: a rickshaw. The driver is my cousin.', emotion: 'smug' },
+  'form3.instruct': { text: 'Letztes Formular. Lächelpflicht. Echt lächeln. Ihre Handys prüfen das.', en: 'Final form. Mandatory smile. Genuinely. Your phones will check.', emotion: 'suspicious' },
+  'form3.go': { text: 'Lächeln. Das ist eine Anordnung.', en: 'Smile. That is an order.', emotion: 'annoyed' },
+  'form3.offer': { text: 'Ein Tretboot. Auf der Isar. Mein letztes Wort.', en: 'A pedal boat. On the Isar. My final word.', emotion: 'smug' },
+  'form3.success': { text: 'Na gut. Formular vier: genehmigt.', en: 'Fine. Form four: approved.', emotion: 'annoyed', actions: ['stamp_approved'] },
+  'finale.detector': { text: 'Moment. Das System hat ein echtes Lächeln erkannt… am Schalter.', en: 'One moment. The system detected a genuine smile… at the counter.', emotion: 'cracking' },
+  'finale.malfunction': { text: 'Das ist eine Fehlfunktion.', en: 'That is a malfunction.', emotion: 'annoyed', actions: ['self_stamp'] },
+  'finale.confession': { text: 'Gut. Sie haben gewonnen. Es gibt keinen Ersatzzug. Es gab nie einen.', en: 'Fine. You win. There is no replacement train. There never was.', emotion: 'cracking', actions: ['fax'] },
+  'finale.friends': { text: 'Aber schauen Sie sich um. Vor sieben Minuten waren Sie Fremde.', en: 'But look around. Seven minutes ago you were strangers.', emotion: 'smiling' },
+  'finale.delete': { text: 'Dieses Lächeln war nicht genehmigt. Es wird gelöscht.', en: 'This smile was not authorised. It will be deleted.', emotion: 'smiling' },
+  'arrival.train': { text: 'Die S8 zum Flughafen fährt ein. Wie versprochen: Ihr Zug. …Gut, es ist derselbe. Aber trotzdem.', en: 'The S8 to the airport is arriving. As promised: your train. …Okay, the same one. But still.', emotion: 'smiling' },
+  'canned.player_joined': { text: 'Noch ein Antragsteller. Wunderbar.', en: 'Another applicant. Wonderful.', emotion: 'annoyed' },
+  'canned.fake_smile': { text: 'Dieses Lächeln käme nicht mal durch die Kfz-Zulassungsstelle.', en: 'That smile wouldn’t pass at the vehicle registration office.', emotion: 'suspicious', actions: ['shutter_slam'] },
 };
+
+// Real script lines win over fallbacks once they are German (have `en`); first variant per beat.
+const L: Record<string, Line> = { ...FALLBACK };
+const fromScript = new Set<string>();
+for (const l of scriptJson as unknown as RawLine[]) {
+  if (!l || typeof l.beat !== 'string' || typeof l.text !== 'string' || fromScript.has(l.beat)) continue;
+  const german = typeof l.en === 'string' && l.en.length > 0;
+  if (!german && l.beat in FALLBACK) continue; // old English script: keep German fallback
+  fromScript.add(l.beat);
+  L[l.beat] = { text: l.text, en: l.en ?? FALLBACK[l.beat]?.en, emotion: l.emotion, actions: l.actions ?? [] };
+}
+export const MOCK_BEATS = Object.keys(L);
 
 interface Seg {
   phase: Phase; step: Step; subStep: SubStep;
   beats?: string[];
   activeMs?: number;
   jokes?: string[];          // spread over ACTIVE
-  mid?: { beat: string; offer: string }; // at 50 % of ACTIVE
+  mid?: string;              // offer beat at 50 % of ACTIVE
   stamp?: [FormId, StampResult];
-  offer?: string | null;
+  offerBeat?: string;        // sets `offer` to that line's text
   prog?: [number, number];   // progress range during ACTIVE
   hold?: number;             // ms to hold after beats (no active)
 }
@@ -62,31 +86,38 @@ const SEQ: Seg[] = [
   { phase: 'LOBBY', step: null, subStep: null },
   { phase: 'INTRO', step: null, subStep: null, beats: ['intro.announce', 'intro.hello', 'intro.colleagues', 'intro.authority', 'intro.obliged'] },
   { phase: 'FORM1_SUFFERING', step: 'INSTRUCT', subStep: 'A', beats: ['form1.instruct', 'form1.go'] },
-  { phase: 'FORM1_SUFFERING', step: 'ACTIVE', subStep: 'A', activeMs: 10000, prog: [0, 0.35] },
-  { phase: 'FORM1_SUFFERING', step: 'RESULT', subStep: 'A', beats: ['form1.round1_result', 'form1.go2'] },
-  { phase: 'FORM1_SUFFERING', step: 'ACTIVE', subStep: 'B', activeMs: 12000, prog: [0.35, 1] },
-  { phase: 'FORM1_SUFFERING', step: 'RESULT', subStep: 'B', beats: ['form1.success', 'form1.offer'], stamp: ['form1', 'approved'], offer: 'One e-scooter. For all of you. Take turns.' },
+  { phase: 'FORM1_SUFFERING', step: 'ACTIVE', subStep: 'A', activeMs: 10000, prog: [0, 1] },
+  { phase: 'FORM1_SUFFERING', step: 'RESULT', subStep: 'A', beats: ['form1.success', 'form1.offer'], stamp: ['form1', 'approved'], offerBeat: 'form1.offer' },
+  { phase: 'FORM_BRIBE', step: 'INSTRUCT', subStep: null, beats: ['bribe.instruct', 'bribe.go'] },
+  { phase: 'FORM_BRIBE', step: 'ACTIVE', subStep: null, activeMs: 30000, prog: [0, 1] },
+  { phase: 'FORM_BRIBE', step: 'RESULT', subStep: null, beats: ['bribe.success', 'bribe.offer'], stamp: ['bribe', 'approved'], offerBeat: 'bribe.offer' },
   { phase: 'FORM2_NO_LAUGH', step: 'INSTRUCT', subStep: 'A', beats: ['form2.instruct'] },
-  { phase: 'FORM2_NO_LAUGH', step: 'ACTIVE', subStep: 'A', activeMs: 15000, prog: [0, 0.6], jokes: ['form2.joke1', 'form2.joke2', 'form2.joke3'] },
+  { phase: 'FORM2_NO_LAUGH', step: 'ACTIVE', subStep: 'A', activeMs: 14000, prog: [0, 0.6], jokes: ['form2.joke1', 'form2.joke2', 'form2.joke3'] },
   { phase: 'FORM2_NO_LAUGH', step: 'INSTRUCT', subStep: 'B', beats: ['form2.stepB'] },
-  { phase: 'FORM2_NO_LAUGH', step: 'ACTIVE', subStep: 'B', activeMs: 10000, prog: [0.6, 1] },
-  { phase: 'FORM2_NO_LAUGH', step: 'RESULT', subStep: 'B', beats: ['form2.fail', 'form2.aside', 'form2.offer'], stamp: ['form2', 'rejected'], offer: 'A rail replacement bus. Arrives in forty minutes. Probably.' },
+  { phase: 'FORM2_NO_LAUGH', step: 'ACTIVE', subStep: 'B', activeMs: 8000, prog: [0.6, 1] },
+  { phase: 'FORM2_NO_LAUGH', step: 'RESULT', subStep: 'B', beats: ['form2.fail', 'form2.aside', 'form2.offer'], stamp: ['form2', 'rejected'], offerBeat: 'form2.offer' },
   { phase: 'FORM3_SMILE', step: 'INSTRUCT', subStep: null, beats: ['form3.instruct', 'form3.go'] },
-  { phase: 'FORM3_SMILE', step: 'ACTIVE', subStep: null, activeMs: 22000, prog: [0, 1], mid: { beat: 'form3.offer', offer: 'A rickshaw. The driver is my cousin.' } },
+  { phase: 'FORM3_SMILE', step: 'ACTIVE', subStep: null, activeMs: 35000, prog: [0, 1], mid: 'form3.offer' },
   { phase: 'FORM3_SMILE', step: 'RESULT', subStep: null, beats: ['form3.success'], stamp: ['form3', 'approved'] },
   { phase: 'FINALE', step: null, subStep: null, beats: ['finale.detector', 'finale.malfunction', 'finale.confession', 'finale.friends', 'finale.delete'] },
   { phase: 'ARRIVAL', step: null, subStep: null, beats: ['arrival.train'], hold: 25000 },
 ];
 
 const sliceOf = (p: Phase): readonly [number, number] | null =>
-  p === 'FORM1_SUFFERING' ? SLICES.form1 : p === 'FORM2_NO_LAUGH' ? SLICES.form2 : p === 'FORM3_SMILE' ? SLICES.form3 : p === 'FINALE' ? SLICES.finale : null;
+  p === 'FORM1_SUFFERING' ? SLICES.form1 : p === 'FORM_BRIBE' ? SLICES.bribe : p === 'FORM2_NO_LAUGH' ? SLICES.form2
+    : p === 'FORM3_SMILE' ? SLICES.form3 : p === 'FINALE' ? SLICES.finale : null;
+const formOf = (p: Phase): FormId | null =>
+  p === 'FORM1_SUFFERING' ? 'form1' : p === 'FORM_BRIBE' ? 'bribe' : p === 'FORM2_NO_LAUGH' ? 'form2' : p === 'FORM3_SMILE' ? 'form3' : null;
 
 const words = (t: string) => t.split(/\s+/).filter(Boolean).length;
+const NAMES = ['Vroni', 'Sepp', 'Resi', 'Maxi', 'Lena', 'Toni', 'Kathi', 'Ali', 'Mia', 'Basti', 'Hias', 'Zenzi', 'Ben', 'Anna', 'Luis', 'Emre', 'Jonas', 'Sophie', 'Leo', 'Nina', 'Felix', 'Marta', 'Yusuf', 'Paula'];
+
+interface MockFace { id: string; nickname: string; seed: number; state: FaceState; grumpy: number }
 
 export function createMockSocket(): SocketLike {
   const qs = new URLSearchParams(location.search);
   const auto = qs.get('autostart') !== '0';
-  const speed = Math.max(0.25, Number(qs.get('speed') ?? 1) || 1); // ?speed=4 for fast UI testing
+  const speed = Math.max(0.25, Number(qs.get('speed') ?? 1) || 1);
   let role: string = 'player';
   let seg = 0;
   let segStart = Date.now();
@@ -104,7 +135,11 @@ export function createMockSocket(): SocketLike {
   let delay: StateMsg['delay'] = null;
   let jokesPlayed = 0;
   let midPlayed = false;
-  const room: RoomStats = { players: 0, active: 0, echt: 0, fake: 0, laughing: 0, violations: 0, suffering: 0 };
+  let lastBribeAt = 0;
+  let lastReactAt = 0;
+  let pendingDone: (() => void) | null = null;
+  const faces: MockFace[] = [];
+  const room: RoomStats = { players: 0, active: 0, echt: 0, fake: 0, laughing: 0, violations: 0, suffering: 0, grumpy: 0, bribes: 0, bribeValue: 0, meshes: 0 };
 
   const emit = (m: ServerMsg) => { if (s.readyState === 1) s.onmessage?.({ data: JSON.stringify(m) }); };
 
@@ -122,7 +157,10 @@ export function createMockSocket(): SocketLike {
     const l = L[beat];
     if (!l) { onDone?.(); return; }
     const durationMs = Math.max(1200, words(l.text) * 380);
-    current = { type: 'say', id: `${beat}#${++n}`, kind: beat.startsWith('canned') ? 'canned' : 'scripted', text: l.text, emotion: l.emotion, actions: l.actions ?? [], durationMs };
+    current = {
+      type: 'say', id: `${beat}#${++n}`, kind: beat.startsWith('canned') ? 'canned' : 'scripted',
+      text: l.text, textEn: l.en, emotion: l.emotion, actions: l.actions ?? [], durationMs,
+    };
     for (const a of current.actions) {
       if (a === 'stamp_approved' || a === 'stamp_rejected') {
         const g = SEQ[seg];
@@ -137,7 +175,6 @@ export function createMockSocket(): SocketLike {
     // screens report say.done; others just wait for the estimate
     sayTimer = setTimeout(() => pendingDone?.(), role === 'screen' ? durationMs + 6000 : (durationMs + 700) / speed);
   };
-  let pendingDone: (() => void) | null = null;
 
   const enter = (i: number) => {
     seg = Math.max(0, Math.min(SEQ.length - 1, i));
@@ -146,14 +183,14 @@ export function createMockSocket(): SocketLike {
     const g = SEQ[seg];
     if (g.phase === 'LOBBY') {
       stamps = {}; offer = null; delay = null; grumpiness = 100; progress = 0;
-      room.violations = 0;
+      room.violations = 0; room.bribes = 0; room.bribeValue = 0;
       if (lobbyTimer) clearTimeout(lobbyTimer);
       if (auto && role !== 'console') lobbyTimer = setTimeout(() => startDelay(), 9000 / speed);
     }
     if (g.phase === 'INTRO' && !delay) {
       delay = { line: 'S8', destination: 'Flughafen', delayMin: 7, arrivalEta: new Date(Date.now() + 7 * 60000).toISOString() };
     }
-    if (g.offer !== undefined && g.offer !== null) offer = g.offer;
+    if (g.offerBeat && L[g.offerBeat]) offer = L[g.offerBeat].text;
     if (g.step === 'INSTRUCT' && g.subStep !== 'B') { progress = 0; room.violations = 0; }
     if (g.step === 'ACTIVE' && g.prog) progress = g.prog[0];
     emit(state());
@@ -176,19 +213,83 @@ export function createMockSocket(): SocketLike {
 
   const startDelay = () => { if (SEQ[seg].phase === 'LOBBY') enter(1); };
 
+  // ---- faces: one synthetic face per (visible) player
+  const syncFaces = () => {
+    const want = Math.min(room.players, 24);
+    while (faces.length < want) {
+      const k = faces.length;
+      faces.push({ id: `mock-${k}`, nickname: NAMES[k % NAMES.length], seed: Math.random() * 1000, state: 'neutral', grumpy: 0 });
+    }
+    faces.length = want;
+  };
+
+  const meshFrame = (): MeshFace[] => {
+    const g = SEQ[seg];
+    const t = Date.now() / 1000;
+    return faces.map((f, i) => {
+      const w = (k: number) => Math.sin(t * (0.7 + (f.seed % 7) * 0.13) + f.seed * k);
+      let smile = 0.1 * w(1), open = 0.05 + 0.05 * Math.max(0, w(2)), brow = 0.1 * w(3);
+      let st: FaceState = 'neutral', grumpy = 0;
+      const active = g.step === 'ACTIVE';
+      if (g.phase === 'FORM1_SUFFERING' && active) {
+        grumpy = Math.max(0, Math.min(1, progress * 1.1 + 0.25 * w(4) - (i % 5 === 0 ? 0.4 : 0)));
+        smile = -grumpy; brow = -grumpy; st = grumpy > thresholds.grumpyOn ? 'grumpy' : 'neutral';
+      } else if (g.phase === 'FORM2_NO_LAUGH' && active) {
+        const laughing = (i + Math.floor(t * 0.7)) % (g.subStep === 'B' ? 3 : 7) === 0;
+        if (laughing) { smile = 0.9; open = 0.6 + 0.3 * Math.abs(w(5)); brow = 0.4; st = 'laughing'; }
+      } else if (g.phase === 'FORM3_SMILE' && active) {
+        const echtShare = Math.min(0.95, progress * 1.05);
+        if (i / Math.max(1, faces.length) < echtShare) { smile = 0.85; open = 0.15; st = 'ECHT'; }
+        else if (i % 4 === 1) { smile = 0.55; st = 'FAKE'; }
+      } else if (g.phase === 'FINALE' || g.phase === 'ARRIVAL') {
+        smile = 0.7; st = 'ECHT';
+      }
+      f.state = st; f.grumpy = grumpy;
+      const blink = (t * 1.3 + f.seed) % 4 < 0.15 ? 1 : 0;
+      return {
+        id: f.id, nickname: f.nickname, state: st, grumpy,
+        pts: synthFace({ tilt: 0.12 * w(6), smile, open, brow, blink, look: w(7), squash: 0.94 + (f.seed % 10) / 80 }),
+      };
+    });
+  };
+
+  // ---- bribes
+  const fakeBribe = () => {
+    const label = FAKE_LABELS[Math.floor(Math.random() * FAKE_LABELS.length)];
+    const def = BRIBE_LABELS.find((b) => b.id === label);
+    const confidence = 0.55 + Math.random() * 0.42;
+    const value = def?.value ?? 1;
+    room.bribes = (room.bribes ?? 0) + 1;
+    room.bribeValue = Math.min(1, (room.bribeValue ?? 0) + value / Math.max(8, room.players * 1.5));
+    emit({
+      type: 'bribe', id: `bribe-${++n}`, nickname: NAMES[Math.floor(Math.random() * NAMES.length)],
+      png: fakeDrawing(label), label, confidence, value,
+    });
+    const react = `bribe.react.${label}`;
+    if (!current && L[react] && Date.now() - lastReactAt > 7000) { lastReactAt = Date.now(); say(react); }
+  };
+
   const tick = () => {
     const g = SEQ[seg];
     const now = Date.now();
-    // players trickle in
     if (room.players < 42 && Math.random() < (g.phase === 'LOBBY' ? 0.35 : 0.05)) room.players += 1 + Math.floor(Math.random() * 2);
     room.active = Math.max(0, room.players - Math.floor(Math.random() * 3));
+    syncFaces();
+    room.meshes = faces.length;
     const sl = sliceOf(g.phase);
     if (g.step === 'ACTIVE' && g.activeMs && g.prog) {
       const f = Math.min(1, ((now - segStart) * speed) / g.activeMs);
       progress = Math.max(progress, g.prog[0] + (g.prog[1] - g.prog[0]) * (f * f * 0.5 + f * 0.5));
-      if (g.phase === 'FORM1_SUFFERING') room.suffering = Math.min(1, Math.max(0, progress + (Math.random() - 0.5) * 0.08));
+      if (g.phase === 'FORM1_SUFFERING') {
+        room.suffering = Math.min(1, Math.max(0, progress + (Math.random() - 0.5) * 0.06));
+        room.grumpy = faces.filter((x) => x.state === 'grumpy').length;
+      }
+      if (g.phase === 'FORM_BRIBE' && role === 'screen' && now - lastBribeAt > (1600 + Math.random() * 2200) / speed) {
+        lastBribeAt = now; fakeBribe();
+      }
+      if (g.phase === 'FORM_BRIBE') progress = Math.max(progress, room.bribeValue ?? 0);
       if (g.phase === 'FORM2_NO_LAUGH') {
-        room.laughing = Math.floor(Math.random() * (g.subStep === 'B' ? 9 : 3));
+        room.laughing = faces.filter((x) => x.state === 'laughing').length;
         if (Math.random() < (g.subStep === 'B' ? 0.35 : 0.12)) room.violations += 1;
       }
       if (g.phase === 'FORM3_SMILE') {
@@ -196,23 +297,21 @@ export function createMockSocket(): SocketLike {
         room.fake = Math.max(0, Math.min(room.active - room.echt, Math.round(room.active * 0.15 * (1 - progress) + Math.random() * 2)));
       }
       if (g.jokes && jokesPlayed < g.jokes.length && !current && f > jokesPlayed / g.jokes.length + 0.05) say(g.jokes[jokesPlayed++]);
-      if (g.mid && !midPlayed && f >= 0.5 && !current) { midPlayed = true; offer = g.mid.offer; say(g.mid.beat); }
+      if (g.mid && !midPlayed && f >= 0.5 && !current) { midPlayed = true; if (L[g.mid]) offer = L[g.mid].text; say(g.mid); }
       if (f >= 1 && !current) enter(seg + 1);
-    } else if (g.phase !== 'FORM2_NO_LAUGH') {
-      room.laughing = 0;
+    } else {
+      if (g.phase !== 'FORM2_NO_LAUGH') room.laughing = 0;
+      room.grumpy = 0;
     }
     if (sl && g.phase !== 'FINALE') grumpiness = sl[0] - (sl[0] - sl[1]) * progress;
-    if (g.phase === 'FINALE') {
-      const total = (g.beats?.length ?? 1);
-      grumpiness = Math.max(0, 1 - beatIdx / total);
-    }
+    if (g.phase === 'FINALE') grumpiness = Math.max(0, 1 - beatIdx / (g.beats?.length ?? 1));
     if (g.phase === 'ARRIVAL') grumpiness = 0;
     emit(state());
   };
 
   const jumpToResult = (result: StampResult) => {
     const g = SEQ[seg];
-    const form = g.phase === 'FORM1_SUFFERING' ? 'form1' : g.phase === 'FORM2_NO_LAUGH' ? 'form2' : g.phase === 'FORM3_SMILE' ? 'form3' : null;
+    const form = formOf(g.phase);
     if (!form) { enter(seg + 1); return; }
     stamps = { ...stamps, [form]: result };
     progress = 1;
@@ -242,7 +341,24 @@ export function createMockSocket(): SocketLike {
     emit(state());
   };
 
+  // fake CLIP verdict for a phone's drawing
+  const onDrawing = (drawingId: string, final: boolean) => {
+    const pool = [...BRIBE_LABELS].sort(() => Math.random() - 0.5).slice(0, 3);
+    const p0 = 0.5 + Math.random() * 0.4;
+    const p1 = (1 - p0) * (0.5 + Math.random() * 0.3);
+    const p2 = Math.max(0, 1 - p0 - p1) * 0.6;
+    const top = [{ label: pool[0].id, p: p0 }, { label: pool[1].id, p: p1 }, { label: pool[2].id, p: p2 }];
+    const best = pool[0];
+    const accepted = final && p0 > 0.45;
+    setTimeout(() => emit({
+      type: 'drawing.result', drawingId, final, label: best.id, confidence: p0,
+      value: accepted ? best.value : 0, accepted: final ? accepted : undefined, top,
+      comment: final ? (accepted ? `${best.de}? …Ich habe nichts gesehen.` : 'Nicht erkennbar. Formlos abgelehnt.') : undefined,
+    }), 250 + Math.random() * 300);
+  };
+
   let ticker: ReturnType<typeof setInterval> | undefined;
+  let mesher: ReturnType<typeof setInterval> | undefined;
 
   const s: SocketLike = {
     readyState: 0,
@@ -258,7 +374,18 @@ export function createMockSocket(): SocketLike {
           if (msg.role === 'player') room.players = Math.max(room.players, 1);
           if (!ticker) {
             ticker = setInterval(tick, 200);
-            enter(0);
+            const jump = qs.get('phase');
+            const jumpStep = qs.get('step');
+            const idx = jump ? SEQ.findIndex((x) => x.phase === jump && (!jumpStep || x.step === jumpStep)) : -1;
+            if (idx > 0) {
+              room.players = 14;
+              delay = { line: 'S8', destination: 'Flughafen', delayMin: 7, arrivalEta: new Date(Date.now() + 7 * 60000).toISOString() };
+              for (const x of SEQ.slice(0, idx)) if (x.stamp) stamps = { ...stamps, [x.stamp[0]]: x.stamp[1] };
+              enter(idx);
+            } else enter(0);
+          }
+          if (msg.role === 'screen' && !mesher) {
+            mesher = setInterval(() => { if (faces.length) emit({ type: 'mesh', faces: meshFrame() }); }, 1000 / MESH_HZ);
           }
           setTimeout(() => emit(state()), 0);
           break;
@@ -266,11 +393,13 @@ export function createMockSocket(): SocketLike {
         case 'ping': reply({ type: 'pong', t: msg.t, serverTime: Date.now() }); break;
         case 'say.done': if (current && msg.id === current.id) { if (sayTimer) clearTimeout(sayTimer); pendingDone?.(); } break;
         case 'cmd': onCmd(msg.name, msg.args); break;
+        case 'player.drawing': onDrawing(msg.drawingId, msg.final); break;
         default: break;
       }
     },
     close() {
       if (ticker) clearInterval(ticker);
+      if (mesher) clearInterval(mesher);
       if (sayTimer) clearTimeout(sayTimer);
       if (lobbyTimer) clearTimeout(lobbyTimer);
       s.readyState = 3;

@@ -5,11 +5,16 @@
 .con-dot { font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 99px; background: #5a1a24; text-transform: uppercase; letter-spacing: .1em; }
 .con-dot.on { background: #165c33; }
 .con-status { background: #0e1b31; border: 2px solid #22345a; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
-.cs-phase { font-family: var(--font-display); font-size: 24px; display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
-.cs-phase span { font-family: var(--font-body); font-weight: 800; font-size: 16px; color: var(--amber); }
-.cs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.cs-phase { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.cs-ph { font-family: var(--font-display); font-size: 22px; line-height: 1.1; min-width: 0; }
+.cs-step { flex: none; font-family: var(--font-body); font-weight: 800; font-size: 15px; color: var(--amber); }
+.cs-stamps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; margin-bottom: 8px; }
+.cs-stamp { font-size: 12px; font-weight: 800; padding: 4px 8px; border-radius: 6px; background: #0a1426; color: #7f93b5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-stamp.approved { background: #12401f; color: #8ff0ab; }
+.cs-stamp.rejected { background: #4a1220; color: #ff9aa9; }
+.cs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .stat { background: #0a1426; border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; }
-.stat span { font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: #7f93b5; font-weight: 800; }
+.stat span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: #7f93b5; font-weight: 800; }
 .stat b { font-size: 17px; font-variant-numeric: tabular-nums; }
 .stat.hot b { color: #ff6b7f; }
 .cs-say { margin-top: 8px; font-size: 13px; color: #c9d6ea; }
@@ -29,10 +34,12 @@
 .con-last { font-size: 12px; color: #7f93b5; font-family: monospace; }
 .con-sliders, .con-beats { background: #0e1b31; border: 2px solid #22345a; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
 .con h3 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .15em; color: #7f93b5; }
-.sl { display: grid; grid-template-columns: 120px 1fr 56px; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; margin: 6px 0; }
+.sl { display: grid; grid-template-columns: 128px 1fr 56px; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; margin: 6px 0; }
 .sl input { width: 100%; accent-color: var(--amber); }
 .sl b { font-variant-numeric: tabular-nums; text-align: right; }
 .beat-filter { width: 100%; padding: 10px; border-radius: 8px; border: 0; font-size: 16px; margin-bottom: 8px; }
 .beat-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .beat { border: 0; border-radius: 8px; padding: 10px 10px; background: #1b2a48; color: #dfe8f5; font-size: 13px; font-weight: 700; font-family: monospace; }
 .beat:active { background: var(--bav); }
+
+.sl span small { display: block; font-size: 10px; color: #7f93b5; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
