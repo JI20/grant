@@ -134,8 +134,8 @@
 .jb-faces { position: relative; width: 100%; flex: 1; min-height: 110px; margin-top: 14px; border-radius: 12px; background: #0b1d3a; }
 
 /* ---------- subtitles ---------- */
-.sub-text { font-size: 34px; font-weight: 800; line-height: 1.2; color: #fff; background: rgba(0,0,0,.62); padding: 8px 22px; border-radius: 10px; box-decoration-break: clone; -webkit-box-decoration-break: clone; text-shadow: 0 2px 0 #000; }
-.sub-en { font-size: 22px; font-weight: 600; font-style: italic; line-height: 1.2; color: #9fd8ff; background: rgba(0,0,0,.45); padding: 4px 16px; border-radius: 8px; }
+.sub-text { font-size: 31px; font-weight: 800; line-height: 1.2; color: #fff; background: rgba(0,0,0,.62); padding: 8px 22px; border-radius: 10px; box-decoration-break: clone; -webkit-box-decoration-break: clone; text-shadow: 0 2px 0 #000; }
+.sub-en { font-size: 20px; font-weight: 600; font-style: italic; line-height: 1.2; color: #9fd8ff; background: rgba(0,0,0,.45); padding: 4px 16px; border-radius: 8px; }
 .sub-idle { font-size: 28px; color: rgba(255,255,255,.4); font-style: italic; }
 @keyframes sub-in { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
 

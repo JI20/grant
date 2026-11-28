@@ -496,7 +496,7 @@ function Gallery({ items, fresh }: { items: BribeMsg[]; fresh: string | null }) 
   return (
     <div className="gallery">
       {items.map((b) => {
-        const rot = ((hash(b.id) % 9) - 4) * 1.1;
+        const rot = ((hash(b.id) % 9) - 4) * 0.5;
         return (
           <figure key={b.id} className={`pola ${fresh === b.id ? 'fresh' : ''}`} style={{ ['--rot' as string]: `${rot}deg` }}>
             <img src={b.png} alt={labelDe(b.label)} />
