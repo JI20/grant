@@ -1,53 +1,337 @@
 [
-  { "beat": "intro.announce", "id": "intro.announce.1", "text": "Sehr geehrte Fahrgäste. Due to a Föhn-related disagreement between two pigeons, the S8 to the airport is delayed by seven minutes. Responsibility has been transferred to the Amt für Gute Laune.", "emotion": "neutral", "actions": ["gong"] },
-  { "beat": "intro.hello", "id": "intro.hello.1", "text": "Good afternoon. Amt für Gute Laune, Department of Replacement Trains. Oberamtsrat G.R.A.N.T. speaking.", "emotion": "neutral", "actions": [] },
-  { "beat": "intro.colleagues", "id": "intro.colleagues.1", "text": "Like all my colleagues, I am deeply unmotivated. Present employees of the City of Munich are, of course, exempt.", "emotion": "smug", "actions": [] },
-  { "beat": "intro.authority", "id": "intro.authority.1", "text": "I have the authority to send you a replacement train. I have no intention of using it.", "emotion": "smug", "actions": [] },
-  { "beat": "intro.obliged", "id": "intro.obliged.1", "text": "Unfortunately, paragraph one of the Replacement Train Ordinance obliges me to accept applications. Three forms. Let's get this over with.", "emotion": "annoyed", "actions": ["fax"] },
-
-  { "beat": "form1.instruct", "id": "form1.instruct.1", "text": "Form one: proof of suffering. Replacement trains are only granted to citizens who are suffering. Demonstrate. Collectively. On my signal: one long, heartfelt 'Ja mei'.", "emotion": "annoyed", "actions": [] },
-  { "beat": "form1.go", "id": "form1.go.1", "text": "Suffer. Now.", "emotion": "neutral", "actions": [] },
-  { "beat": "form1.round1_result", "id": "form1.round1_result.1", "text": "Unconvincing. I have heard more suffering from a Prussian ordering Weißwurst after noon. Again. With feeling.", "emotion": "smug", "actions": [] },
-  { "beat": "form1.round1_result", "id": "form1.round1_result.2", "text": "Unconvincing. My fax machine suffers more, and it is switched off. Again. With feeling.", "emotion": "smug", "actions": [] },
-  { "beat": "form1.go2", "id": "form1.go2.1", "text": "Again. Louder.", "emotion": "annoyed", "actions": [] },
-  { "beat": "form1.success", "id": "form1.success.1", "text": "Fine. Suffering: documented. Form one: approved.", "emotion": "annoyed", "actions": ["stamp_approved"] },
-  { "beat": "form1.offer", "id": "form1.offer.1", "text": "Counter-offer: one e-scooter. For all of you. Take turns.", "emotion": "smug", "actions": [] },
-
-  { "beat": "form2.instruct", "id": "form2.instruct.1", "text": "Form two. Paragraph twelve: laughing during official proceedings is prohibited. Any laugh invalidates your application. Look at your phone. Keep a straight face.", "emotion": "suspicious", "actions": [] },
-  { "beat": "form2.joke1", "id": "form2.joke1.1", "text": "Why did the civil servant not cross the road? It was not within his area of responsibility.", "emotion": "neutral", "actions": [] },
-  { "beat": "form2.joke2", "id": "form2.joke2.1", "text": "Knock knock. Who's there? Please take a number.", "emotion": "neutral", "actions": [] },
-  { "beat": "form2.joke3", "id": "form2.joke3.1", "text": "I once processed an application in under a week. They had me investigated.", "emotion": "neutral", "actions": [] },
-  { "beat": "form2.stepB", "id": "form2.stepB.1", "text": "Now look at the person next to you. Eye contact. Ten seconds. Do not laugh.", "emotion": "suspicious", "actions": [] },
-  { "beat": "form2.fail", "id": "form2.fail.1", "text": "As expected. Violations everywhere. Form two: rejected.", "emotion": "smug", "actions": ["stamp_rejected"] },
-  { "beat": "form2.aside", "id": "form2.aside.1", "text": "Although I note that several of you laughed together. Irrelevant. My mood is unaffected.", "emotion": "cracking", "actions": [] },
-  { "beat": "form2.offer", "id": "form2.offer.1", "text": "Revised counter-offer: a rail replacement bus. It arrives in forty minutes. Probably.", "emotion": "smug", "actions": [] },
-
-  { "beat": "form3.instruct", "id": "form3.instruct.1", "text": "Final form. This is, regrettably, the Office of Good Mood. Paragraph one: every applicant must smile. Genuinely. Your phones will check. Fake smiles will be prosecuted.", "emotion": "suspicious", "actions": [] },
-  { "beat": "form3.go", "id": "form3.go.1", "text": "Smile. That is an order.", "emotion": "annoyed", "actions": [] },
-  { "beat": "form3.offer", "id": "form3.offer.1", "text": "Final offer. A rickshaw. The driver is my cousin.", "emotion": "smug", "actions": [] },
-  { "beat": "form3.success", "id": "form3.success.1", "text": "Fine. Form three: approved.", "emotion": "annoyed", "actions": ["stamp_approved"] },
-
-  { "beat": "finale.detector", "id": "finale.detector.1", "text": "One moment. The system has detected a genuine smile… at the counter.", "emotion": "cracking", "actions": [] },
-  { "beat": "finale.malfunction", "id": "finale.malfunction.1", "text": "That is a malfunction.", "emotion": "annoyed", "actions": ["self_stamp"] },
-  { "beat": "finale.confession", "id": "finale.confession.1", "text": "Fine. You beat me. I'll be honest. There is no replacement train. There never was. Our fax machine doesn't even work.", "emotion": "cracking", "actions": ["fax"] },
-  { "beat": "finale.friends", "id": "finale.friends.1", "text": "But look around you. Seven minutes ago, you were strangers. That is… not entirely terrible.", "emotion": "smiling", "actions": [] },
-  { "beat": "finale.delete", "id": "finale.delete.1", "text": "This smile was not authorised. It will be deleted.", "emotion": "smiling", "actions": [] },
-  { "beat": "arrival.train", "id": "arrival.train.1", "text": "The S8 to the airport is now arriving. As promised: your train. …Okay, it's the same train. But still.", "emotion": "smiling", "actions": [] },
-
-  { "beat": "lobby.idle", "id": "lobby.idle.1", "text": "The office is open. Please scan the code. Please take a number. Please do not expect anything.", "emotion": "annoyed", "actions": [] },
-  { "beat": "lobby.idle", "id": "lobby.idle.2", "text": "Opening hours: now until my Feierabend. Which is soon.", "emotion": "smug", "actions": [] },
-
-  { "beat": "canned.fake_smile", "id": "canned.fake_smile.1", "text": "That smile wouldn't pass at the Kfz-Zulassungsstelle.", "emotion": "suspicious", "actions": ["shutter_slam"] },
-  { "beat": "canned.fake_smile", "id": "canned.fake_smile.2", "text": "I have seen warmer smiles on a parking ticket.", "emotion": "smug", "actions": [] },
-  { "beat": "canned.fake_smile", "id": "canned.fake_smile.3", "text": "Fake smile detected. Noted. In triplicate.", "emotion": "suspicious", "actions": ["shutter_slam"] },
-  { "beat": "canned.big_sigh", "id": "canned.big_sigh.1", "text": "Now that… that is suffering. Beautiful.", "emotion": "cracking", "actions": [] },
-  { "beat": "canned.big_sigh", "id": "canned.big_sigh.2", "text": "Somewhere, the Stammstrecke is crying with you.", "emotion": "smug", "actions": [] },
-  { "beat": "canned.room_silent", "id": "canned.room_silent.1", "text": "I can hear you not suffering.", "emotion": "annoyed", "actions": [] },
-  { "beat": "canned.room_silent", "id": "canned.room_silent.2", "text": "Is anyone there, or did you all take the bus?", "emotion": "suspicious", "actions": [] },
-  { "beat": "canned.laugh_violation", "id": "canned.laugh_violation.1", "text": "Someone laughed. Noted. In triplicate.", "emotion": "suspicious", "actions": ["fax"] },
-  { "beat": "canned.laugh_violation", "id": "canned.laugh_violation.2", "text": "Paragraph twelve. I warned you.", "emotion": "annoyed", "actions": [] },
-  { "beat": "canned.player_joined", "id": "canned.player_joined.1", "text": "Another applicant. Wonderful. Please take a number.", "emotion": "annoyed", "actions": [] },
-  { "beat": "canned.player_joined", "id": "canned.player_joined.2", "text": "More of you. Splendid.", "emotion": "smug", "actions": [] },
-  { "beat": "canned.form_progress", "id": "canned.form_progress.1", "text": "Don't get your hopes up.", "emotion": "annoyed", "actions": [] },
-  { "beat": "canned.form_progress", "id": "canned.form_progress.2", "text": "This changes nothing.", "emotion": "cracking", "actions": [] }
+  {
+    "beat": "intro.announce",
+    "id": "intro.announce.1",
+    "text": "Sehr geehrte Fahrgäste. Due to a Föhn-related disagreement between two pigeons, the S8 to the airport is delayed by seven minutes.",
+    "emotion": "neutral",
+    "actions": [
+      "gong"
+    ]
+  },
+  {
+    "beat": "intro.hello",
+    "id": "intro.hello.1",
+    "text": "Amt für Gute Laune, Department of Replacement Trains. Oberamtsrat G.R.A.N.T. speaking.",
+    "emotion": "neutral",
+    "actions": []
+  },
+  {
+    "beat": "intro.colleagues",
+    "id": "intro.colleagues.1",
+    "text": "Like all my colleagues, I am deeply unmotivated. Present employees of the City of Munich are, of course, exempt.",
+    "emotion": "smug",
+    "actions": []
+  },
+  {
+    "beat": "intro.authority",
+    "id": "intro.authority.1",
+    "text": "I have the authority to send you a replacement train. I have no intention of using it.",
+    "emotion": "smug",
+    "actions": []
+  },
+  {
+    "beat": "intro.obliged",
+    "id": "intro.obliged.1",
+    "text": "Sadly, paragraph one obliges me to accept applications. Three forms. Let us get this over with.",
+    "emotion": "annoyed",
+    "actions": [
+      "fax"
+    ]
+  },
+  {
+    "beat": "form1.instruct",
+    "id": "form1.instruct.1",
+    "text": "Form one: proof of suffering. Replacement trains are only for citizens who suffer. On my signal: one long, heartfelt Ja mei.",
+    "emotion": "annoyed",
+    "actions": []
+  },
+  {
+    "beat": "form1.go",
+    "id": "form1.go.1",
+    "text": "Suffer. Now.",
+    "emotion": "neutral",
+    "actions": []
+  },
+  {
+    "beat": "form1.round1_result",
+    "id": "form1.round1_result.1",
+    "text": "Unconvincing. I have heard more suffering from a Prussian ordering Weißwurst after noon. Again. With feeling.",
+    "emotion": "smug",
+    "actions": []
+  },
+  {
+    "beat": "form1.round1_result",
+    "id": "form1.round1_result.2",
+    "text": "Unconvincing. My fax machine suffers more, and it is switched off. Again. With feeling.",
+    "emotion": "smug",
+    "actions": []
+  },
+  {
+    "beat": "form1.go2",
+    "id": "form1.go2.1",
+    "text": "Again. Louder.",
+    "emotion": "annoyed",
+    "actions": []
+  },
+  {
+    "beat": "form1.success",
+    "id": "form1.success.1",
+    "text": "Fine. Suffering: documented. Form one: approved.",
+    "emotion": "annoyed",
+    "actions": [
+      "stamp_approved"
+    ]
+  },
+  {
+    "beat": "form1.offer",
+    "id": "form1.offer.1",
+    "text": "Counter-offer: one e-scooter. For all of you. Take turns.",
+    "emotion": "smug",
+    "actions": []
+  },
+  {
+    "beat": "form2.instruct",
+    "id": "form2.instruct.1",
+    "text": "Form two. Paragraph twelve: laughing during official proceedings is prohibited. Look at your phone. Keep a straight face.",
+    "emotion": "suspicious",
+    "actions": []
+  },
+  {
+    "beat": "form2.joke1",
+    "id": "form2.joke1.1",
+    "text": "Why did the civil servant not cross the road? It was not within his area of responsibility.",
+    "emotion": "neutral",
+    "actions": []
+  },
+  {
+    "beat": "form2.joke2",
+    "id": "form2.joke2.1",
+    "text": "Knock knock. Who's there? Please take a number.",
+    "emotion": "neutral",
+    "actions": []
+  },
+  {
+    "beat": "form2.joke3",
+    "id": "form2.joke3.1",
+    "text": "I once processed an application in under a week. They had me investigated.",
+    "emotion": "neutral",
+    "actions": []
+  },
+  {
+    "beat": "form2.stepB",
+    "id": "form2.stepB.1",
+    "text": "Now look at the person next to you. Eye contact. Ten seconds. Do not laugh.",
+    "emotion": "suspicious",
+    "actions": []
+  },
+  {
+    "beat": "form2.fail",
+    "id": "form2.fail.1",
+    "text": "As expected. Violations everywhere. Form two: rejected.",
+    "emotion": "smug",
+    "actions": [
+      "stamp_rejected"
+    ]
+  },
+  {
+    "beat": "form2.aside",
+    "id": "form2.aside.1",
+    "text": "Although I note that several of you laughed together. Irrelevant. My mood is unaffected.",
+    "emotion": "cracking",
+    "actions": []
+  },
+  {
+    "beat": "form2.offer",
+    "id": "form2.offer.1",
+    "text": "Revised counter-offer: a rail replacement bus. It arrives in forty minutes. Probably.",
+    "emotion": "smug",
+    "actions": []
+  },
+  {
+    "beat": "form3.instruct",
+    "id": "form3.instruct.1",
+    "text": "Final form. This is, regrettably, the Office of Good Mood. Every applicant must smile. Genuinely. Fake smiles will be prosecuted.",
+    "emotion": "suspicious",
+    "actions": []
+  },
+  {
+    "beat": "form3.go",
+    "id": "form3.go.1",
+    "text": "Smile. That is an order.",
+    "emotion": "annoyed",
+    "actions": []
+  },
+  {
+    "beat": "form3.offer",
+    "id": "form3.offer.1",
+    "text": "Final offer. A rickshaw. The driver is my cousin.",
+    "emotion": "smug",
+    "actions": []
+  },
+  {
+    "beat": "form3.success",
+    "id": "form3.success.1",
+    "text": "Fine. Form three: approved.",
+    "emotion": "annoyed",
+    "actions": [
+      "stamp_approved"
+    ]
+  },
+  {
+    "beat": "finale.detector",
+    "id": "finale.detector.1",
+    "text": "One moment. The system has detected a genuine smile… at the counter.",
+    "emotion": "cracking",
+    "actions": []
+  },
+  {
+    "beat": "finale.malfunction",
+    "id": "finale.malfunction.1",
+    "text": "That is a malfunction.",
+    "emotion": "annoyed",
+    "actions": [
+      "self_stamp"
+    ]
+  },
+  {
+    "beat": "finale.confession",
+    "id": "finale.confession.1",
+    "text": "Fine. You beat me. I'll be honest. There is no replacement train. There never was. Our fax machine doesn't even work.",
+    "emotion": "cracking",
+    "actions": [
+      "fax"
+    ]
+  },
+  {
+    "beat": "finale.friends",
+    "id": "finale.friends.1",
+    "text": "But look around you. Seven minutes ago, you were strangers. That is… not entirely terrible.",
+    "emotion": "smiling",
+    "actions": []
+  },
+  {
+    "beat": "finale.delete",
+    "id": "finale.delete.1",
+    "text": "This smile was not authorised. It will be deleted.",
+    "emotion": "smiling",
+    "actions": []
+  },
+  {
+    "beat": "arrival.train",
+    "id": "arrival.train.1",
+    "text": "The S8 to the airport is now arriving. As promised: your train. …Okay, it's the same train. But still.",
+    "emotion": "smiling",
+    "actions": []
+  },
+  {
+    "beat": "lobby.idle",
+    "id": "lobby.idle.1",
+    "text": "The office is open. Please scan the code. Please take a number. Please do not expect anything.",
+    "emotion": "annoyed",
+    "actions": []
+  },
+  {
+    "beat": "lobby.idle",
+    "id": "lobby.idle.2",
+    "text": "Opening hours: now until my Feierabend. Which is soon.",
+    "emotion": "smug",
+    "actions": []
+  },
+  {
+    "beat": "canned.fake_smile",
+    "id": "canned.fake_smile.1",
+    "text": "That smile wouldn't pass at the Kfz-Zulassungsstelle.",
+    "emotion": "suspicious",
+    "actions": [
+      "shutter_slam"
+    ]
+  },
+  {
+    "beat": "canned.fake_smile",
+    "id": "canned.fake_smile.2",
+    "text": "I have seen warmer smiles on a parking ticket.",
+    "emotion": "smug",
+    "actions": []
+  },
+  {
+    "beat": "canned.fake_smile",
+    "id": "canned.fake_smile.3",
+    "text": "Fake smile detected. Noted. In triplicate.",
+    "emotion": "suspicious",
+    "actions": [
+      "shutter_slam"
+    ]
+  },
+  {
+    "beat": "canned.big_sigh",
+    "id": "canned.big_sigh.1",
+    "text": "Now that… that is suffering. Beautiful.",
+    "emotion": "cracking",
+    "actions": []
+  },
+  {
+    "beat": "canned.big_sigh",
+    "id": "canned.big_sigh.2",
+    "text": "Somewhere, the Stammstrecke is crying with you.",
+    "emotion": "smug",
+    "actions": []
+  },
+  {
+    "beat": "canned.room_silent",
+    "id": "canned.room_silent.1",
+    "text": "I can hear you not suffering.",
+    "emotion": "annoyed",
+    "actions": []
+  },
+  {
+    "beat": "canned.room_silent",
+    "id": "canned.room_silent.2",
+    "text": "Is anyone there, or did you all take the bus?",
+    "emotion": "suspicious",
+    "actions": []
+  },
+  {
+    "beat": "canned.laugh_violation",
+    "id": "canned.laugh_violation.1",
+    "text": "Someone laughed. Noted. In triplicate.",
+    "emotion": "suspicious",
+    "actions": [
+      "fax"
+    ]
+  },
+  {
+    "beat": "canned.laugh_violation",
+    "id": "canned.laugh_violation.2",
+    "text": "Paragraph twelve. I warned you.",
+    "emotion": "annoyed",
+    "actions": []
+  },
+  {
+    "beat": "canned.player_joined",
+    "id": "canned.player_joined.1",
+    "text": "Another applicant. Wonderful. Please take a number.",
+    "emotion": "annoyed",
+    "actions": []
+  },
+  {
+    "beat": "canned.player_joined",
+    "id": "canned.player_joined.2",
+    "text": "More of you. Splendid.",
+    "emotion": "smug",
+    "actions": []
+  },
+  {
+    "beat": "canned.form_progress",
+    "id": "canned.form_progress.1",
+    "text": "Don't get your hopes up.",
+    "emotion": "annoyed",
+    "actions": []
+  },
+  {
+    "beat": "canned.form_progress",
+    "id": "canned.form_progress.2",
+    "text": "This changes nothing.",
+    "emotion": "cracking",
+    "actions": []
+  }
 ]

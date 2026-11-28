@@ -14,7 +14,7 @@ export type TtsProviderName = 'say' | 'elevenlabs' | 'openai' | 'none';
 
 /** Picked by pitch analysis + vibe: deep (~98 Hz), old, tired, German accent on English. */
 export const DEFAULT_SAY_VOICE = 'Grandpa (German (Germany))';
-export const DEFAULT_SAY_RATE = 190; // words per minute (this voice maps rate coarsely; 190 keeps the show tight)
+export const DEFAULT_SAY_RATE = 215; // words per minute (this voice maps rate coarsely; 190 keeps the show tight)
 
 export interface TtsConfig {
   provider: TtsProviderName;
