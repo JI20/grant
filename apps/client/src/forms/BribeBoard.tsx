@@ -1,7 +1,17 @@
-// FORM_BRIBE: draw a bribe for G.R.A.N.T. The server's CLIP model (zero-shot) guesses live what it is.
+// FORM_BRIBE: draw a bribe for G.R.A.N.T. A small CLIP model (MobileCLIP-S0) runs ON THIS PHONE and guesses
+// live what it is; only the final drawing (a small PNG for the big-screen gallery) + the verdict are sent.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BRIBE_LABELS, DRAWING_SIZE, type DrawingResultMsg, type ServerMsg } from '@grant/shared';
+import { BRIBE_LABELS, DRAWING_SIZE, type ServerMsg } from '@grant/shared';
+import { judgeDrawing, preloadBribeJudge, useBribeJudge, UNKNOWN, type BribeVerdict } from '../ml/bribeJudge';
 import { Timer } from './PhoneForms';
+
+/** What the phone sends on submit (Play.tsx adds type/playerId/t). */
+export interface BribeSubmit {
+  drawingId: string; png: string; final: true;
+  label: string; confidence: number; top: { label: string; p: number }[]; judgedBy: 'device' | 'none';
+}
+
+interface Verdict extends BribeVerdict { value: number; accepted: boolean; comment: string }
 
 type Pt = { x: number; y: number }; // 0..1 board coords
 type Stroke = { color: string; w: number; pts: Pt[] };
@@ -13,9 +23,21 @@ const COLORS = [
   { c: '#e6a100', n: 'Bier-Gelb' },
 ];
 const LINE_W = 0.022; // fraction of board size
-const LIVE_MS = 1200;
+const LIVE_IDLE_MS = 650;   // run a live guess this long after the last stroke
+const FINAL_WAIT_MS = 2500; // max wait for the model on submit
 
 const labelDe = (id: string) => BRIBE_LABELS.find((l) => l.id === id)?.de ?? (id === 'unknown' ? 'Unbekanntes Objekt' : id);
+
+const valueOf = (id: string) => BRIBE_LABELS.find((l) => l.id === id)?.value ?? 1;
+
+function localComment(label: string, accepted: boolean): string {
+  const l = BRIBE_LABELS.find((b) => b.id === label);
+  if (!accepted) return 'Zu spät. Der Schalter ist geschlossen.';
+  if (!l) return 'Formlos, aber angenommen.';
+  if (l.value >= 5) return `${l.de}! Das wird wohlwollend geprüft.`;
+  if (l.value >= 3) return `${l.de}. Angenommen.`;
+  return `${l.de}? Na gut.`;
+}
 
 function newId() {
   return `d${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -62,9 +84,11 @@ export function BribeBoard({ active, timeLeft, bribes, send, subscribe }: {
   active: boolean;
   timeLeft: number | null;
   bribes: number;
-  send: (drawingId: string, png: string, final: boolean) => void;
+  send: (d: BribeSubmit) => void;
   subscribe: (l: (m: ServerMsg) => void) => () => void;
 }) {
+  const ai = useBribeJudge();
+  useEffect(() => { void preloadBribeJudge(); }, []);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const strokesRef = useRef<Stroke[]>([]);
   const drawingRef = useRef<Stroke | null>(null);
@@ -74,9 +98,10 @@ export function BribeBoard({ active, timeLeft, bribes, send, subscribe }: {
   const idRef = useRef(drawingId);
   idRef.current = drawingId;
   const dirtyRef = useRef(false);
-  const [guess, setGuess] = useState<DrawingResultMsg | null>(null);
+  const lastStrokeAt = useRef(0);
+  const [guess, setGuess] = useState<BribeVerdict | null>(null);
   const [phase, setPhase] = useState<'draw' | 'sent' | 'verdict'>('draw');
-  const [verdict, setVerdict] = useState<DrawingResultMsg | null>(null);
+  const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [submitted, setSubmitted] = useState(0);
   const sendRef = useRef(send);
   sendRef.current = send;
@@ -130,6 +155,7 @@ export function BribeBoard({ active, timeLeft, bribes, send, subscribe }: {
     strokesRef.current = [...strokesRef.current, s];
     drawingRef.current = null;
     dirtyRef.current = true;
+    lastStrokeAt.current = performance.now();
     setNStrokes(strokesRef.current.length);
     redraw();
   };
@@ -150,37 +176,51 @@ export function BribeBoard({ active, timeLeft, bribes, send, subscribe }: {
     redraw();
   };
 
-  // --- live guesses (non-final) every LIVE_MS while something changed
+  // --- live guesses, computed ON THE PHONE shortly after each stroke (nothing is sent)
   useEffect(() => {
-    if (phase !== 'draw' || !active) return;
+    if (phase !== 'draw' || ai.state !== 'ready') return;
+    let running = false;
     const iv = setInterval(() => {
-      if (!dirtyRef.current || !strokesRef.current.length || drawingRef.current) return;
+      if (running || !dirtyRef.current || drawingRef.current || !strokesRef.current.length) return;
+      if (performance.now() - lastStrokeAt.current < LIVE_IDLE_MS) return;
       dirtyRef.current = false;
-      sendRef.current(idRef.current, exportPng(strokesRef.current), false);
-    }, LIVE_MS);
+      running = true;
+      const strokes = strokesRef.current;
+      void judgeDrawing((ctx, size) => paint(ctx, strokes, size, 3)).then((v) => {
+        running = false;
+        if (v && strokesRef.current.length) setGuess(v);
+      });
+    }, 200);
     return () => clearInterval(iv);
-  }, [phase, active]);
+  }, [phase, ai.state]);
 
-  // --- results from the server
+  // --- the server confirms value/acceptance (optional; the local verdict is shown immediately)
   useEffect(() => subscribe((m) => {
-    if (m.type !== 'drawing.result' || m.drawingId !== idRef.current) return;
-    if (m.final) { setVerdict(m); setPhase('verdict'); navigator.vibrate?.(80); }
-    else setGuess(m);
+    if (m.type !== 'drawing.result' || !m.final || m.drawingId !== idRef.current) return;
+    setVerdict((v) => (v ? { ...v, value: m.value, accepted: !!m.accepted, comment: m.comment ?? v.comment } : v));
   }), [subscribe]);
 
-  // verdict timeout: show "eingereicht" even without a server verdict
-  useEffect(() => {
-    if (phase !== 'sent') return;
-    const t = setTimeout(() => setPhase((p) => (p === 'sent' ? 'verdict' : p)), 6000);
-    return () => clearTimeout(t);
-  }, [phase]);
-
-  const submit = () => {
-    if (!strokesRef.current.length) return;
-    sendRef.current(drawingId, exportPng(strokesRef.current), true);
-    setSubmitted((n) => n + 1);
-    setVerdict(null);
+  const submit = async () => {
+    if (!strokesRef.current.length || phase !== 'draw') return;
+    const strokes = strokesRef.current;
+    const id = drawingId;
     setPhase('sent');
+    const judged = ai.state === 'ready' || ai.state === 'loading'
+      ? await Promise.race([
+          judgeDrawing((ctx, size) => paint(ctx, strokes, size, 3)),
+          new Promise<null>((r) => setTimeout(() => r(null), FINAL_WAIT_MS)),
+        ])
+      : null;
+    const v: BribeVerdict = judged ?? { label: UNKNOWN, confidence: 0, top: [] };
+    sendRef.current({
+      drawingId: id, png: exportPng(strokes), final: true,
+      label: v.label, confidence: v.confidence, top: v.top, judgedBy: judged ? 'device' : 'none',
+    });
+    const accepted = active;
+    setSubmitted((n) => n + 1);
+    setVerdict({ ...v, value: accepted ? valueOf(v.label) : 0, accepted, comment: localComment(v.label, accepted) });
+    setPhase('verdict');
+    navigator.vibrate?.(80);
   };
   const another = () => {
     clear();
@@ -205,7 +245,7 @@ export function BribeBoard({ active, timeLeft, bribes, send, subscribe }: {
             <>
               <div className="bv-k">Bescheid · Bestechung Nr. {submitted}</div>
               <div className="bv-label">{labelDe(verdict.label)}</div>
-              <div className="bv-conf">CLIP-Konfidenz {Math.round(verdict.confidence * 100)} %</div>
+              <div className="bv-conf">{verdict.top.length ? `On-Device-KI · ${Math.round(verdict.confidence * 100)} %` : 'Ohne KI-Prüfung eingereicht'}</div>
               <div className="bv-value">
                 {Array.from({ length: 5 }, (_, i) => <span key={i} className={i < Math.round(verdict.value) ? 'on' : ''}>★</span>)}
               </div>
@@ -245,7 +285,10 @@ export function BribeBoard({ active, timeLeft, bribes, send, subscribe }: {
             <button className="tool-btn" onClick={clear} disabled={!nStrokes}>✕</button>
           </div>
           <div className="ai-guess">
-            <div className="ag-k"><i />CLIP ViT-B/32 · zero-shot</div>
+            <div className="ag-k"><i />{ai.state === 'ready'
+              ? `on-device · ${ai.model} · ${ai.device === 'webgpu' ? 'WebGPU' : 'WASM'}`
+              : ai.state === 'loading' ? `KI lädt aufs Handy … ${Math.round(ai.progress * 100)} %`
+              : ai.state === 'error' ? 'KI nicht verfügbar – Einreichen geht trotzdem' : 'KI startet …'}</div>
             {top.length && guess ? (
               <>
                 <div className="ag-main">Ich sehe: <b>{labelDe(guess.label)}</b> · {Math.round(guess.confidence * 100)} %</div>
@@ -256,10 +299,10 @@ export function BribeBoard({ active, timeLeft, bribes, send, subscribe }: {
                 </div>
               </>
             ) : (
-              <div className="ag-main dim">{nStrokes ? 'Analysiere…' : 'Wartet auf Ihre Zeichnung.'}</div>
+              <div className="ag-main dim">{!nStrokes ? 'Wartet auf Ihre Zeichnung.' : ai.state === 'ready' ? 'Analysiere…' : ai.state === 'loading' ? 'Modell wird geladen…' : 'Zeichnen Sie ruhig weiter.'}</div>
             )}
           </div>
-          <button className="big-btn bribe-submit" onClick={submit} disabled={!nStrokes || phase !== 'draw' || !active}>Bestechung einreichen</button>
+          <button className="big-btn bribe-submit" onClick={() => { void submit(); }} disabled={!nStrokes || phase !== 'draw' || !active}>Bestechung einreichen</button>
         </>
       )}
       <div className="bribe-room">{bribes} Bestechungen im Raum eingegangen</div>

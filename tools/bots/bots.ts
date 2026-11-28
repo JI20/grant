@@ -107,7 +107,10 @@ class Bot {
     ws.send(JSON.stringify({ type: 'player.mesh', playerId: this.playerId, t: Date.now(), pts, state, grumpy: state === 'grumpy' ? this.grumpiness : 0 }));
   }
 
-  /** FORM_BRIBE: doodle 1–2 bribes at random times during ACTIVE (plus a live guess before each). */
+  /**
+   * FORM_BRIBE: doodle 1–2 bribes at random times during ACTIVE. Real phones judge drawings on-device
+   * (MobileCLIP); bots can't run the model, so they send the verdict a phone would produce for the doodle.
+   */
   drawTick(now: number, elapsed: number, key: string) {
     if (!DRAW || !this.playerId || !this.ws) return;
     if (this.drawKey !== key) {
@@ -120,13 +123,21 @@ class Bot {
       const kind = DOODLE_WEIGHTS[Math.floor(Math.random() * DOODLE_WEIGHTS.length)] ?? DOODLES[0];
       const png = doodle(kind);
       const drawingId = `${this.playerId.slice(0, 6)}-${now.toString(36)}`;
-      this.ws.send(JSON.stringify({ type: 'player.drawing', playerId: this.playerId, t: now, drawingId: drawingId + 'g', png, final: false }));
+      const label = kind === 'scribble' ? 'unknown' : kind;
+      const confidence = Math.round((0.72 + Math.random() * 0.27) * 1000) / 1000;
+      const runnerUp = DOODLES.filter((d) => d !== kind && d !== 'scribble')[Math.floor(Math.random() * 3)] ?? 'sun';
+      const top = label === 'unknown'
+        ? [{ label: runnerUp, p: 0.03 }]
+        : [{ label, p: confidence }, { label: runnerUp, p: Math.round((1 - confidence) * 800) / 1000 }];
       const ws = this.ws;
       setTimeout(() => {
         if (ws.readyState !== ws.OPEN) return;
         drawStats.sent++;
-        ws.send(JSON.stringify({ type: 'player.drawing', playerId: this.playerId, t: Date.now(), drawingId, png, final: true }));
-      }, 1200);
+        ws.send(JSON.stringify({
+          type: 'player.drawing', playerId: this.playerId, t: Date.now(), drawingId, png, final: true,
+          label, confidence, top, judgedBy: 'device',
+        }));
+      }, 1200 + Math.random() * 3000); // "drawing time"
     }
   }
 

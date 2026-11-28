@@ -10,12 +10,15 @@
     "typecheck": "pnpm -r typecheck && tsc -p tools/tsconfig.json --noEmit",
     "bots": "tsx tools/bots/bots.ts",
     "clips": "tsx tools/clips/render.ts",
-    "grant:try": "tsx tools/clips/try.ts"
+    "grant:try": "tsx tools/clips/try.ts",
+    "ml:embed": "tsx tools/ml/embed-prompts.ts",
+    "ml:verify": "tsx tools/ml/verify.ts"
   },
   "dependencies": {
     "@grant/shared": "workspace:*"
   },
   "devDependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "@types/node": "^22.10.0",
     "@types/ws": "^8.5.13",
     "concurrently": "^9.1.0",

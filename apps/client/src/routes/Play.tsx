@@ -16,7 +16,8 @@ import { MiniBar, useAvatarState } from '../ui/components';
 import {
   Certificate, FaceStamp, FormStamps, GRUMPY_TARGET, GrumpyForm, NoLaughForm, PHONE_TITLE, SmileForm,
 } from '../forms/PhoneForms';
-import { BribeBoard } from '../forms/BribeBoard';
+import { BribeBoard, type BribeSubmit } from '../forms/BribeBoard';
+import { preloadBribeJudge } from '../ml/bribeJudge';
 import { FaceMeshCam } from '../forms/FaceMeshCam';
 import '../ui/theme.css';
 import '../ui/play.css';
@@ -70,6 +71,8 @@ export default function Play() {
     void requestWakeLock();
     localStorage.setItem('grant.nick', nickname.trim());
     setJoined(true);
+    // On-device bribe AI (~23 MB from the HF CDN, cached): start after the face tracker, long before Formular 2.
+    setTimeout(() => { void preloadBribeJudge(); }, 8000);
     void p.then((m) => {
       setMedia(m);
       if (m.videoStream) { void loadFaceLandmarker().catch(() => {}); setCalib('running'); } else setCalib('done');
@@ -182,9 +185,9 @@ export default function Play() {
   }, [conn.connected, conn.playerId, hasCam, calib]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- bribe drawings ----------
-  const sendDrawing = useCallback((drawingId: string, png: string, final: boolean) => {
+  const sendDrawing = useCallback((d: BribeSubmit) => {
     if (!conn.playerId) return;
-    conn.send({ type: 'player.drawing', playerId: conn.playerId, t: conn.serverNow(), drawingId, png, final });
+    conn.send({ type: 'player.drawing', playerId: conn.playerId, t: conn.serverNow(), ...d });
   }, [conn.playerId, conn.send, conn.serverNow]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- own violation flash ----------

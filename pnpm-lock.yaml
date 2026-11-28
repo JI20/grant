@@ -12,6 +12,9 @@ importers:
         specifier: workspace:*
         version: link:packages/shared
     devDependencies:
+      '@huggingface/transformers':
+        specifier: ^4.3.2
+        version: 4.3.2(@types/node@22.20.7)
       '@types/node':
         specifier: ^22.10.0
         version: 22.20.7
@@ -36,6 +39,9 @@ importers:
       '@grant/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@huggingface/transformers':
+        specifier: ^4.3.2
+        version: 4.3.2(@types/node@22.20.7)
       '@mediapipe/tasks-vision':
         specifier: ^0.10.21
         version: 0.10.35
@@ -79,9 +85,6 @@ importers:
       '@grant/shared':
         specifier: workspace:*
         version: link:../../packages/shared
-      '@huggingface/transformers':
-        specifier: ^4.3.2
-        version: 4.3.2(@types/node@22.20.7)
       fastify:
         specifier: ^5.2.0
         version: 5.12.8

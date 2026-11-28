@@ -52,16 +52,22 @@ docker build -t grant .
 docker run -p 8080:8080 -e CONSOLE_KEY=secret -e PUBLIC_URL=https://… grant
 ```
 
-## Bribe AI (CLIP) model
+## Bribe AI (on the phones)
 
-The bribery form judges drawings with CLIP (`Xenova/clip-vit-base-patch32`, q8) **on the server**, free and offline
-once cached. First start downloads ~160 MB into `apps/server/cache/models` (gitignored); after that no network is
-needed. The server logs `[vision] CLIP ready … in ~500 ms` at startup. If the model can't load (no cache, no
-internet), the show still runs: every bribe counts as "unknown" with value 1 and nothing appears in the gallery.
-**Before the demo: start the server once with internet** so the cache is warm. On Render/Docker the cache is not
-persisted, so the first start there downloads it again.
+The bribery form is judged **on each phone**, not on the server (the server has no ML at all, so a free host is
+enough). Phones run MobileCLIP-S0 (`Xenova/mobileclip_s0`, vision encoder in fp16) with transformers.js, WebGPU
+when available, else WASM. Zero-shot: the drawing's image embedding is compared to text embeddings of the
+bribe prompts, which are precomputed once on the laptop (`pnpm ml:embed` → `apps/client/public/models/bribe-prompts.json`,
+94 KB, committed). The q8 vision model is useless on line drawings; fp16 matches fp32 (`pnpm ml:verify`: 15/15 on
+test doodles, ~23 ms in Node).
 
-Rates to expect (20 bots): drawing judged in ~50 ms, mesh relay to screens 4 Hz ≈ 4 KB per face per second.
+What a phone downloads, **from public CDNs, not from our server**: the model (~23 MB, huggingface.co) and the
+onnxruntime-web wasm (~27 MB, ~7 MB compressed, cdn.jsdelivr.net), plus a ~0.6 MB JS chunk from our server. The
+download starts 8 s after the Join tap (after the face tracker) and is cached by the browser afterwards. If the
+model can't load (old phone, no internet), the phone still submits; the bribe counts as "unknown" with value 1.
+The server only validates the phone's verdict, scores it and relays the drawing (a ~10 KB PNG) to the big screen.
+
+Rates to expect (20 bots): mesh relay to screens 4 Hz ≈ 4 KB per face per second; one ~10 KB PNG per bribe.
 
 ## Environment
 
@@ -76,7 +82,7 @@ Rates to expect (20 bots): drawing judged in ~50 ms, mesh relay to screens 4 Hz 
 
 ## Rehearsal checklist
 
-- [ ] Server log shows `[vision] CLIP ready` (bribe drawings get recognised).
+- [ ] Each test phone shows "on-device · MobileCLIP-S0" on the whiteboard (model downloaded + cached).
 
 - [ ] `/healthz` OK on the public URL; `/screen` opened through the public URL, "open the office" clicked (unlocks audio)
 - [ ] Console on a teammate's phone: `/console?key=…`

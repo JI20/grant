@@ -13,7 +13,7 @@ import {
   BRIBE_GALLERY_MAX, BRIBE_MAX_PER_PLAYER, BRIBE_REACT_GAP_MS, BRIBE_TARGET_PER_PLAYER,
   FALLBACK_OFFERS, FINALE_BEATS, FORM2_JOKES, FORMS, INTRO_BEATS, JOIN_MILESTONES, PHASE_FORM, type RoundDef,
 } from './forms';
-import { BribeJudge, UNKNOWN, bribeComment } from '../vision/clip';
+import { UNKNOWN, bribeComment, bribeValue, sanitizeVerdict } from './bribe';
 import { boundedProgress, clamp01, grumpinessFor, type SliceKey } from './grumpiness';
 
 class Aborted extends Error {}
@@ -35,7 +35,6 @@ const MESH_MAX_FACES = 40;
 const MESH_FRESH_MS = 2000;
 const PNG_MAX_CHARS = 500_000;
 
-interface DrawJob { playerId: string; msg: PlayerDrawingMsg; accept: boolean }
 
 export interface EngineOpts {
   brain: Brain;
@@ -70,7 +69,6 @@ export class Engine {
   sufferingTarget: number;
   bribeTarget = BRIBE_TARGET_PER_PLAYER;
   stats: RoomStats = { ...EMPTY_STATS };
-  readonly judge = new BribeJudge();
 
   private readonly brain: Brain;
   private readonly room: Room;
@@ -99,9 +97,6 @@ export class Engine {
   private pendingBribeLabels: string[] = [];
   private reactedLabels = new Set<string>();
   private lastBribeReactAt = 0;
-  private drawFinals: DrawJob[] = [];
-  private drawLatest = new Map<string, DrawJob>();
-  private drawBusy = false;
   // mesh relay
   private lastMeshAt = 0;
   private lastMeshCount = 0;
@@ -117,7 +112,6 @@ export class Engine {
 
   start() {
     if (!this.timer) this.timer = setInterval(() => this.tick(), TICK_MS);
-    void this.judge.init(); // CLIP loads in the background; the show runs regardless
   }
 
   stop() {
@@ -161,30 +155,26 @@ export class Engine {
     };
   }
 
-  /** Bribe drawing from a phone (FORM_BRIBE). Judged by CLIP, answered with drawing.result. */
+  /**
+   * Final bribe drawing from a phone (FORM_BRIBE). The PHONE judged it on-device (MobileCLIP-S0) and sends
+   * label/confidence/top; the server validates, scores and relays (no ML here). Non-final drawings are ignored.
+   */
   onDrawing(playerId: string, m: PlayerDrawingMsg) {
     const p = this.room.players.get(playerId);
-    if (!p) return;
+    if (!p || !m.final) return;
     const drawingId = typeof m.drawingId === 'string' ? m.drawingId.slice(0, 64) : '';
-    if (!drawingId || typeof m.png !== 'string' || !m.png.startsWith('data:image/png;base64,') || m.png.length > PNG_MAX_CHARS) {
-      if (drawingId) this.room.sendToPlayer(playerId, {
-        type: 'drawing.result', drawingId, final: !!m.final, label: UNKNOWN, confidence: 0, value: 0, accepted: false, top: [],
+    if (!drawingId) return;
+    if (typeof m.png !== 'string' || !m.png.startsWith('data:image/png;base64,') || m.png.length > PNG_MAX_CHARS) {
+      this.room.sendToPlayer(playerId, {
+        type: 'drawing.result', drawingId, final: true, label: UNKNOWN, confidence: 0, value: 0, accepted: false, top: [],
         comment: 'Formfehler. Zeichnung unleserlich.',
       });
       return;
     }
     p.lastSeen = Date.now();
-    const msg: PlayerDrawingMsg = { ...m, drawingId, final: !!m.final };
-    if (msg.final) {
-      const accept = this.phase === 'FORM_BRIBE' && this.step === 'ACTIVE' && p.bribesThisForm < BRIBE_MAX_PER_PLAYER;
-      if (accept) p.bribesThisForm++; // reserve the slot now
-      this.drawLatest.delete(playerId);
-      this.drawFinals.push({ playerId, msg, accept });
-    } else {
-      if (this.phase !== 'FORM_BRIBE') return;
-      this.drawLatest.set(playerId, { playerId, msg, accept: false });
-    }
-    void this.pumpDrawings();
+    const accept = this.phase === 'FORM_BRIBE' && this.step === 'ACTIVE' && p.bribesThisForm < BRIBE_MAX_PER_PLAYER;
+    if (accept) p.bribesThisForm++;
+    this.acceptDrawing(playerId, { ...m, drawingId, final: true }, accept);
   }
 
   /** Accepted bribes, for a screen that joins late. */
@@ -411,44 +401,22 @@ export class Engine {
 
   // ------------------------------------------------------------------ bribery
 
-  private async pumpDrawings() {
-    if (this.drawBusy) return;
-    this.drawBusy = true;
-    try {
-      for (;;) {
-        let job = this.drawFinals.shift();
-        if (!job) {
-          const first = this.drawLatest.entries().next();
-          if (first.done) break;
-          this.drawLatest.delete(first.value[0]);
-          job = first.value[1];
-        }
-        await this.judgeDrawing(job);
-      }
-    } catch (e) {
-      console.error('[engine] drawing pump', e);
-    } finally {
-      this.drawBusy = false;
-    }
-  }
-
-  private async judgeDrawing(job: DrawJob) {
-    const { playerId, msg, accept } = job;
+  private acceptDrawing(playerId: string, msg: PlayerDrawingMsg, accept: boolean) {
     const g = this.gen;
-    const r = await this.judge.judge(msg.png);
+    const r = sanitizeVerdict(msg);
     const known = r.label !== UNKNOWN ? BRIBE_LABELS.find((b) => b.id === r.label) : undefined;
-    const value = msg.final && accept ? (known ? known.value : 1) : 0;
+    const value = accept ? bribeValue(r.label) : 0;
     this.room.sendToPlayer(playerId, {
-      type: 'drawing.result', drawingId: msg.drawingId, final: msg.final,
-      label: r.label, confidence: r.confidence, value, accepted: msg.final ? accept : undefined, top: r.top,
-      comment: bribeComment(r.label, msg.final, accept, r.confidence),
+      type: 'drawing.result', drawingId: msg.drawingId, final: true,
+      label: r.label, confidence: r.confidence, value, accepted: accept, top: r.top,
+      comment: bribeComment(r.label, accept),
     });
-    if (!msg.final || !accept || g !== this.gen) return;
+    if (!accept || g !== this.gen) return;
 
     const p = this.room.players.get(playerId);
     this.bribeCount++;
     this.bribeValueSum += value;
-    if (this.log) console.log(`[bribe] ${p?.nickname ?? playerId}: ${r.label} (${Math.round(r.confidence * 100)} %, ${r.ms} ms${r.model ? '' : ', heuristic'}) +${value}`);
+    if (this.log) console.log(`[bribe] ${p?.nickname ?? playerId}: ${r.label} (${Math.round(r.confidence * 100)} %, ${r.device ? 'on-device' : 'no model'}) +${value}`);
     if (known) {
       // Only recognised bribes go on the big screen (keeps random scribbles off the projector).
       const item: BribeMsg = {
@@ -493,8 +461,6 @@ export class Engine {
     this.pendingBribeLabels = [];
     this.reactedLabels.clear();
     this.lastBribeReactAt = 0;
-    this.drawFinals = [];
-    this.drawLatest.clear();
   }
 
   // ------------------------------------------------------------------ say queue
@@ -723,7 +689,7 @@ export class Engine {
     await this.sayOffer('form1.offer', g);
   }
 
-  /** Form 2 (v2): Bestechung = draw a bribe on the phone, judged by CLIP on the server. */
+  /** Form 2: Bestechung = draw a bribe on the phone, judged on-device by MobileCLIP (phones send the verdict). */
   private async bribe(g: number) {
     const [r] = FORMS.bribe.rounds;
     this.enterForm('bribe');

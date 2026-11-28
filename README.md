@@ -7,7 +7,7 @@ Bavarian hat, takes over the platform. Everyone waiting joins on their phone via
 him together by completing four bureaucratic forms (all in German, with English subtitles on the big screen):
 
 1. **Leidensnachweis**: pull your grumpiest face (live face mesh + blendshapes measure the frown)
-2. **Bestechung**: draw him a bribe on your phone (Brezn, Maß, Dackel, …), judged live by a CLIP vision model
+2. **Bestechung**: draw him a bribe on your phone (Brezn, Maß, Dackel, …), judged live by a CLIP model running on the phone
 3. **§12 Lachverbot**: don't laugh at his jokes, then look your neighbour in the eye (designed to fail)
 4. **Lächelpflicht**: smile *genuinely*; the phone tells real (Duchenne) smiles from fake ones
 
@@ -16,8 +16,8 @@ made some new friends.
 
 Everything runs **free and offline**. There's no paid API: the voice is macOS `say` ("Markus (Enhanced)"),
 the brain is a scripted spine plus mock improv, face sensing runs on the phone (MediaPipe FaceLandmarker),
-and bribe drawings are judged by zero-shot CLIP ViT-B/32 on the laptop (transformers.js, cached in
-`apps/server/cache/models` after the first run). Phones never send camera images or audio: only scores,
+and bribe drawings are judged zero-shot by MobileCLIP-S0 **on each phone** (transformers.js, WebGPU/WASM; ~23 MB from
+the Hugging Face CDN on first use, then cached), so the server needs no ML. Phones never send camera images or audio: only scores,
 ~130 face-contour points for the big screen's mesh wall, and the bribe drawings people choose to submit.
 
 ## Quick start
