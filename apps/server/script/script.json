@@ -388,6 +388,38 @@
     ]
   },
   {
+    "beat": "offer.declined",
+    "id": "offer.declined.1",
+    "text": "Nicht? Sie lehnen ab? Ärgerlich. Sehr ärgerlich.",
+    "en": "No? You decline? Annoying. Very annoying.",
+    "emotion": "annoyed",
+    "actions": []
+  },
+  {
+    "beat": "offer.declined",
+    "id": "offer.declined.2",
+    "text": "Abgelehnt. Von Ihnen. Unerhört.",
+    "en": "Declined. By you. Outrageous.",
+    "emotion": "annoyed",
+    "actions": []
+  },
+  {
+    "beat": "offer.declined",
+    "id": "offer.declined.3",
+    "text": "Keiner will es. Typisch.",
+    "en": "Nobody wants it. Typical.",
+    "emotion": "annoyed",
+    "actions": []
+  },
+  {
+    "beat": "offer.declined",
+    "id": "offer.declined.4",
+    "text": "Ich vermerke: Angebot abgelehnt. Das wird Konsequenzen haben. Wahrscheinlich keine.",
+    "en": "Noted: offer declined. There will be consequences. Probably none.",
+    "emotion": "annoyed",
+    "actions": []
+  },
+  {
     "beat": "finale.detector",
     "id": "finale.detector.1",
     "text": "Moment. Das System meldet ein echtes Lächeln… am Schalter.",

@@ -359,10 +359,6 @@ export class Engine {
       if (w.form === 'form3') {
         const share = this.stats.active > 0 ? this.stats.echt / this.stats.active : 0;
         if (share >= 0.8) { if (this.echtHighSince == null) this.echtHighSince = now; } else this.echtHighSince = null;
-        if (this.progress >= 0.5 && !this.form3OfferPlayed) {
-          this.form3OfferPlayed = true;
-          void this.sayOffer('form3.offer', this.gen).catch(() => {});
-        }
       }
     }
 
@@ -519,11 +515,15 @@ export class Engine {
     return msg;
   }
 
+  /** Between challenges only: counter-offer (shown big on the screen), G.R.A.N.T. notes it was declined, cleared. */
   private async sayOffer(beat: string, g: number) {
     await this.say(beat, g, (m) => {
       this.offer = m?.text ?? FALLBACK_OFFERS[beat] ?? null;
       this.broadcastState();
     });
+    await this.say('offer.declined', g);
+    this.offer = null;
+    this.broadcastState();
   }
 
   /** Console `say {beatId}`: not tied to the runner. */
@@ -652,6 +652,7 @@ export class Engine {
     this.progressMarks.clear();
     this.echtHighSince = null;
     this.form3OfferPlayed = false;
+    this.offer = null; // offers belong between challenges, never during one
     this.agg.resetForm();
     for (const p of this.room.players.values()) { p.sufferDone = false; p.bribesThisForm = 0; }
     if (id === 'bribe') { this.resetBribes(); this.gallery = []; }
@@ -760,6 +761,7 @@ export class Engine {
     this.forced = null;
     this.setStep('RESULT', null);
     await this.resultLine('form3', result === 'approved' ? 'form3.success' : 'form3.fail', result, g);
+    await this.sayOffer('form3.offer', g);
   }
 
   private async finale(g: number) {

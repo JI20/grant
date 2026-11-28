@@ -13,7 +13,7 @@
   },
   "intro.colleagues.1": {
     "file": "intro.colleagues.1.m4a",
-    "durationMs": 8339,
+    "durationMs": 8397,
     "text": "Oberamtsrat G.R.A.N.T., grüß Gott. Wie alle meine Kollegen bin ich zutiefst unmotiviert. Anwesende Mitarbeiter der Stadt München natürlich ausgenommen.",
     "voice": "say:Markus (Enhanced)+:205"
   },
@@ -273,6 +273,30 @@
     "file": "form3.fail.1.m4a",
     "durationMs": 4539,
     "text": "Nicht überzeugend. Abgelehnt. Obwohl… meine Laune ist irgendwie… anders.",
+    "voice": "say:Markus (Enhanced)+:205"
+  },
+  "offer.declined.1": {
+    "file": "offer.declined.1.m4a",
+    "durationMs": 3469,
+    "text": "Nicht? Sie lehnen ab? Ärgerlich. Sehr ärgerlich.",
+    "voice": "say:Markus (Enhanced)+:205"
+  },
+  "offer.declined.2": {
+    "file": "offer.declined.2.m4a",
+    "durationMs": 2596,
+    "text": "Abgelehnt. Von Ihnen. Unerhört.",
+    "voice": "say:Markus (Enhanced)+:205"
+  },
+  "offer.declined.3": {
+    "file": "offer.declined.3.m4a",
+    "durationMs": 1705,
+    "text": "Keiner will es. Typisch.",
+    "voice": "say:Markus (Enhanced)+:205"
+  },
+  "offer.declined.4": {
+    "file": "offer.declined.4.m4a",
+    "durationMs": 5129,
+    "text": "Ich vermerke: Angebot abgelehnt. Das wird Konsequenzen haben. Wahrscheinlich keine.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "finale.detector.1": {

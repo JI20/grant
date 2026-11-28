@@ -119,6 +119,8 @@ const GERMAN_VOICE_TWEAKS: [RegExp, string][] = [
   [/\bKfz\b/g, 'K-F-Z'],
   [/\bz\.\s?B\./g, 'zum Beispiel'],
   [/\bQR-Code\b/g, 'Q-R-Code'],
+  // "Grant" must be the Bavarian word (short German a: grumpy), not the English name "Grent".
+  [/\bGrant\b/g, 'Grannt'],
 ];
 
 export function isGermanVoice(voice: string): boolean {
