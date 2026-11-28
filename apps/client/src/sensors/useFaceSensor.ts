@@ -2,8 +2,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Thresholds } from '@grant/shared';
 import type { FaceLandmarker } from '@mediapipe/tasks-vision';
-import { AutoBaseline, FaceStateMachine, detect, extractMetrics, loadFaceLandmarker } from './face';
-import { EMPTY_FACE_READING, type Baseline, type FaceMode, type FaceReading, type FaceSensor } from './types';
+import { AutoBaseline, FaceStateMachine, GRUMPY_GAIN, detect, extractMetrics, loadFaceLandmarker } from './face';
+import { EMPTY_FACE_READING, type Baseline, type FaceMode, type FaceReading, type FaceSensor, type Landmark } from './types';
 
 const TARGET_FPS = 12;
 const UI_MS = 90;
@@ -35,6 +35,8 @@ export function useFaceSensor(opts: {
   const [reading, setReading] = useState<FaceReading>(EMPTY_FACE_READING);
   const [laughCount, setLaughCount] = useState(0);
   const ref = useRef<FaceReading>(EMPTY_FACE_READING);
+  const landmarksRef = useRef<FaceSensor['landmarksRef']>({ current: null, version: 0, videoW: 0, videoH: 0 }).current;
+  const blendRef = useRef<FaceSensor['blendRef']>({ current: {} }).current;
 
   const thRef = useRef(opts.thresholds);
   thRef.current = opts.thresholds;
@@ -57,6 +59,8 @@ export function useFaceSensor(opts: {
       setReady(false);
       smRef.current.reset();
       const idle: FaceReading = { ...ref.current, state: 'neutral', laughing: false, fps: 0 };
+      landmarksRef.current = null;
+      landmarksRef.version++;
       ref.current = idle;
       setReading(idle);
       return;
@@ -92,15 +96,23 @@ export function useFaceSensor(opts: {
             const res = detect(lm, videoEl, now);
             const m = extractMetrics(res);
             const th = thRef.current;
-            if (m.hasFace) autoRef.current.push(m.smile, m.eyesRaw);
+            if (m.hasFace) autoRef.current.push(m.smile, m.eyesRaw, m.grumpyRaw);
             const base = blRef.current?.eyesRaw ?? autoRef.current.value();
             const eyes = m.eyesRaw - base;
-            const state = smRef.current.update(m.hasFace, m.smile, eyes, now, th, modeRef.current);
+            const gBase = blRef.current?.grumpyRaw ?? autoRef.current.grumpy();
+            const grumpy = m.hasFace ? Math.max(0, Math.min(1, (m.grumpyRaw - gBase) * GRUMPY_GAIN)) : 0;
+            const state = smRef.current.update(m.hasFace, m.smile, eyes, now, th, modeRef.current, grumpy);
+            landmarksRef.current = (m.landmarks as Landmark[] | null);
+            landmarksRef.version++;
+            landmarksRef.videoW = videoEl.videoWidth;
+            landmarksRef.videoH = videoEl.videoHeight;
+            blendRef.current = m.blend;
             fpsCount++;
             if (now - fpsSince >= 1000) { fps = (fpsCount * 1000) / (now - fpsSince); fpsCount = 0; fpsSince = now; }
             const r: FaceReading = {
               hasFace: m.hasFace, smile: m.smile, eyesRaw: m.eyesRaw, eyes, state,
               fps: Math.round(fps * 10) / 10, t: Date.now(), laughing: smRef.current.laughOn,
+              grumpy, grumpyRaw: m.grumpyRaw,
             };
             ref.current = r;
             if (!gotFrame) { gotFrame = true; setReady(true); setError(null); }
@@ -128,5 +140,5 @@ export function useFaceSensor(opts: {
     };
   }, [enabled, videoEl, stream]);
 
-  return { ready, error, reading, ref, laughCount };
+  return { ready, error, reading, ref, laughCount, landmarksRef, blendRef };
 }

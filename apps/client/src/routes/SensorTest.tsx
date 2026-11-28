@@ -16,6 +16,7 @@ const SLIDERS: { key: keyof Thresholds; min: number; max: number; step: number }
   { key: 'eyesDelta', min: -0.1, max: 0.5, step: 0.005 },
   { key: 'micMargin', min: 0, max: 0.4, step: 0.005 },
   { key: 'laughBurst', min: 0, max: 0.5, step: 0.005 },
+  { key: 'grumpyOn', min: 0, max: 1, step: 0.01 },
 ];
 
 export default function SensorTest() {
@@ -95,6 +96,8 @@ export default function SensorTest() {
           <Num label="eyesRaw" v={r.eyesRaw} />
           <Num label="eyes (− baseline)" v={r.eyes} />
           <Bar v={Math.max(0, r.eyes) * 2} marks={[th.eyesDelta * 2]} color="#16a34a" />
+          <Num label="grumpy (v2)" v={r.grumpy ?? 0} />
+          <Bar v={r.grumpy ?? 0} marks={[th.grumpyOn ?? 0.35]} color="#ff8a1f" />
           <div style={S.row}><span>fps</span><b>{r.fps.toFixed(1)}</b></div>
           <div style={S.row}><span>laugh onsets</span><b>{face.laughCount}</b></div>
           <div style={S.row}>
@@ -108,6 +111,7 @@ export default function SensorTest() {
             <select style={S.btn} value={mode} onChange={(e) => setMode(e.target.value as FaceMode)}>
               <option value="smile">mode: smile (ECHT/FAKE)</option>
               <option value="laugh">mode: laugh</option>
+              <option value="grumpy">mode: grumpy (form 1)</option>
             </select>
           </div>
         </section>
