@@ -1,8 +1,9 @@
 // packages/shared/src/constants.ts
 import type { FormId, Phase, Thresholds } from './messages';
 export const DEFAULT_THRESHOLDS: Thresholds = {
-  smileOn: 0.5, smileLaugh: 0.6, eyesDelta: 0.12,
-  echtHoldMs: 400, fakeHoldMs: 800, laughHoldMs: 300,
+  // v4: lenient smile judge (real laughter was rejected too often)
+  smileOn: 0.45, smileLaugh: 0.6, eyesDelta: 0.06,
+  echtHoldMs: 250, fakeHoldMs: 1500, laughHoldMs: 300,
   micMargin: 0.08, laughBurst: 0.15,
   grumpyOn: 0.35,
 };
@@ -13,15 +14,23 @@ export const MESH_HZ = 4;                 // phones stream face meshes (after ca
 export const ACTIVE_WINDOW_MS = 2000;
 export const IMPROV_COOLDOWN_MS = 8000;
 export const IMPROV_TIMEOUT_MS = 2500;
-/** v2: form1 is a single 10 s "grumpiest face" round (form1B unused). */
+/** v4: form1 is a single 10 s voice round (complain out loud; form1B unused). */
 export const DEMO_BUDGETS_MS = { form1A: 10000, form1B: 0, bribe: 25000, form2A: 14000, form2B: 8000, form3: 30000 };
+/**
+ * v4: G.R.A.N.T.'s grumpiness only drops in the final smile challenge (the only place the bar is shown):
+ * the room has to laugh/smile genuinely together, every real laugh is a hit (see SMILE_HITS_PER_PLAYER).
+ */
 export const SLICES = {
-  form1: [100, 75], bribe: [75, 50], form2: [50, 30], form3: [30, 1], finale: [1, 0],
+  form2: [100, 100], form1: [100, 100], bribe: [100, 100], form3: [100, 1], finale: [1, 0],
 } as const;
+/** form3: hits needed = active players x this (each ECHT onset of a phone = one hit, debounced per phone). */
+export const SMILE_HITS_PER_PLAYER = 3;
+export const SMILE_HIT_DEBOUNCE_MS = 1200;
 export const ROOM_ID_DEFAULT = 'S8';
 
 // ---------------------------------------------------------------- v2: form order & titles
-export const FORM_ORDER: FormId[] = ['form1', 'bribe', 'form2', 'form3'];
+// v4 order: no-laughing first (face mesh = banger start), then complain out loud, bribe, smile together.
+export const FORM_ORDER: FormId[] = ['form2', 'form1', 'bribe', 'form3'];
 export const FORM_PHASE: Record<FormId, Phase> = {
   form1: 'FORM1_SUFFERING', bribe: 'FORM_BRIBE', form2: 'FORM2_NO_LAUGH', form3: 'FORM3_SMILE',
 };
@@ -30,10 +39,10 @@ export const PHASE_FORM: Partial<Record<Phase, FormId>> = {
 };
 /** Display titles; the display number is FORM_ORDER.indexOf(id) + 1. */
 export const FORM_TITLES: Record<FormId, { de: string; en: string; hintDe: string }> = {
-  form1: { de: 'Leidensnachweis', en: 'Proof of suffering', hintDe: 'Grantigstes Gesicht' },
+  form1: { de: 'Leidensnachweis', en: 'Proof of suffering', hintDe: 'Laut beschweren' },
   bribe: { de: 'Bestechung', en: 'Bribery', hintDe: 'Zeichne ein Geschenk' },
   form2: { de: '§12 Lachverbot', en: 'No laughing', hintDe: 'Nicht lachen' },
-  form3: { de: 'Lächelpflicht', en: 'Mandatory smile', hintDe: 'Echt lächeln' },
+  form3: { de: 'Lächelpflicht', en: 'Mandatory smile', hintDe: 'Gemeinsam echt lachen' },
 };
 
 // ---------------------------------------------------------------- v2: bribery (FORM_BRIBE)

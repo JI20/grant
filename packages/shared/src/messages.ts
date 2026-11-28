@@ -1,7 +1,8 @@
 // packages/shared/src/messages.ts
 export type Role = 'player' | 'screen' | 'console';
-// Show order (v2): LOBBY → INTRO → FORM1_SUFFERING (grumpiest face) → FORM_BRIBE (draw a bribe)
-//                  → FORM2_NO_LAUGH → FORM3_SMILE → FINALE → ARRIVAL.  See FORM_ORDER / FORM_PHASE.
+// Show order (v4): LOBBY → INTRO → FORM2_NO_LAUGH (Formular 1) → FORM1_SUFFERING (Formular 2: complain out
+// loud, mic) → FORM_BRIBE (3: draw a bribe) → FORM3_SMILE (4: laugh together, only here the grumpiness bar)
+// → FINALE → ARRIVAL.  See FORM_ORDER / FORM_PHASE.
 export type Phase =
   | 'LOBBY' | 'INTRO' | 'FORM1_SUFFERING' | 'FORM_BRIBE' | 'FORM2_NO_LAUGH'
   | 'FORM3_SMILE' | 'FINALE' | 'ARRIVAL';
@@ -44,6 +45,8 @@ export interface RoomStats {
   bribes?: number;        // accepted bribe drawings (FORM_BRIBE)
   bribeValue?: number;    // 0..1 normalised bribe progress (FORM_BRIBE)
   meshes?: number;        // players currently streaming a face mesh
+  hits?: number;          // v4 form3: genuine-laugh hits so far (ECHT onsets across phones)
+  hitsTarget?: number;    // v4 form3: hits needed (active players x SMILE_HITS_PER_PLAYER)
 }
 
 // ---------- client -> server ----------
