@@ -1,290 +1,290 @@
 {
   "intro.announce.1": {
     "file": "intro.announce.1.m4a",
-    "durationMs": 8253,
+    "durationMs": 8385,
     "text": "Sehr geehrte Fahrgäste. Due to a Föhn-related disagreement between two pigeons, the S8 to the airport is delayed by seven minutes.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "intro.hello.1": {
     "file": "intro.hello.1.m4a",
-    "durationMs": 5881,
+    "durationMs": 6020,
     "text": "Amt für Gute Laune, Department of Replacement Trains. Oberamtsrat G.R.A.N.T. speaking.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "intro.colleagues.1": {
     "file": "intro.colleagues.1.m4a",
     "durationMs": 7515,
     "text": "Like all my colleagues, I am deeply unmotivated. Present employees of the City of Munich are, of course, exempt.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "intro.authority.1": {
     "file": "intro.authority.1.m4a",
     "durationMs": 4928,
     "text": "I have the authority to send you a replacement train. I have no intention of using it.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "intro.obliged.1": {
     "file": "intro.obliged.1.m4a",
     "durationMs": 6677,
     "text": "Sadly, paragraph one obliges me to accept applications. Three forms. Let us get this over with.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "form1.instruct.1": {
     "file": "form1.instruct.1.m4a",
-    "durationMs": 8798,
+    "durationMs": 8917,
     "text": "Form one: proof of suffering. Replacement trains are only for citizens who suffer. On my signal: one long, heartfelt Ja mei.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "form1.go.1": {
     "file": "form1.go.1.m4a",
     "durationMs": 1186,
     "text": "Suffer. Now.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "form1.round1_result.1": {
     "file": "form1.round1_result.1.m4a",
-    "durationMs": 7076,
+    "durationMs": 7072,
     "text": "Unconvincing. I have heard more suffering from a Prussian ordering Weißwurst after noon. Again. With feeling.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "form1.round1_result.2": {
     "file": "form1.round1_result.2.m4a",
     "durationMs": 5913,
     "text": "Unconvincing. My fax machine suffers more, and it is switched off. Again. With feeling.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "form1.go2.1": {
     "file": "form1.go2.1.m4a",
     "durationMs": 1199,
     "text": "Again. Louder.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "form1.success.1": {
     "file": "form1.success.1.m4a",
     "durationMs": 4154,
     "text": "Fine. Suffering: documented. Form one: approved.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "form1.offer.1": {
     "file": "form1.offer.1.m4a",
     "durationMs": 4126,
     "text": "Counter-offer: one e-scooter. For all of you. Take turns.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "form2.instruct.1": {
     "file": "form2.instruct.1.m4a",
     "durationMs": 7777,
     "text": "Form two. Paragraph twelve: laughing during official proceedings is prohibited. Look at your phone. Keep a straight face.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "form2.joke1.1": {
     "file": "form2.joke1.1.m4a",
     "durationMs": 5181,
     "text": "Why did the civil servant not cross the road? It was not within his area of responsibility.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "form2.joke2.1": {
     "file": "form2.joke2.1.m4a",
     "durationMs": 2871,
     "text": "Knock knock. Who's there? Please take a number.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "form2.joke3.1": {
     "file": "form2.joke3.1.m4a",
     "durationMs": 4290,
     "text": "I once processed an application in under a week. They had me investigated.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "form2.stepB.1": {
     "file": "form2.stepB.1.m4a",
     "durationMs": 5413,
     "text": "Now look at the person next to you. Eye contact. Ten seconds. Do not laugh.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "form2.fail.1": {
     "file": "form2.fail.1.m4a",
     "durationMs": 4183,
     "text": "As expected. Violations everywhere. Form two: rejected.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "form2.aside.1": {
     "file": "form2.aside.1.m4a",
     "durationMs": 4717,
     "text": "Although I note that several of you laughed together. Irrelevant. My mood is unaffected.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "form2.offer.1": {
     "file": "form2.offer.1.m4a",
     "durationMs": 5553,
     "text": "Revised counter-offer: a rail replacement bus. It arrives in forty minutes. Probably.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "form3.instruct.1": {
     "file": "form3.instruct.1.m4a",
     "durationMs": 8833,
     "text": "Final form. This is, regrettably, the Office of Good Mood. Every applicant must smile. Genuinely. Fake smiles will be prosecuted.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "form3.go.1": {
     "file": "form3.go.1.m4a",
     "durationMs": 1647,
     "text": "Smile. That is an order.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "form3.offer.1": {
     "file": "form3.offer.1.m4a",
     "durationMs": 3144,
     "text": "Final offer. A rickshaw. The driver is my cousin.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "form3.success.1": {
     "file": "form3.success.1.m4a",
     "durationMs": 2343,
     "text": "Fine. Form three: approved.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "form1.fail.1": {
     "file": "form1.fail.1.m4a",
     "durationMs": 4798,
     "text": "Insufficient suffering. Form one: rejected. Have you tried being Prussian?",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "form2.success.1": {
     "file": "form2.success.1.m4a",
     "durationMs": 6516,
     "text": "Not a single laugh. Disturbing. Form two: approved. I am filing a complaint against myself.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "form3.fail.1": {
     "file": "form3.fail.1.m4a",
     "durationMs": 6129,
     "text": "Smiles: unconvincing. Form three: rejected. But my mood is… oddly unaffected.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "finale.detector.1": {
     "file": "finale.detector.1.m4a",
     "durationMs": 4391,
     "text": "One moment. The system has detected a genuine smile… at the counter.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "finale.malfunction.1": {
     "file": "finale.malfunction.1.m4a",
     "durationMs": 1357,
     "text": "That is a malfunction.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "finale.confession.1": {
     "file": "finale.confession.1.m4a",
     "durationMs": 7846,
     "text": "Fine. You beat me. I'll be honest. There is no replacement train. There never was. Our fax machine doesn't even work.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "finale.friends.1": {
     "file": "finale.friends.1.m4a",
     "durationMs": 6017,
     "text": "But look around you. Seven minutes ago, you were strangers. That is… not entirely terrible.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "finale.delete.1": {
     "file": "finale.delete.1.m4a",
     "durationMs": 2971,
     "text": "This smile was not authorised. It will be deleted.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "arrival.train.1": {
     "file": "arrival.train.1.m4a",
     "durationMs": 7022,
     "text": "The S8 to the airport is now arriving. As promised: your train. …Okay, it's the same train. But still.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "lobby.idle.1": {
     "file": "lobby.idle.1.m4a",
     "durationMs": 5885,
     "text": "The office is open. Please scan the code. Please take a number. Please do not expect anything.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "lobby.idle.2": {
     "file": "lobby.idle.2.m4a",
-    "durationMs": 4343,
+    "durationMs": 4471,
     "text": "Opening hours: now until my Feierabend. Which is soon.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "canned.fake_smile.1": {
     "file": "canned.fake_smile.1.m4a",
-    "durationMs": 3694,
+    "durationMs": 3927,
     "text": "That smile wouldn't pass at the Kfz-Zulassungsstelle.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "canned.fake_smile.2": {
     "file": "canned.fake_smile.2.m4a",
     "durationMs": 2583,
     "text": "I have seen warmer smiles on a parking ticket.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "canned.fake_smile.3": {
     "file": "canned.fake_smile.3.m4a",
     "durationMs": 3086,
     "text": "Fake smile detected. Noted. In triplicate.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "canned.big_sigh.1": {
     "file": "canned.big_sigh.1.m4a",
     "durationMs": 2534,
     "text": "Now that… that is suffering. Beautiful.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "canned.big_sigh.2": {
     "file": "canned.big_sigh.2.m4a",
-    "durationMs": 3118,
+    "durationMs": 3209,
     "text": "Somewhere, the Stammstrecke is crying with you.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "canned.room_silent.1": {
     "file": "canned.room_silent.1.m4a",
     "durationMs": 1608,
     "text": "I can hear you not suffering.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "canned.room_silent.2": {
     "file": "canned.room_silent.2.m4a",
     "durationMs": 2604,
     "text": "Is anyone there, or did you all take the bus?",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "canned.laugh_violation.1": {
     "file": "canned.laugh_violation.1.m4a",
     "durationMs": 2799,
     "text": "Someone laughed. Noted. In triplicate.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "canned.laugh_violation.2": {
     "file": "canned.laugh_violation.2.m4a",
     "durationMs": 2194,
     "text": "Paragraph twelve. I warned you.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "canned.player_joined.1": {
     "file": "canned.player_joined.1.m4a",
     "durationMs": 3266,
     "text": "Another applicant. Wonderful. Please take a number.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "canned.player_joined.2": {
     "file": "canned.player_joined.2.m4a",
     "durationMs": 1605,
     "text": "More of you. Splendid.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "canned.form_progress.1": {
     "file": "canned.form_progress.1.m4a",
     "durationMs": 1257,
     "text": "Don't get your hopes up.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   },
   "canned.form_progress.2": {
     "file": "canned.form_progress.2.m4a",
     "durationMs": 1347,
     "text": "This changes nothing.",
-    "voice": "say:Daniel+Anna:185"
+    "voice": "say:Daniel+Markus (Enhanced):185"
   }
 }

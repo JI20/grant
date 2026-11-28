@@ -14,7 +14,7 @@ export type TtsProviderName = 'say' | 'elevenlabs' | 'openai' | 'none';
 
 /** English voice for G.R.A.N.T.; German phrases go to DEFAULT_SAY_VOICE_DE. */
 export const DEFAULT_SAY_VOICE = 'Daniel';
-export const DEFAULT_SAY_VOICE_DE = 'Anna';
+export const DEFAULT_SAY_VOICE_DE = 'Markus (Enhanced)'; // falls back to Markus, then Anna
 export const DEFAULT_SAY_RATE = 185; // words per minute: clear but brisk
 
 export interface TtsConfig {
@@ -68,8 +68,9 @@ async function resolveConfig(): Promise<TtsConfig> {
       const voices = await listSayVoices();
       const wanted = env.TTS_VOICE_ID?.trim() || DEFAULT_SAY_VOICE;
       const voice = [wanted, DEFAULT_SAY_VOICE, 'Samantha'].find((v) => voices.includes(v)) ?? '';
-      const wantedDe = env.TTS_VOICE_DE?.trim() ?? DEFAULT_SAY_VOICE_DE;
-      const voiceDe = /German|^Anna$/i.test(voice) || !wantedDe || !voices.includes(wantedDe) ? '' : wantedDe;
+      const wantedDe = env.TTS_VOICE_DE?.trim() || DEFAULT_SAY_VOICE_DE;
+      const pickDe = [wantedDe, DEFAULT_SAY_VOICE_DE, 'Markus', 'Anna'].find((v) => voices.includes(v)) ?? '';
+      const voiceDe = /German|^Anna$|^Markus/i.test(voice) ? '' : pickDe;
       return { provider: 'say', voice, voiceDe, rate };
     }
     return { provider: 'none', voice: '', rate };
