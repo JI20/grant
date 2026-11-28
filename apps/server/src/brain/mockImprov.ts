@@ -1,57 +1,89 @@
-// Free, offline "LLM": composes short in-character lines from templates using event + state.
-import type { Emotion } from '@grant/shared';
+// Free, offline "LLM": composes short in-character German lines (+ English subtitle) from templates
+// using event + state.
+import { BRIBE_LABELS, type Emotion } from '@grant/shared';
 import type { BrainEvent, BrainSnapshot } from '../contracts';
 import type { ImprovResult } from './llm';
 
-type Tpl = (s: BrainSnapshot, e: BrainEvent) => string;
+type Tpl = (s: BrainSnapshot, e: BrainEvent) => [de: string, en: string];
 
 const n = (x: unknown, d = 0) => (typeof x === 'number' && Number.isFinite(x) ? x : d);
+const nick = (e: BrainEvent) => {
+  const v = e.detail?.nickname;
+  return typeof v === 'string' && v.trim() && v.length <= 16 && !/[<>{}]/.test(v) ? v.trim() : '';
+};
+const label = (e: BrainEvent) => BRIBE_LABELS.find((l) => l.id === e.detail?.label);
+
+const GRUMPY: Tpl[] = [
+  () => ['Mei. Das ist Leid mit Aktenzeichen.', 'Mei. That is suffering with a file number.'],
+  () => ['So grantig. Fast schon bayerisch.', 'So grumpy. Almost Bavarian.'],
+  (s) => [`Leid bei ${Math.round(s.room.suffering * 100)} Prozent. Beunruhigend überzeugend.`, `Suffering at ${Math.round(s.room.suffering * 100)} percent. Disturbingly convincing.`],
+  () => ['Das lege ich ab unter: authentisch.', 'I am filing that under: authentic.'],
+  (s) => [`${Math.max(1, n(s.room.grumpy, 1))} grantige Gesichter. Ich fühle mich verstanden.`, `${Math.max(1, n(s.room.grumpy, 1))} grumpy faces. I feel understood.`],
+];
 
 const TEMPLATES: Record<BrainEvent['type'], Tpl[]> = {
   player_joined: [
-    (s) => `${s.room.players} applicants. I only have one stamp.`,
-    (s) => `Number ${s.room.players}. Please wait. Forever, ideally.`,
-    (s) => `${s.room.players} of you now. My Feierabend is in danger.`,
-    () => `Another one. Formular in triplicate, please.`,
-    (s) => s.room.players >= 20 ? `${s.room.players} people. This is a queue, not a Volksfest.` : `Welcome. Lower your expectations.`,
+    (s) => [`${s.room.players} Antragsteller. Ich habe nur einen Stempel.`, `${s.room.players} applicants. I only have one stamp.`],
+    (s) => [`Nummer ${s.room.players}. Bitte warten. Am besten für immer.`, `Number ${s.room.players}. Please wait. Forever, ideally.`],
+    (s) => [`Schon ${s.room.players}. Mein Feierabend ist in Gefahr.`, `${s.room.players} already. My end of shift is in danger.`],
+    () => ['Noch einer. Formular bitte in dreifacher Ausfertigung.', 'Another one. Form in triplicate, please.'],
+    (s) => s.room.players >= 20
+      ? [`${s.room.players} Leute. Das ist eine Warteschlange, kein Volksfest.`, `${s.room.players} people. This is a queue, not a funfair.`]
+      : ['Willkommen. Senken Sie Ihre Erwartungen.', 'Welcome. Lower your expectations.'],
   ],
   fake_smile: [
-    (s) => `${Math.max(1, s.room.fake)} fake smiles. Paragraph nine: forgery of joy.`,
-    () => `That smile is stamped. Stamped FAKE.`,
-    () => `Your mouth smiles. Your eyes are still on the Stammstrecke.`,
-    () => `Mei. Even my fax machine smiles more honestly.`,
-    (s) => `Fake count: ${Math.max(1, s.room.fake)}. I am filing a complaint. With myself.`,
+    (s) => [`${Math.max(1, s.room.fake)} falsche Lächeln. Paragraf neun: Freudenfälschung.`, `${Math.max(1, s.room.fake)} fake smiles. Section nine: forgery of joy.`],
+    () => ['Dieses Lächeln ist gestempelt. Mit FAKE.', 'That smile is stamped. Stamped FAKE.'],
+    () => ['Der Mund lächelt. Die Augen warten noch auf die Stammstrecke.', 'Your mouth smiles. Your eyes are still waiting for the main line.'],
+    () => ['Mei. Sogar mein Faxgerät lächelt ehrlicher.', 'Mei. Even my fax machine smiles more honestly.'],
+    (s) => [`${Math.max(1, s.room.fake)} Fälschungen. Ich erstatte Anzeige. Gegen mich selbst.`, `${Math.max(1, s.room.fake)} forgeries. I am filing a complaint. Against myself.`],
   ],
-  big_sigh: [
-    () => `Mei. That sigh had real paperwork in it.`,
-    () => `Now that is suffering. Almost Bavarian.`,
-    (s) => `Suffering at ${Math.round(s.room.suffering * 100)} percent. Disturbingly convincing.`,
-    () => `That one I will file under: authentic.`,
+  grumpy_face: GRUMPY,
+  big_sigh: GRUMPY,
+  bribe_received: [
+    (_s, e) => {
+      const l = label(e); const who = nick(e);
+      return l
+        ? [`${l.de}${who ? ` von ${who}` : ''}. Eingegangen. Ich prüfe das. Gründlich.`, `${l.en}${who ? ` from ${who}` : ''}. Received. I will examine it. Thoroughly.`]
+        : ['Was auch immer das ist. Abgeheftet.', 'Whatever that is. Filed.'];
+    },
+    (_s, e) => {
+      const v = n(e.detail?.value, 0);
+      return v >= 4 ? ['Das ist… keine Bestechung. Das ist Wertschätzung.', 'That is… not bribery. That is appreciation.']
+        : ['Geringwertig. Aber ich nehme es. Aus Prinzip.', 'Low value. But I will take it. On principle.'];
+    },
+    (s) => [`Schon ${Math.max(1, n(s.room.bribes, 1))} Geschenke. Ich schaue weiterhin weg.`, `${Math.max(1, n(s.room.bribes, 1))} gifts already. I am still looking away.`],
+    () => ['Danke. Ich meine: Das habe ich nicht gesehen.', 'Thank you. I mean: I did not see that.'],
   ],
   room_silent: [
-    () => `Silence. Either you are content, or you fell asleep. Both are suspicious.`,
-    () => `I cannot stamp silence. Suffer louder.`,
-    (s) => s.phase === 'FORM3_SMILE' ? `Not one genuine smile. Wonderful. Feierabend approaches.` : `Hello? This is the Amt. Make an effort.`,
-    () => `Quiet as a Sunday in Munich. Unacceptable on a weekday.`,
+    (s) => s.phase === 'FORM3_SMILE'
+      ? ['Kein einziges echtes Lächeln. Wunderbar. Der Feierabend naht.', 'Not one genuine smile. Wonderful. End of shift approaches.']
+      : ['Hallo? Hier ist das Amt. Strengen Sie sich an.', 'Hello? This is the office. Make an effort.'],
+    () => ['Stille. Entweder zufrieden oder eingeschlafen. Beides verdächtig.', 'Silence. Either content or asleep. Both suspicious.'],
+    () => ['So ruhig wie ein Sonntag in München. Werktags unzulässig.', 'Quiet as a Sunday in Munich. Not permitted on weekdays.'],
   ],
   laugh_violation: [
-    (s) => `Violation number ${Math.max(1, s.room.violations)}. Paragraph twelve is not a suggestion.`,
-    () => `I saw that. The fax machine saw that.`,
-    () => `Laughter detected. This will go on your permanent Akte.`,
-    (s) => `${Math.max(1, s.room.laughing)} of you laughing. In my office. Shameful.`,
+    (s) => [`Verstoß Nummer ${Math.max(1, s.room.violations)}. Paragraf zwölf ist kein Vorschlag.`, `Violation number ${Math.max(1, s.room.violations)}. Section twelve is not a suggestion.`],
+    () => ['Das habe ich gesehen. Das Faxgerät auch.', 'I saw that. So did the fax machine.'],
+    () => ['Lachen erkannt. Das kommt in Ihre Akte.', 'Laughter detected. This goes in your file.'],
+    (s) => [`${Math.max(1, s.room.laughing)} lachen. In meinem Amt. Unerhört.`, `${Math.max(1, s.room.laughing)} of you laughing. In my office. Outrageous.`],
   ],
   form_progress: [
-    (s, e) => `${n(e.detail?.percent, 50)} percent. Do not get used to it.`,
-    (s) => `Grumpiness at ${Math.round(s.grumpiness)}. Still well above regulation.`,
-    () => `Progress. How unpleasant. I mean: noted.`,
-    (s) => s.grumpiness < 30 ? `I am not softening. This is just… the Föhn.` : `This changes nothing. Probably.`,
+    (_s, e) => [`${n(e.detail?.percent, 50)} Prozent. Gewöhnen Sie sich nicht daran.`, `${n(e.detail?.percent, 50)} percent. Don't get used to it.`],
+    (s) => [`Grantigkeit bei ${Math.round(s.grumpiness)}. Immer noch weit über Vorschrift.`, `Grumpiness at ${Math.round(s.grumpiness)}. Still well above regulation.`],
+    () => ['Fortschritt. Wie unangenehm. Ich meine: vermerkt.', 'Progress. How unpleasant. I mean: noted.'],
+    (s) => s.grumpiness < 30
+      ? ['Ich werde nicht weich. Das ist nur… der Föhn.', 'I am not going soft. That is just… the warm wind.']
+      : ['Das ändert gar nichts. Wahrscheinlich.', 'This changes nothing. Probably.'],
   ],
 };
 
 const EMO: Record<BrainEvent['type'], Emotion[]> = {
   player_joined: ['annoyed', 'smug'],
   fake_smile: ['suspicious', 'smug'],
+  grumpy_face: ['cracking', 'smug'],
   big_sigh: ['cracking', 'smug'],
+  bribe_received: ['suspicious', 'cracking'],
   room_silent: ['annoyed', 'suspicious'],
   laugh_violation: ['suspicious', 'annoyed'],
   form_progress: ['annoyed', 'cracking'],
@@ -59,12 +91,14 @@ const EMO: Record<BrainEvent['type'], Emotion[]> = {
 
 export function mockImprov(event: BrainEvent, snap: BrainSnapshot, recent: string[]): ImprovResult {
   const tpls = TEMPLATES[event.type] ?? TEMPLATES.form_progress;
-  const candidates = tpls.map((t) => t(snap, event)).filter((l) => !recent.includes(l));
-  const pool = candidates.length ? candidates : tpls.map((t) => t(snap, event));
-  const line = pool[Math.floor(Math.random() * pool.length)];
-  let emotion = EMO[event.type][Math.floor(Math.random() * 2)];
+  const all = tpls.map((t) => t(snap, event));
+  const fresh = all.filter(([de]) => !recent.includes(de));
+  const pool = fresh.length ? fresh : all;
+  const [line, en] = pool[Math.floor(Math.random() * pool.length)];
+  const emos = EMO[event.type] ?? ['annoyed', 'smug'];
+  let emotion = emos[Math.floor(Math.random() * emos.length)];
   if (snap.grumpiness < 25 && emotion !== 'suspicious') emotion = 'cracking';
   const action = event.type === 'fake_smile' && Math.random() < 0.5 ? 'shutter_slam'
     : event.type === 'laugh_violation' && Math.random() < 0.3 ? 'fax' : 'none';
-  return { line, emotion, action };
+  return { line, en, emotion, action };
 }

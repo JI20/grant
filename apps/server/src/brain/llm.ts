@@ -5,7 +5,7 @@ import { PERSONA_PROMPT } from './persona';
 import { mockImprov } from './mockImprov';
 
 export type LlmProviderName = 'mock' | 'ollama' | 'anthropic' | 'openai';
-export interface ImprovResult { line: string; emotion: Emotion | string; action: string }
+export interface ImprovResult { line: string; en?: string; emotion: Emotion | string; action: string }
 
 export function getLlmProvider(): LlmProviderName {
   const p = (process.env.LLM_PROVIDER ?? 'mock').trim().toLowerCase();
@@ -29,7 +29,7 @@ function parseJson(text: string): ImprovResult | null {
   try {
     const o = JSON.parse(m[0]);
     if (typeof o.line !== 'string') return null;
-    return { line: o.line, emotion: String(o.emotion ?? 'annoyed'), action: String(o.action ?? 'none') };
+    return { line: o.line, en: typeof o.en === 'string' ? o.en : undefined, emotion: String(o.emotion ?? 'annoyed'), action: String(o.action ?? 'none') };
   } catch {
     return null;
   }

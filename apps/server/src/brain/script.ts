@@ -23,6 +23,7 @@ export function loadScript(path = SCRIPT_PATH): ScriptLine[] {
       beat: r.beat,
       id: r.id,
       text: r.text,
+      ...(typeof r.en === 'string' && r.en.trim() ? { en: r.en.trim() } : {}),
       emotion: EMOTIONS.includes(r.emotion as Emotion) ? (r.emotion as Emotion) : 'neutral',
       actions: (r.actions ?? []).filter((a): a is Action => ACTIONS.includes(a as Action)),
     });

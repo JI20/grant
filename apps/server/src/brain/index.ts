@@ -16,7 +16,7 @@ export const createBrain: CreateBrain = async () => {
   const book = new ScriptBook(loadScript());
   loadManifest(true);
   const tts = await getTtsConfig();
-  console.log(`[brain] ${book.lines.length} lines / ${book.beats().length} beats · llm=${getLlmProvider()} · tts=${tts.provider}${tts.voice ? ` (${tts.voice})` : ''}`);
+  console.log(`[brain] ${book.lines.length} lines / ${book.beats().length} beats · llm=${getLlmProvider()} · tts=${tts.provider}${tts.voice ? ` (${tts.voice}${tts.voiceDe ? ` + ${tts.voiceDe}` : ''})` : ''}`);
 
   const gate = new ImprovGate();
   const recent: string[] = [];
@@ -27,6 +27,7 @@ export const createBrain: CreateBrain = async () => {
     remember(line.text);
     return {
       type: 'say', id: sayId(line.id), kind, text: line.text,
+      ...(line.en ? { textEn: line.en } : {}),
       ...(audio.audio ? { audio: audio.audio } : {}),
       emotion: line.emotion, actions: line.actions, durationMs: audio.durationMs,
     };
@@ -63,6 +64,7 @@ export const createBrain: CreateBrain = async () => {
         remember(v.line);
         return {
           type: 'say', id: sayId(`improv.${event.type}`), kind: 'improv', text: v.line,
+          ...(v.en ? { textEn: v.en } : {}),
           ...(audio.audio ? { audio: audio.audio } : {}),
           emotion: v.emotion, actions: v.actions, durationMs: audio.durationMs,
         };

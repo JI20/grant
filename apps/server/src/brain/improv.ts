@@ -14,9 +14,13 @@ const BLOCKLIST = [
   /\b(fat|ugly|old|skinny|bald|black|white|gay)\b/i,
   /\b(train|replacement)\b.*\b(is|will be) (coming|on its way|arriving)\b/i,
   /\bhal\b|\bglados\b|\bskynet\b/i,
+  // German
+  /schei(ß|ss)e?/i, /\barsch/i, /\bfick/i, /\bverdammt/i, /\bhure/i, /\bidiot/i, /\bdepp/i, /\btrottel/i,
+  /\b(fett|hässlich|dick|glatze|schwul)/i,
+  /\b(zug|ersatzzug)\b.*\b(kommt|ist unterwegs|fährt ein)\b/i,
 ];
 
-export interface ValidLine { line: string; emotion: Emotion; actions: Action[] }
+export interface ValidLine { line: string; en?: string; emotion: Emotion; actions: Action[] }
 
 export function validate(r: ImprovResult | null): ValidLine | null {
   if (!r || typeof r.line !== 'string') return null;
@@ -29,7 +33,9 @@ export function validate(r: ImprovResult | null): ValidLine | null {
   // The finale owns 'smiling'; improv must not smile early.
   const safeEmotion: Emotion = emotion === 'smiling' ? 'cracking' : emotion;
   const actions = (IMPROV_ACTIONS as string[]).includes(String(r.action)) ? [r.action as Action] : [];
-  return { line, emotion: safeEmotion, actions };
+  const enRaw = typeof r.en === 'string' ? r.en.replace(/\s+/g, ' ').trim() : '';
+  const en = enRaw && enRaw.split(' ').length <= 30 && !BLOCKLIST.some((re) => re.test(enRaw)) ? enRaw : undefined;
+  return { line, en, emotion: safeEmotion, actions };
 }
 
 export type SkipReason = 'speaking' | 'scripted_due' | 'cooldown' | null;

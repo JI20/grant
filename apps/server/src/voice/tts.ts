@@ -1,5 +1,6 @@
-// TTS adapters. Default is macOS `say` (free, offline) with the clear British 'Daniel' voice
-// German phrases (Ja mei, Feierabend, …) are spoken by a German voice (TTS_VOICE_DE). elevenlabs/openai are used only when TTS_PROVIDER + key are set.
+// TTS adapters. Default is macOS `say` (free, offline) with the German voice 'Markus (Enhanced)'.
+// If an English voice is configured (TTS_VOICE_ID=Daniel), German phrases inside lines are spoken by
+// TTS_VOICE_DE instead. elevenlabs/openai are used only when TTS_PROVIDER + key are set.
 import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, statSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
@@ -12,10 +13,11 @@ const run = promisify(execFile);
 
 export type TtsProviderName = 'say' | 'elevenlabs' | 'openai' | 'none';
 
-/** English voice for G.R.A.N.T.; German phrases go to DEFAULT_SAY_VOICE_DE. */
-export const DEFAULT_SAY_VOICE = 'Daniel';
+/** G.R.A.N.T.'s voice (German script). Falls back to Markus -> Anna if the Enhanced voice isn't installed. */
+export const DEFAULT_SAY_VOICE = 'Markus (Enhanced)';
+/** Only used when the main voice is English: German phrases inside a line get this voice. */
 export const DEFAULT_SAY_VOICE_DE = 'Markus (Enhanced)'; // falls back to Markus, then Anna
-export const DEFAULT_SAY_RATE = 185; // words per minute: clear but brisk
+export const DEFAULT_SAY_RATE = 205; // words per minute: brisk but clear for Markus (voice default ~175)
 
 export interface TtsConfig {
   provider: TtsProviderName;
@@ -67,10 +69,10 @@ async function resolveConfig(): Promise<TtsConfig> {
     if (await sayAvailable()) {
       const voices = await listSayVoices();
       const wanted = env.TTS_VOICE_ID?.trim() || DEFAULT_SAY_VOICE;
-      const voice = [wanted, DEFAULT_SAY_VOICE, 'Samantha'].find((v) => voices.includes(v)) ?? '';
+      const voice = [wanted, DEFAULT_SAY_VOICE, 'Markus', 'Anna', 'Daniel'].find((v) => voices.includes(v)) ?? '';
       const wantedDe = env.TTS_VOICE_DE?.trim() || DEFAULT_SAY_VOICE_DE;
       const pickDe = [wantedDe, DEFAULT_SAY_VOICE_DE, 'Markus', 'Anna'].find((v) => voices.includes(v)) ?? '';
-      const voiceDe = /German|^Anna$|^Markus/i.test(voice) ? '' : pickDe;
+      const voiceDe = isGermanVoice(voice) ? '' : pickDe;
       return { provider: 'say', voice, voiceDe, rate };
     }
     return { provider: 'none', voice: '', rate };
@@ -110,12 +112,24 @@ const GERMAN_FOR_ENGLISH_VOICE: [RegExp, string][] = [
   [/\bS8\b/g, 'S 8'],
 ];
 
+/** Pronunciation help for a German voice reading the (German) script. */
+const GERMAN_VOICE_TWEAKS: [RegExp, string][] = [
+  [/§\s*(\d+)/g, 'Paragraf $1'],
+  [/\bS8\b/g, 'S-Acht'],
+  [/\bKfz\b/g, 'K-F-Z'],
+  [/\bz\.\s?B\./g, 'zum Beispiel'],
+  [/\bQR-Code\b/g, 'Q-R-Code'],
+];
+
+export function isGermanVoice(voice: string): boolean {
+  return /German|^Anna\b|^Markus|^Helena|^Yannick|^Petra|^Viktor/i.test(voice);
+}
+
 /** Text tweaks so the voice pronounces a few things better. */
-function speakable(text: string, voice: string): string {
+export function speakable(text: string, voice: string): string {
   let t = text.replace(/G\.R\.A\.N\.T\./g, 'Grant').replace(/…/g, '... ');
-  if (!/German/i.test(voice) && voice !== 'Anna') {
-    for (const [re, sub] of GERMAN_FOR_ENGLISH_VOICE) t = t.replace(re, sub);
-  }
+  const table = isGermanVoice(voice) ? GERMAN_VOICE_TWEAKS : GERMAN_FOR_ENGLISH_VOICE;
+  for (const [re, sub] of table) t = t.replace(re, sub);
   return t;
 }
 

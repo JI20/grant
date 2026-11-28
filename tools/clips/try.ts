@@ -1,7 +1,8 @@
 // pnpm grant:try <event> [--improv=off] [--grumpiness 60] [--players 12]
 // Prints the brain's JSON reaction to an event and writes tmp/<id>.<ext> so you can listen to it.
-//   events: player_joined | fake_smile | big_sigh | room_silent | laugh_violation | form_progress
-//   also:   pnpm grant:try beat form1.round1_result   (render a scripted beat)
+//   events: player_joined | fake_smile | grumpy_face | bribe_received | room_silent | laugh_violation | form_progress
+//   (bribe_received takes --label pretzel)
+//   also:   pnpm grant:try beat bribe.react.pretzel   (render a scripted beat)
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { BrainEventType, BrainSnapshot } from '../../apps/server/src/contracts';
@@ -18,7 +19,7 @@ const flag = (name: string, d: string) => {
   return argv[i].includes('=') ? argv[i].split('=')[1] : argv[i + 1] ?? d;
 };
 
-const EVENTS: BrainEventType[] = ['player_joined', 'fake_smile', 'big_sigh', 'room_silent', 'laugh_violation', 'form_progress'];
+const EVENTS: BrainEventType[] = ['player_joined', 'fake_smile', 'grumpy_face', 'bribe_received', 'big_sigh', 'room_silent', 'laugh_violation', 'form_progress'];
 const brain = await createBrain();
 
 let msg;
@@ -32,15 +33,15 @@ if (argv[0] === 'beat') {
   }
   const players = Number(flag('players', '12'));
   const snap: BrainSnapshot = {
-    phase: ev === 'laugh_violation' ? 'FORM2_NO_LAUGH' : ev === 'big_sigh' ? 'FORM1_SUFFERING' : 'FORM3_SMILE',
+    phase: ev === 'laugh_violation' ? 'FORM2_NO_LAUGH' : ev === 'big_sigh' || ev === 'grumpy_face' ? 'FORM1_SUFFERING' : ev === 'bribe_received' ? 'FORM_BRIBE' : 'FORM3_SMILE',
     step: 'ACTIVE', subStep: 'A',
     grumpiness: Number(flag('grumpiness', '60')),
-    room: { players, active: players, echt: 4, fake: 3, laughing: 2, violations: 5, suffering: 0.6 },
+    room: { players, active: players, echt: 4, fake: 3, laughing: 2, violations: 5, suffering: 0.6, grumpy: 5, bribes: 3, bribeValue: 0.4 },
     speaking: false,
     improv: flag('improv', 'on') !== 'off',
     scriptedDueInMs: null,
   };
-  msg = await brain.react({ type: ev, detail: { players, percent: 50 } }, snap);
+  msg = await brain.react({ type: ev, detail: { players, percent: 50, label: flag('label', 'pretzel'), value: 4, nickname: flag('nick', 'Sepp') } }, snap);
 }
 
 console.log(JSON.stringify(msg, null, 2));
