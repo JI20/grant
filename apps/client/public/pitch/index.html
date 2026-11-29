@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>G.R.A.N.T. · Amt für Gute Laune</title>
+<!-- Fonts: transit-signage condensed grotesk + mono for labels -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,500&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   THEME — "Departure board"
+   Deep LCD blue panels, white condensed type, amber minutes,
+   a station clock. Change colours here.
+   =========================================== */
+:root {
+  --stage-bg: #05070d;
+  --slide-bg: #0b0f1f;
+  --lcd: #1631c9;
+  --lcd-2: #0f24a3;
+  --frame: #11151f;
+  --white: #f4f6ff;
+  --soft: #aab3d8;
+  --amber: #ffb21a;
+  --red: #ff2e2e;
+  --green: #2fbf5b;
+  --s-line: #e8572a;
+  --font-display: 'Barlow Semi Condensed', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES (viewport-base.css)
+   =========================================== */
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-viewport { position: fixed; inset: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: var(--slide-bg, #fff); }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; display: block; visibility: hidden; opacity: 0; pointer-events: none; background: var(--slide-bg, #fff); }
+.slide.active, .slide.visible { visibility: visible; opacity: 1; pointer-events: auto; z-index: 1; }
+img, video, canvas, svg { max-width: 100%; max-height: 100%; }
+.deck-controls { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 1000; }
+@media print {
+  html, body { width: 1920px; height: auto; overflow: visible; background: #fff; }
+  .deck-viewport { position: static; overflow: visible; background: #fff; }
+  .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; }
+  .slide { position: relative; display: block !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; width: 1920px; height: 1080px; break-after: page; page-break-after: always; }
+  .slide:last-child { break-after: auto; page-break-after: auto; }
+  .deck-controls { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; }
+}
+
+/* ===========================================
+   SHARED SLIDE LOOK
+   =========================================== */
+.slide {
+  font-family: var(--font-display);
+  color: var(--white);
+  background: radial-gradient(1300px 760px at 32% 42%, #141a33 0%, #0b0f1f 58%, #070a14 100%);
+  transition: opacity .5s ease, visibility .5s;
+}
+.mono { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .1em; }
+.label { font: 500 22px/1.4 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
+
+/* LCD board panel (used on title, live, tech) */
+.board {
+  position: absolute;
+  background: linear-gradient(180deg, var(--lcd) 0%, var(--lcd-2) 100%);
+  border-radius: 6px;
+  box-shadow: 0 0 0 14px var(--frame), 0 40px 120px rgba(0,0,0,.6);
+  overflow: hidden;
+}
+.board::after { /* scanlines */
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 2px, transparent 2px 5px);
+}
+.board-hd { display: flex; justify-content: space-between; font: 600 34px/1 var(--font-display); border-bottom: 3px solid rgba(255,255,255,.85); padding-bottom: 16px; }
+.line { font: 800 46px/1 var(--font-display); background: var(--s-line); padding: 6px 14px; border-radius: 4px; min-width: 104px; text-align: center; display: inline-block; }
+
+/* Station clock (real time) */
+.clock { width: 420px; height: 420px; border-radius: 50%; background: #f7f7f2; box-shadow: 0 0 0 10px var(--frame), 0 30px 80px rgba(0,0,0,.5); position: relative; }
+.clock .tick { position: absolute; left: 50%; top: 50%; width: 8px; height: 36px; margin: -210px 0 0 -4px; background: #222; transform-origin: 4px 210px; }
+.clock .tick.min { width: 3px; height: 16px; margin-left: -1.5px; transform-origin: 1.5px 210px; background: #444; }
+.hand { position: absolute; left: 50%; top: 50%; background: #1b1b1b; transform-origin: 50% 100%; border-radius: 4px; }
+.hh { width: 14px; height: 120px; margin: -120px 0 0 -7px; }
+.mh { width: 10px; height: 178px; margin: -178px 0 0 -5px; }
+.sh { width: 3px; height: 188px; margin: -188px 0 0 -1.5px; background: var(--red); }
+.sh::after { content: ''; position: absolute; left: 50%; top: -6px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: var(--red); }
+
+/* ===========================================
+   REVEAL ANIMATIONS (triggered by .visible on the active slide)
+   =========================================== */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+.reveal-x { opacity: 0; transform: translateX(-36px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+.slide.visible .reveal, .slide.visible .reveal-x { opacity: 1; transform: none; }
+.d1 { transition-delay: .12s !important; } .d2 { transition-delay: .26s !important; } .d3 { transition-delay: .4s !important; }
+.d4 { transition-delay: .55s !important; } .d5 { transition-delay: .7s !important; } .d6 { transition-delay: .85s !important; }
+.blink { animation: blink 1.2s steps(1) infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+
+/* ===========================================
+   SLIDE 1 — TITLE (departure board)
+   =========================================== */
+.s1 .board { left: 120px; top: 150px; width: 1120px; height: 720px; padding: 40px 56px; }
+.s1 .row { display: flex; align-items: center; gap: 30px; margin-top: 46px; }
+.s1 .dst { flex: 1; font: 800 160px/.9 var(--font-display); letter-spacing: -.01em; }
+.s1 .dst.small { font-size: 54px; font-weight: 600; line-height: 1.08; }
+.s1 .min { font: 800 64px/1 var(--font-display); color: var(--amber); }
+.s1 .side { position: absolute; right: 140px; top: 150px; width: 460px; height: 720px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+.s1 .gleis { font: 600 64px/1 var(--font-display); }
+
+/* ===========================================
+   SLIDE 2 — G.R.A.N.T. himself
+   =========================================== */
+.s2 .stagelight { position: absolute; left: 140px; top: 60px; width: 900px; height: 960px; border-radius: 50%; background: radial-gradient(closest-side, rgba(95,243,255,.16), rgba(95,243,255,0) 70%); }
+.s2 iframe { position: absolute; left: 150px; top: 70px; width: 880px; height: 940px; border: 0; background: transparent; }
+.s2 .fallback { position: absolute; left: 150px; top: 70px; width: 880px; height: 940px; display: none; place-items: center; font: 600 40px var(--font-display); color: var(--soft); }
+.s2 .txt { position: absolute; left: 1090px; top: 250px; width: 720px; }
+.s2 .name { font: 800 190px/.9 var(--font-display); letter-spacing: -.01em; margin: 18px 0 22px; }
+.s2 .role { font: 600 46px/1.15 var(--font-display); color: var(--white); }
+.s2 .role b { color: var(--amber); font-weight: 700; }
+.s2 .dict { margin-top: 70px; padding: 30px 34px; border-left: 6px solid var(--amber); background: rgba(255,255,255,.04); }
+.s2 .dict .w { font: 700 52px/1 var(--font-display); }
+.s2 .dict .w i { font-weight: 500; color: var(--soft); font-size: 34px; margin-left: 10px; }
+.s2 .dict .m { margin-top: 14px; font: 500 34px/1.3 var(--font-display); color: var(--soft); }
+.s2 .dict .m em { color: var(--white); font-style: normal; }
+
+/* ===========================================
+   SLIDE 3 — the real platform board (photo), minutes go up
+   =========================================== */
+.s3 .photo { position: absolute; left: 110px; top: 150px; width: 1272px; height: 800px; border-radius: 8px; overflow: hidden; box-shadow: 0 40px 120px rgba(0,0,0,.6); transform-origin: 0 0; scale: .9; }
+.s3 .photo img { width: 1272px; height: 800px; display: block; max-width: none; max-height: none; }
+/* patches cover the original minutes and show the new ones (coordinates = photo pixels) */
+.s3 .patch { position: absolute; left: 538px; width: 72px; height: 38px; background: #0121b8; color: #eef3ff; font: 700 33px/38px var(--font-display); text-align: right; padding-right: 9px; opacity: 0; }
+.s3.visible .patch { animation: flip .5s steps(2) both; }
+.s3.visible .p1 { animation-delay: 1.2s; } .s3.visible .p2 { animation-delay: 1.45s; } .s3.visible .p3 { animation-delay: 1.7s; }
+@keyframes flip { 0% { opacity: 0; } 50% { opacity: 1; filter: brightness(2.2); } 100% { opacity: 1; filter: none; } }
+.s3 .p1 { top: 319px; } .s3 .p2 { top: 392px; } .s3 .p3 { top: 465px; }
+.s3 .txt { position: absolute; left: 1330px; top: 330px; width: 520px; }
+.s3 .big { font: 800 136px/.9 var(--font-display); }
+.s3 .sub { margin-top: 34px; font: 600 40px/1.2 var(--font-display); color: var(--soft); }
+.s3 .sub b { color: var(--white); font-weight: 700; }
+
+/* ===========================================
+   SLIDE 4 — LIVE
+   =========================================== */
+.s4 .board { left: 120px; top: 150px; width: 1680px; height: 600px; padding: 40px 56px; }
+.s4 .row { display: flex; align-items: center; gap: 36px; margin-top: 70px; }
+.s4 .live { font: 800 300px/.8 var(--font-display); letter-spacing: -.02em; flex: 1; }
+.s4 .dot { width: 64px; height: 64px; border-radius: 50%; background: var(--red); box-shadow: 0 0 40px rgba(255,46,46,.8); animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(.7); opacity: .6; } }
+.s4 .min { font: 800 80px/1 var(--font-display); color: var(--amber); }
+.s4 .sub { margin-top: 56px; font: 600 54px/1.15 var(--font-display); }
+.s4 .go { position: absolute; left: 120px; top: 830px; display: flex; align-items: center; gap: 28px; }
+.s4 .btn { font: 700 40px/1 var(--font-display); color: #0b0f1f; background: var(--white); border: 0; border-radius: 8px; padding: 22px 34px; cursor: pointer; }
+.s4 .btn:hover { background: var(--amber); }
+
+/* ===========================================
+   SLIDE 5 — TECH / ARCHITECTURE
+   =========================================== */
+.s5 .head { position: absolute; left: 120px; top: 96px; }
+.s5 .head h2 { font: 800 70px/1 var(--font-display); margin-top: 14px; white-space: nowrap; }
+.s5 .col { position: absolute; top: 300px; height: 500px; padding: 34px 36px; }
+.s5 .col h3 { font: 800 48px/1 var(--font-display); display: flex; align-items: center; gap: 18px; margin-bottom: 26px; }
+.s5 .col ul { list-style: none; }
+.s5 .col li { font: 600 33px/1.2 var(--font-display); padding: 14px 0; border-top: 2px solid rgba(255,255,255,.22); }
+.s5 .col li span { display: block; font: 500 19px/1.4 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: #c9d1ff; margin-top: 4px; }
+.s5 .c1 { left: 120px; width: 540px; }
+.s5 .c2 { left: 780px; width: 440px; }
+.s5 .c3 { left: 1340px; width: 460px; }
+.s5 .arrow { position: absolute; top: 520px; width: 80px; height: 60px; }
+.s5 .a1 { left: 680px; } .s5 .a2 { left: 1240px; }
+.s5 .arrow svg { width: 80px; height: 60px; }
+.s5 .wire { position: absolute; left: 662px; top: 590px; font: 500 15px/1.35 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--amber); width: 116px; text-align: center; }
+.s5 .stats { position: absolute; left: 120px; right: 120px; top: 870px; display: flex; gap: 24px; }
+.s5 .stat { flex: 1; border: 2px solid rgba(255,255,255,.18); border-radius: 8px; padding: 20px 26px; }
+.s5 .stat b { display: block; font: 800 64px/1 var(--font-display); color: var(--amber); }
+.s5 .stat span { display: block; margin-top: 8px; font: 500 20px/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+
+/* ===========================================
+   CHROME OUTSIDE THE STAGE (counter, edit toggle)
+   =========================================== */
+.counter { font: 500 14px var(--font-mono); letter-spacing: .14em; color: rgba(255,255,255,.35); }
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle { position: fixed; top: 16px; left: 16px; z-index: 10001; opacity: 0; pointer-events: none; transition: opacity .3s ease; background: #fff; border: 0; border-radius: 8px; padding: 8px 10px; font-size: 18px; cursor: pointer; }
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+body.editing [data-edit] { outline: 2px dashed rgba(255,178,26,.6); outline-offset: 4px; }
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+  <!-- =========================================================
+       SLIDE 1 · TITLE
+       ========================================================= -->
+  <section class="slide s1" aria-label="Titel">
+    <div class="board reveal">
+      <div class="board-hd"><span data-edit>Amt für Gute Laune</span><span>Min.</span></div>
+      <div class="row reveal-x d1"><span class="line">S8</span><span class="dst" data-edit>G.R.A.N.T.</span><span class="min blink">+7</span></div>
+      <div class="row reveal-x d2"><span class="line" style="background:var(--green)">AMT</span><span class="dst small" data-edit>Wenn die S-Bahn zu spät ist, übernimmt ein grantiger Beamten-Roboter den Bahnsteig.</span></div>
+      <div class="row reveal-x d3"><span class="line" style="background:#7a3dbd">QR</span><span class="dst small" data-edit>Alle Wartenden spielen mit – auf dem eigenen Handy.</span></div>
+    </div>
+    <div class="side">
+      <div class="clock reveal d2" data-clock></div>
+      <div class="gleis reveal d3">Gleis 4</div>
+      <div class="label reveal d4" data-edit>hackaTUM 2026 · City of Munich</div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SLIDE 2 · G.R.A.N.T. (just him: robot + Tirolerhut, no office)
+       ========================================================= -->
+  <section class="slide s2" aria-label="G.R.A.N.T.">
+    <div class="stagelight"></div>
+    <iframe class="reveal" data-src="/avatar?emotion=annoyed&cycle=1" title="G.R.A.N.T." allowtransparency="true" scrolling="no"></iframe>
+    <div class="fallback">G.R.A.N.T.</div>
+    <div class="txt">
+      <div class="label reveal d1" data-edit>Zuständiger Sachbearbeiter</div>
+      <div class="name reveal d2" data-edit>G.R.A.N.T.</div>
+      <div class="role reveal d3" data-edit>Oberamtsrat im <b>Amt für Gute Laune</b>. Zutiefst unmotiviert.</div>
+      <div class="dict reveal d5">
+        <div class="w">Grant, der <i>bair.</i></div>
+        <div class="m" data-edit><em>schlechte Laune, Missmut.</em> „Der hat heut an Grant.“</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SLIDE 3 · THE PROBLEM — a real platform board, minutes go up
+       ========================================================= -->
+  <section class="slide s3" aria-label="Warten">
+    <div class="photo reveal">
+      <img src="mvg-board.jpg" alt="Abfahrtsanzeige am Bahnsteig">
+      <div class="patch p1">60</div>
+      <div class="patch p2">67</div>
+      <div class="patch p3">73</div>
+    </div>
+    <div class="txt">
+      <div class="big reveal d4" data-edit>Warten.</div>
+      <div class="sub reveal d5" data-edit>Tausende Menschen.<br>Ein Bahnsteig.<br><b>Null Gespräche.</b></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SLIDE 4 · LIVE DEMO (Enter / button opens the big screen)
+       ========================================================= -->
+  <section class="slide s4" aria-label="Live">
+    <div class="board reveal">
+      <div class="board-hd"><span data-edit>Amt für Gute Laune · Schalter 1</span><span>Min.</span></div>
+      <div class="row reveal-x d1"><span class="dot"></span><span class="live">Live.</span><span class="min blink">jetzt</span></div>
+      <div class="sub reveal d2" data-edit>Handy raus. QR-Code scannen. Gegen den Oberamtsrat spielen.</div>
+    </div>
+    <div class="go reveal d3">
+      <button class="btn" id="openScreen">Schalter öffnen ↵</button>
+      <span class="label">öffnet /screen</span>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SLIDE 5 · TECH — architecture overview
+       ========================================================= -->
+  <section class="slide s5" aria-label="Technik">
+    <div class="head">
+      <div class="label reveal" data-edit>Technik</div>
+      <h2 class="reveal d1" data-edit>Alles im Browser. Nur Zahlen verlassen das Handy.</h2>
+    </div>
+
+    <div class="board col c1 reveal d2">
+      <h3><span class="line" style="font-size:34px;min-width:auto">01</span> Handys</h3>
+      <ul>
+        <li>Gesichtserkennung<span>MediaPipe FaceLandmarker · 478 Punkte · 52 Blendshapes</span></li>
+        <li>Lachen &amp; Beschwerden<span>Web Audio · nur Pegel, nie Ton</span></li>
+        <li>Bestechungs-Skizzen<span>MobileCLIP-S0 · zero-shot · on-device</span></li>
+      </ul>
+    </div>
+    <div class="arrow a1 reveal d3"><svg viewBox="0 0 80 60"><path d="M4 30h62M48 12l20 18-20 18" fill="none" stroke="#ffb21a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="wire reveal d3">WebSocket<br>nur Zahlen</div>
+
+    <div class="board col c2 reveal d4">
+      <h3><span class="line" style="font-size:34px;min-width:auto;background:var(--green)">02</span> Server</h3>
+      <ul>
+        <li>Story-Engine<span>Node · Fastify · ws · Zustandsautomat</span></li>
+        <li>G.R.A.N.T.s Stimme<span>vorgerendert · macOS TTS · offline</span></li>
+        <li>Rechnet nichts<span>läuft auf jedem Gratis-Host</span></li>
+      </ul>
+    </div>
+    <div class="arrow a2 reveal d5"><svg viewBox="0 0 80 60"><path d="M4 30h62M48 12l20 18-20 18" fill="none" stroke="#ffb21a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+    <div class="board col c3 reveal d6">
+      <h3><span class="line" style="font-size:34px;min-width:auto;background:#7a3dbd">03</span> Bahnsteig</h3>
+      <ul>
+        <li>Großer Bildschirm<span>React · SVG-Avatar · Face-Mesh-Wand</span></li>
+        <li>Leitstelle<span>Konsole zum Steuern der Show</span></li>
+        <li>Sound<span>Web Audio · synthetisch</span></li>
+      </ul>
+    </div>
+
+    <div class="stats">
+      <div class="stat reveal d4"><b>0</b><span>Bilder übertragen</span></div>
+      <div class="stat reveal d5"><b>0</b><span>Ton übertragen</span></div>
+      <div class="stat reveal d5"><b>0 €</b><span>Infrastruktur &amp; APIs</span></div>
+      <div class="stat reveal d6"><b>0</b><span>Apps zu installieren</span></div>
+    </div>
+  </section>
+
+</main>
+</div>
+
+<!-- chrome outside the stage -->
+<div class="deck-controls counter" id="counter"></div>
+<div class="edit-hotzone"></div>
+<button class="edit-toggle" id="editToggle" title="Bearbeiten (E)">✏️</button>
+
+<script>
+/* ===========================================
+   STATION CLOCKS — real time, sweeping second hand
+   =========================================== */
+document.querySelectorAll('[data-clock]').forEach((c) => {
+  for (let i = 0; i < 60; i++) {
+    const t = document.createElement('i');
+    t.className = 'tick' + (i % 5 ? ' min' : '');
+    t.style.transform = `rotate(${i * 6}deg)`;
+    c.appendChild(t);
+  }
+  const hh = Object.assign(document.createElement('div'), { className: 'hand hh' });
+  const mh = Object.assign(document.createElement('div'), { className: 'hand mh' });
+  const sh = Object.assign(document.createElement('div'), { className: 'hand sh' });
+  c.append(hh, mh, sh);
+  const tick = () => {
+    const d = new Date();
+    const s = d.getSeconds() + d.getMilliseconds() / 1000;
+    const m = d.getMinutes() + s / 60;
+    const h = (d.getHours() % 12) + m / 60;
+    hh.style.transform = `rotate(${h * 30}deg)`;
+    mh.style.transform = `rotate(${m * 6}deg)`;
+    sh.style.transform = `rotate(${Math.min(s, 58.5) * (360 / 58.5)}deg)`; // Swiss "stop-to-go" sweep
+    requestAnimationFrame(tick);
+  };
+  tick();
+});
+
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   Arrows / Space / PageUp-Down / wheel / swipe / click.
+   F = fullscreen. Slide index is kept in the URL hash (#3).
+   =========================================== */
+class SlidePresentation {
+  constructor() {
+    this.slides = [...document.querySelectorAll('.slide')];
+    this.stage = document.getElementById('deckStage');
+    this.counter = document.getElementById('counter');
+    this.current = Math.max(0, Math.min(this.slides.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+    this.lock = false;
+    this.setupStageScale();
+    this.setupNav();
+    this.show(this.current);
+  }
+  setupStageScale() {
+    const scale = () => {
+      const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+      this.stage.style.transform = `translate(${(innerWidth - 1920 * k) / 2}px, ${(innerHeight - 1080 * k) / 2}px) scale(${k})`;
+    };
+    scale();
+    addEventListener('resize', scale);
+  }
+  setupNav() {
+    addEventListener('keydown', (e) => {
+      if (document.body.classList.contains('editing')) return;
+      if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); this.go(1); }
+      if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); this.go(-1); }
+      if (e.key === 'f' || e.key === 'F') this.fullscreen();
+      if (e.key === 'Enter' && this.slides[this.current].classList.contains('s4')) openScreen();
+    });
+    addEventListener('hashchange', () => { const n = (parseInt(location.hash.slice(1), 10) || 1) - 1; if (n !== this.current) this.show(n); });
+    addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > 30) this.go(e.deltaY > 0 ? 1 : -1); }, { passive: true });
+    let x0 = null;
+    addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    addEventListener('touchend', (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) this.go(dx < 0 ? 1 : -1); x0 = null; });
+  }
+  go(d) {
+    if (this.lock) return;
+    this.lock = true; setTimeout(() => (this.lock = false), 450);
+    this.show(this.current + d);
+  }
+  show(i) {
+    this.current = Math.max(0, Math.min(i, this.slides.length - 1));
+    this.slides.forEach((s, k) => {
+      const on = k === this.current;
+      s.classList.toggle('active', on);
+      if (!on) s.classList.remove('visible');
+    });
+    // next frame: trigger reveal animations
+    requestAnimationFrame(() => requestAnimationFrame(() => this.slides[this.current].classList.add('visible')));
+    // lazy-load the live avatar only when its slide is shown
+    this.slides[this.current].querySelectorAll('iframe[data-src]').forEach((f) => {
+      if (location.protocol === 'file:') { f.style.display = 'none'; f.nextElementSibling.style.display = 'grid'; return; }
+      if (!f.src) f.src = f.dataset.src;
+    });
+    history.replaceState(null, '', '#' + (this.current + 1));
+    this.counter.textContent = `${String(this.current + 1).padStart(2, '0')} / ${String(this.slides.length).padStart(2, '0')}`;
+  }
+  fullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.();
+  }
+}
+const deck = new SlidePresentation();
+
+/* LIVE slide: open the big screen of the running app (same origin) */
+function openScreen() { location.href = '/screen'; }
+document.getElementById('openScreen').addEventListener('click', openScreen);
+
+/* ===========================================
+   INLINE EDITING (E or top-left hotzone) — saved to localStorage
+   =========================================== */
+const editor = {
+  isActive: false,
+  key: 'grant-pitch-edits',
+  load() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(this.key) || '{}');
+      document.querySelectorAll('[data-edit]').forEach((el, i) => { if (saved[i] != null) el.innerHTML = saved[i]; });
+    } catch {}
+  },
+  save() {
+    const out = {};
+    document.querySelectorAll('[data-edit]').forEach((el, i) => { out[i] = el.innerHTML; });
+    localStorage.setItem(this.key, JSON.stringify(out));
+  },
+  toggleEditMode() {
+    this.isActive = !this.isActive;
+    document.body.classList.toggle('editing', this.isActive);
+    document.getElementById('editToggle').classList.toggle('active', this.isActive);
+    document.querySelectorAll('[data-edit]').forEach((el) => { el.contentEditable = this.isActive ? 'true' : 'false'; });
+    if (!this.isActive) this.save();
+  },
+};
+editor.load();
+const editToggle = document.getElementById('editToggle');
+const hotzone = document.querySelector('.edit-hotzone');
+let hideTimeout = null;
+editToggle.addEventListener('click', () => editor.toggleEditMode());
+hotzone.addEventListener('click', () => editor.toggleEditMode());
+hotzone.addEventListener('mouseenter', () => { clearTimeout(hideTimeout); editToggle.classList.add('show'); });
+hotzone.addEventListener('mouseleave', () => { hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400); });
+editToggle.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+editToggle.addEventListener('mouseleave', () => { hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400); });
+document.addEventListener('keydown', (e) => {
+  if ((e.key === 'e' || e.key === 'E') && !e.target.getAttribute?.('contenteditable')) editor.toggleEditMode();
+  if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); editor.save(); }
+});
+</script>
+</body>
+</html>
