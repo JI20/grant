@@ -94,7 +94,8 @@ export interface HeartbeatMsg { type: 'heartbeat'; playerId: string; t: number }
 export interface SayDoneMsg { type: 'say.done'; id: string }
 export type CmdName =
   | 'start_delay' | 'next' | 'force_success' | 'force_fail' | 'say'
-  | 'improv_on' | 'improv_off' | 'set_threshold' | 'back_to_lobby' | 'reset';
+  | 'improv_on' | 'improv_off' | 'set_threshold' | 'back_to_lobby' | 'reset'
+  | 'bots_start' | 'bots_stop';   // v6: demo bots (fallback / judge demo), args { n?: number }
 export interface CmdMsg { type: 'cmd'; name: CmdName; args?: Record<string, unknown> }
 export interface PingMsg { type: 'ping'; t: number }
 
@@ -121,7 +122,8 @@ export interface StateMsg {
   delay: DelayInfo | null;
   improv: boolean;
   offer: string | null;   // current counter-offer text, if any
-  roster?: RosterEntry[]; // v5: connected players (join order, max 60) for the lobby bubbles
+  roster?: RosterEntry[]; // v5: most recent connected players (max 60), ONLY sent to screens/console
+  demoBots?: number;      // v6: demo bots currently running (0 = none)
 }
 export interface SayMsg {
   type: 'say'; id: string; kind: 'scripted' | 'improv' | 'canned';

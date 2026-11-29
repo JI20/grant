@@ -139,6 +139,7 @@
 .lobby-bubbles { position: absolute; inset: 32px 14px 10px; }
 .lb-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #8fa6c8; font-weight: 700; }
 .lb-empty b { color: #dce8fa; margin-left: 6px; }
+.lb-more { position: absolute; right: 14px; bottom: 10px; z-index: 3; font: 800 22px/1 var(--font-display, sans-serif); color: #0b1d3a; background: #ffd34d; padding: 6px 12px; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
 .lb { position: absolute; transform: translate(-50%, -50%); z-index: 1;
   animation: lb-pop .75s cubic-bezier(.2,1.7,.4,1) both;
   transition: left .6s cubic-bezier(.3,1.2,.4,1), top .6s cubic-bezier(.3,1.2,.4,1); }

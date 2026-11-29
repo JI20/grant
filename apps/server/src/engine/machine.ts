@@ -16,6 +16,7 @@ import {
 } from './forms';
 import { UNKNOWN, bribeComment, bribeValue, sanitizeVerdict } from './bribe';
 import { boundedProgress, clamp01, grumpinessFor, type SliceKey } from './grumpiness';
+import { demoBotsRunning, startDemoBots, stopDemoBots } from './demoBots';
 
 class Aborted extends Error {}
 
@@ -32,7 +33,8 @@ const EMPTY_STATS: RoomStats = {
   grumpy: 0, bribes: 0, bribeValue: 0, meshes: 0,
 };
 const FACE_STATES: FaceState[] = ['neutral', 'laughing', 'ECHT', 'FAKE', 'grumpy'];
-const MESH_MAX_FACES = 40;
+const MESH_MAX_FACES = 24;         // big audience: a random, slowly rotating subset is shown
+const MESH_REPICK_MS = 10_000;
 const MESH_FRESH_MS = 2000;
 const PNG_MAX_CHARS = 500_000;
 
@@ -101,6 +103,8 @@ export class Engine {
   // mesh relay
   private lastMeshAt = 0;
   private lastMeshCount = 0;
+  private meshPick = new Set<string>();
+  private meshPickAt = 0;
 
   constructor(opts: EngineOpts) {
     this.brain = opts.brain;
@@ -226,6 +230,16 @@ export class Engine {
         this.broadcastState();
         return;
       }
+      case 'bots_start': {
+        const n = typeof args.n === 'number' && Number.isFinite(args.n) ? args.n : 14;
+        startDemoBots(Number(process.env.SERVER_PORT || process.env.PORT || 8080), n);
+        this.broadcastState();
+        return;
+      }
+      case 'bots_stop':
+        stopDemoBots();
+        this.broadcastState();
+        return;
       case 'back_to_lobby':
         this.toLobby(false);
         return;
@@ -249,6 +263,7 @@ export class Engine {
       improv: this.improv,
       offer: this.offer,
       roster: this.room.roster(),
+      demoBots: demoBotsRunning(),
     };
   }
 
@@ -288,7 +303,11 @@ export class Engine {
   }
 
   broadcastState() {
-    this.room.broadcast(this.stateMsg());
+    // phones don't need the roster (that's up to 60 names, 5x/s, x every phone): send them a lean state
+    const full = this.stateMsg();
+    this.room.broadcast(full, ['screen', 'console']);
+    const { roster: _roster, ...lean } = full;
+    this.room.broadcast(lean, ['player']);
   }
 
   private setStep(step: Step, subStep: SubStep) {
@@ -413,8 +432,21 @@ export class Engine {
       if (smile) face.hits = p.hits;
       faces.push(face);
     }
-    faces.sort((a, b) => a.id.localeCompare(b.id)); // stable tile order on the wall
-    if (faces.length > MESH_MAX_FACES) faces.length = MESH_MAX_FACES;
+    // big audience: show a random subset that rotates every MESH_REPICK_MS (keeps the wall calm and light)
+    let shown = faces;
+    if (faces.length > MESH_MAX_FACES) {
+      const ids = new Set(faces.map((f) => f.id));
+      if (now - this.meshPickAt > MESH_REPICK_MS) { this.meshPick.clear(); this.meshPickAt = now; }
+      for (const id of [...this.meshPick]) if (!ids.has(id)) this.meshPick.delete(id);
+      const pool = faces.filter((f) => !this.meshPick.has(f.id));
+      while (this.meshPick.size < MESH_MAX_FACES && pool.length) {
+        const [f] = pool.splice(Math.floor(Math.random() * pool.length), 1);
+        this.meshPick.add(f.id);
+      }
+      shown = faces.filter((f) => this.meshPick.has(f.id));
+    }
+    shown.sort((a, b) => a.id.localeCompare(b.id)); // stable tile order on the wall
+    faces.length = 0; faces.push(...shown);
     const had = this.lastMeshCount;
     this.lastMeshCount = faces.length;
     if ((faces.length || had) && this.room.hasRole('screen')) this.room.broadcast({ type: 'mesh', faces }, ['screen']);

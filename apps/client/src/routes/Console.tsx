@@ -101,6 +101,10 @@ export default function Console() {
           <button className="cb" onClick={() => cmd('back_to_lobby')}>↺ Lobby</button>
           <button className="cb warn" onClick={() => { if (confirm('Stempel zurücksetzen (Spieler bleiben)?')) cmd('reset'); }}>Reset</button>
         </div>
+        <div className="cb-row">
+          <button className={`cb ${st?.demoBots ? 'on' : ''}`} onClick={() => cmd('bots_start', { n: 14 })}>🤖 14 Demo-Bots{st?.demoBots ? ' · laufen' : ''}</button>
+          <button className="cb" onClick={() => cmd('bots_stop')}>Bots stoppen</button>
+        </div>
         {lastCmd && <div className="con-last">gesendet: {lastCmd}</div>}
       </section>
 

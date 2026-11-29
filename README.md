@@ -57,17 +57,34 @@ pnpm clips                 # renders all scripted + canned lines with `say` → 
 pnpm grant:try fake_smile  # try one improvised reaction
 ```
 
-## Pitch run-book (3 min)
+## Pitch run-book
 
-1. Start everything: `pnpm dev`, then the tunnel `cloudflared tunnel --url http://localhost:5173`.
-2. Projector laptop: open `https://<tunnel>/pitch/index.html` and press **F** for fullscreen. Arrow keys go forward and back.
-   Slides: waiting (MVG board, minutes flip to 60) → title → G.R.A.N.T. → **Live** → tech.
-3. Teammate phone: `https://<tunnel>/console?key=grant`, check that the phase is **Lobby**.
-4. On the **Live** slide press **Enter**. The deck opens `/screen`; click *Schalter öffnen*.
-5. Run `pnpm demo:bots`: 14 bots (Sepp, Resi, Lukas, …) join one by one as name bubbles. Both presenters scan the QR too.
-6. Console: **Start delay**. Formular 1 Lachverbot → 2 Leidensnachweis (complain out loud) → 3 Bestechung (draw) →
-   4 Lächelpflicht (laugh together, the grumpiness bar) → finale (~3:45). **Next** / **Force success** cover any hiccup.
-7. Browser back returns to the deck (`#4`); arrow right goes to the tech slide. Afterwards press **Lobby** in the console and stop the bots.
+**One command.** Stop `pnpm dev` first, then run:
+
+```bash
+pnpm stage
+```
+
+It builds the app, starts the production server on :8080 and opens a free Cloudflare tunnel. Then it prints the links
+for the deck, the big screen, the console and the phone join page.
+
+**Judge demo (14 bots + the two presenters)**
+1. Projector: open the **Deck** link and press **F**. Slides: Bahnsteig (minutes flip to 60) → title → G.R.A.N.T. → **Live** → tech.
+2. Teammate phone: open the **Console** link and check that the phase is **Lobby**.
+3. On the **Live** slide press **Enter**: the big screen opens. Click *Schalter öffnen*.
+4. Console: **🤖 14 Demo-Bots**. Names pop up one by one; both presenters scan the QR too.
+5. Console: **▶ Verspätung starten**. Lachverbot → Leidensnachweis (complain out loud) → Bestechung (draw) →
+   Lächelpflicht (laugh together, the grumpiness bar) → finale. Takes about 3:45. **⏭ Weiter** / **✓ Genehmigen** cover any hiccup.
+6. Browser back returns to the deck; arrow right goes to the tech slide. Afterwards: **Bots stoppen**, **↺ Lobby**.
+
+**Audience demo (if we win):** same flow without the bots. Everyone scans the QR.
+- The lobby shows the 24 newest names plus a "+N weitere" counter.
+- The face wall shows a random, rotating subset of 24 faces.
+- The laugh target scales with the room size.
+- Tested with 150 simulated phones: about 6 % server CPU and 160 MB RAM, about 3 KB/s per phone.
+- The face model and the drawing model load from public CDNs when phones come through the tunnel, so the server only sends small messages.
+- If too few people join, or the tunnel struggles: **🤖 14 Demo-Bots** is the fallback.
+- Limit: a Cloudflare *quick* tunnel allows roughly 200 simultaneous connections. Beyond that, deploy to Render (docs/DEPLOY.md).
 
 ## Repo layout
 

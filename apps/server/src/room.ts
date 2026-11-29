@@ -127,7 +127,7 @@ export class Room {
     return [...this.players.values()]
       .filter((p) => p.connected)
       .sort((a, b) => a.joinSeq - b.joinSeq)
-      .slice(0, ROSTER_MAX)
+      .slice(-ROSTER_MAX) // most recent joiners (big audience: new names keep popping in)
       .map((p) => ({ id: p.playerId.slice(0, 8), nickname: p.nickname, color: p.color }));
   }
 

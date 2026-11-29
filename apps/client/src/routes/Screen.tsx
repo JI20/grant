@@ -416,7 +416,7 @@ export default function Screen() {
               <div className="jb-count"><b>{r?.players ?? 0}</b> Antragsteller im Wartebereich</div>
               <div className="jb-wait">
                 <div className="jbw-k">Wartebereich</div>
-                <LobbyBubbles roster={st?.roster ?? []} sound={unlocked} />
+                <LobbyBubbles roster={st?.roster ?? []} total={st?.room.players ?? 0} sound={unlocked} />
               </div>
             </div>
           ) : phase === 'FORM1_SUFFERING' ? (

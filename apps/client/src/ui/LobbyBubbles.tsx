@@ -1,6 +1,6 @@
 // v5 lobby "Wartebereich": every player who joins blobs up as a bubble in their random colour, then floats
 // gently; leaving players fade out. Slots are fixed (scattered order) so existing bubbles never jump.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { RosterEntry } from '@grant/shared';
 import * as sfx from './sfx';
 
@@ -16,7 +16,10 @@ function hash(s: string) {
   return Math.abs(h);
 }
 
-export function LobbyBubbles({ roster, sound }: { roster: RosterEntry[]; sound: boolean }) {
+const MAX_BUBBLES = 24; // big audience: only the newest names float, the rest is a counter
+
+export function LobbyBubbles({ roster: all, total = 0, sound }: { roster: RosterEntry[]; total?: number; sound: boolean }) {
+  const roster = useMemo(() => all.slice(-MAX_BUBBLES), [all]);
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
   const first = useRef(true);
   const soundRef = useRef(sound);
@@ -60,6 +63,7 @@ export function LobbyBubbles({ roster, sound }: { roster: RosterEntry[]; sound: 
   return (
     <div className={`lobby-bubbles ${dense ? 'dense' : ''}`}>
       {n === 0 && <div className="lb-empty">Noch niemand da … <b>Scannen Sie den Code!</b></div>}
+      {total > roster.length && <div className="lb-more">+{total - roster.length} weitere</div>}
       {bubbles.map((b, i) => {
         const slots = cols * rows;
         const slot = n <= 16 ? SCATTER.filter((x) => x < slots)[i % slots] ?? i : i;

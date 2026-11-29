@@ -18,7 +18,10 @@ export let faceDelegate: 'GPU' | 'CPU' | null = null;
 async function createLandmarker(): Promise<FaceLandmarker> {
   const { FilesetResolver, FaceLandmarker: FL } = await import('@mediapipe/tasks-vision');
   let lastErr: unknown = null;
-  for (const src of SOURCES) {
+  // local/LAN: self-hosted first (venue Wi-Fi). Public host/tunnel: CDN first, so 100+ phones don't pull ~15 MB each through our server.
+  const h = typeof location !== 'undefined' ? location.hostname : 'localhost';
+  const isLocal = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[::1\])/.test(h) || h.endsWith('.local');
+  for (const src of isLocal ? SOURCES : [...SOURCES].reverse()) {
     let fileset;
     try { fileset = await FilesetResolver.forVisionTasks(src.wasm); } catch (e) { lastErr = e; continue; }
     for (const delegate of ['GPU', 'CPU'] as const) {
