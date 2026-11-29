@@ -1,4 +1,6 @@
 // N fake phones for testing only.  pnpm bots --n 30 --url ws://localhost:8080/ws [--churn] [--quiet] [--no-mesh] [--no-draw]
+//   [--names demo] [--stagger 1800-2800] [--lazy 0.35]
+// Pitch audience: pnpm demo:bots  (14 bots with natural names, joining one by one over ~30 s, a bit less perfect)
 // v4: laughing slips in Formular 1 (§12), complaining out loud (mic level) in Formular 2, doodled bribes (PNG) in
 // FORM_BRIBE, genuine-laugh pulses (ECHT <-> neutral, some FAKE) in Formular 4, synthetic face meshes throughout.
 import WebSocket from 'ws';
@@ -22,8 +24,16 @@ const CHURN = arg('churn') === 'true';
 const QUIET = arg('quiet') === 'true';
 const MESH = arg('no-mesh') !== 'true';
 const DRAW = arg('no-draw') !== 'true';
+const NAMES = arg('names', 'bavarian');
+/** gap between bot joins: "min-max" ms (random) or a single number; default 40 ms (all at once). */
+const STAGGER = (arg('stagger', '40') ?? '40').split('-').map(Number).filter((x) => Number.isFinite(x) && x >= 0);
+/** 0..1: how sloppy the bots are (shyer, quieter, fewer laughs/drawings) so the real phones matter. */
+const LAZY = Math.max(0, Math.min(1, Number(arg('lazy', '0')) || 0));
 
-const FIRST = ['Sepp', 'Vroni', 'Resi', 'Hias', 'Wastl', 'Burgi', 'Xaver', 'Kathi', 'Loisl', 'Zenzi', 'Maxl', 'Gretl', 'Toni', 'Fanny', 'Beni'];
+const BAVARIAN = ['Sepp', 'Vroni', 'Resi', 'Hias', 'Wastl', 'Burgi', 'Xaver', 'Kathi', 'Loisl', 'Zenzi', 'Maxl', 'Gretl', 'Toni', 'Fanny', 'Beni'];
+// pitch audience: natural German/Bavarian first names
+const DEMO = ['Sepp', 'Resi', 'Lukas', 'Anna', 'Maxi', 'Leonie', 'Hias', 'Vroni', 'Lena', 'Ben', 'Mia', 'Felix', 'Zenzi', 'Wastl', 'Paul', 'Emma', 'Toni', 'Sophie'];
+const FIRST = NAMES === 'demo' ? DEMO : BAVARIAN;
 const nick = (i: number) => `${FIRST[i % FIRST.length]}${i >= FIRST.length ? Math.floor(i / FIRST.length) : ''}`;
 
 let idMismatch = 0;
@@ -42,9 +52,9 @@ class Bot {
   faceUntil = 0;
   laughPending = false;
   rate = 0.15 + Math.random() * 0.35; // suffering points per second
-  shy = Math.random() < 0.15;
+  shy = Math.random() < 0.15 + LAZY * 0.3;
   grumpiness = 0.45 + Math.random() * 0.5; // unused since v4 (kept for mesh colouring)
-  loudness = 0.25 + Math.random() * 0.55;  // how loud this bot complains (voice form)
+  loudness = (0.25 + Math.random() * 0.55) * (1 - LAZY * 0.4);  // how loud this bot complains (voice form)
   seed = Math.random() * 100;
   drawPlan: number[] = [];               // ms after ACTIVE start to submit bribes
   drawKey = '';
@@ -118,7 +128,7 @@ class Bot {
     if (this.drawKey !== key) {
       this.drawKey = key;
       const first = 2500 + Math.random() * 9000;
-      this.drawPlan = this.shy ? [] : Math.random() < 0.4 ? [first, first + 5000 + Math.random() * 6000] : [first];
+      this.drawPlan = this.shy || Math.random() < LAZY * 0.4 ? [] : Math.random() < 0.4 * (1 - LAZY) ? [first, first + 5000 + Math.random() * 6000] : [first];
     }
     while (this.drawPlan.length && elapsed >= this.drawPlan[0]) {
       this.drawPlan.shift();
@@ -181,10 +191,10 @@ class Bot {
       if (now > this.faceUntil) {
         if (this.face === 'ECHT' || this.face === 'FAKE') {
           this.face = 'neutral';
-          this.faceUntil = now + 700 + Math.random() * 1600;
+          this.faceUntil = now + (700 + Math.random() * 1600) * (1 + LAZY * 1.5);
         } else {
           const r = Math.random();
-          this.face = this.shy && r < 0.6 ? 'neutral' : r < 0.82 ? 'ECHT' : 'FAKE';
+          this.face = this.shy && r < 0.6 ? 'neutral' : r < 0.82 - LAZY * 0.2 ? 'ECHT' : 'FAKE';
           this.faceUntil = now + 800 + Math.random() * 1600;
         }
       }
@@ -197,7 +207,17 @@ class Bot {
 }
 
 const bots = Array.from({ length: N }, (_, i) => new Bot(i));
-bots.forEach((b, i) => setTimeout(() => b.connect(), i * 40));
+{
+  const [lo, hi = lo] = STAGGER.length ? STAGGER : [40];
+  let at = 0;
+  bots.forEach((b, i) => {
+    if (i > 0) at += lo + Math.random() * Math.max(0, hi - lo);
+    setTimeout(() => {
+      b.connect();
+      if (!QUIET || STAGGER[0] > 500) console.log(`[bots] ${nick(i)} joined (${i + 1}/${N})`);
+    }, at);
+  });
+}
 
 if (CHURN) {
   setInterval(() => {

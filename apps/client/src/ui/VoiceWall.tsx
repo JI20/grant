@@ -7,7 +7,7 @@ import { MESH_EDGES } from '../net/mesh';
 
 type Subscribe = (l: (m: ServerMsg) => void) => () => void;
 
-interface Tile { id: string; nickname?: string; level: number; peak: number; done: boolean; doneAt: number; pts: number[]; seen: number; born: number }
+interface Tile { id: string; nickname?: string; color: string; level: number; peak: number; done: boolean; doneAt: number; pts: number[]; seen: number; born: number }
 
 export interface VoiceStats { phones: number; done: number }
 
@@ -26,7 +26,7 @@ export function VoiceWall({ subscribe, onStats, max = 24 }: { subscribe: Subscri
     for (const f of m.faces) {
       let t = tiles.current.get(f.id);
       if (!t) {
-        t = { id: f.id, nickname: f.nickname, level: 0, peak: 0, done: false, doneAt: 0, pts: [], seen: now, born: now };
+        t = { id: f.id, nickname: f.nickname, color: f.color ?? '#5ff3ff', level: 0, peak: 0, done: false, doneAt: 0, pts: [], seen: now, born: now };
         tiles.current.set(f.id, t);
       }
       const lv = Math.max(0, Math.min(1, f.level ?? 0));
@@ -36,6 +36,7 @@ export function VoiceWall({ subscribe, onStats, max = 24 }: { subscribe: Subscri
       t.done = !!f.done;
       if (f.pts && f.pts.length >= 4) t.pts = f.pts;
       t.nickname = f.nickname ?? t.nickname;
+      if (f.color) t.color = f.color;
       t.seen = now;
     }
     for (const [id, t] of tiles.current) if (now - t.seen > 3500) tiles.current.delete(id);
@@ -65,10 +66,10 @@ export function VoiceWall({ subscribe, onStats, max = 24 }: { subscribe: Subscri
       {list.map((v, i) => {
         const fresh = v.done && Date.now() - v.doneAt < 1200;
         return (
-          <div key={v.id} className={`vt ${v.done ? 'done' : ''} ${fresh ? 'fresh' : ''} ${v.level > 0.12 ? 'loud' : ''}`}>
+          <div key={v.id} className={`vt ${v.done ? 'done' : ''} ${fresh ? 'fresh' : ''} ${v.level > 0.12 ? 'loud' : ''}`} style={{ ['--pc' as string]: v.color }}>
             <div className="vt-top">
               {v.pts.length ? <FaceGlyph pts={v.pts} /> : <MicGlyph />}
-              <span className="vt-name">{(v.nickname || 'Gast').slice(0, 12)}</span>
+              <span className="vt-chip" aria-hidden />
             </div>
             <div className="vt-eq">
               {PROFILE.map((p, b) => {
@@ -78,7 +79,7 @@ export function VoiceWall({ subscribe, onStats, max = 24 }: { subscribe: Subscri
               })}
               <span className="vt-peak" style={{ bottom: `${Math.round(Math.min(1, v.peak * 1.6) * 100)}%` }} />
             </div>
-            <div className="vt-foot">{v.done ? <b>✓ aufgenommen</b> : <span>{v.level > 0.12 ? 'beschwert sich …' : 'still'}</span>}</div>
+            <div className="vt-foot">{v.done ? <b>✓ notiert</b> : <span>{v.level > 0.12 ? 'beschwert sich …' : 'still'}</span>}</div>
           </div>
         );
       })}

@@ -114,6 +114,8 @@
 .pola-v { font-size: 21px; color: #e0a400; letter-spacing: 2px; }
 .pola-v span { color: #d8d0bc; }
 .pola-n { position: absolute; right: 12px; bottom: 8px; font-size: 16px; color: #8a7d62; font-weight: 700; max-width: 60%; overflow: hidden; white-space: nowrap; }
+/* v5: colour chip of the player who drew it (no names on the big screen during challenges) */
+.pola-chip { position: absolute; right: 12px; top: 12px; width: 26px; height: 26px; border-radius: 50%; box-shadow: 0 0 0 3px #fbf8ef, 0 2px 8px rgba(0,0,0,.35); }
 .pola.fresh { animation: pola-in .7s cubic-bezier(.2,1.5,.4,1) both; }
 .pola.fresh::after { content: 'ANGENOMMEN'; position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%) rotate(-14deg); font-family: var(--font-display); font-size: 40px; color: var(--green); border: 6px solid var(--green); padding: 2px 14px; border-radius: 6px; opacity: 0; animation: pola-stamp 1.6s ease-out .35s both; }
 @keyframes pola-in { from { transform: rotate(calc(var(--rot) - 20deg)) scale(.3) translateY(80px); opacity: 0; } to { transform: rotate(var(--rot)) scale(1); opacity: 1; } }
@@ -124,12 +126,38 @@
 .join-big::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 18px; background: var(--rauten); background-size: 24px 14px; }
 .jb-kicker { margin-top: 8px; font-size: 22px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--bav); }
 .jb-title { font-family: var(--font-display); font-size: 62px; line-height: 1.05; margin: 6px 0 14px; }
-.jb-qr img, .qr-ph { width: 430px; height: 430px; display: block; border-radius: 8px; }
+.jb-qr img, .qr-ph { width: 350px; height: 350px; display: block; border-radius: 8px; }
 .qr-ph { background: #eee; }
 .jb-url { font-size: 24px; font-weight: 900; margin-top: 8px; word-break: break-all; }
 .jb-count { margin-top: 6px; font-size: 22px; color: #5a6b85; font-weight: 700; }
 .jb-count b { font-family: var(--font-display); color: var(--navy); font-size: 32px; }
 .jb-faces { position: relative; width: 100%; flex: 1; min-height: 110px; margin-top: 14px; border-radius: 12px; background: #0b1d3a; }
+
+/* ---------- v5 lobby Wartebereich: name bubbles in each player's colour ---------- */
+.jb-wait { position: relative; width: 100%; flex: 1; min-height: 170px; margin-top: 12px; border-radius: 16px; background: radial-gradient(120% 140% at 50% 0%, #13305c 0%, #0b1d3a 60%); overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+.jbw-k { position: absolute; left: 16px; top: 10px; font-size: 15px; font-weight: 800; letter-spacing: .28em; text-transform: uppercase; color: rgba(159,216,255,.6); }
+.lobby-bubbles { position: absolute; inset: 32px 14px 10px; }
+.lb-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #8fa6c8; font-weight: 700; }
+.lb-empty b { color: #dce8fa; margin-left: 6px; }
+.lb { position: absolute; transform: translate(-50%, -50%); z-index: 1;
+  animation: lb-pop .75s cubic-bezier(.2,1.7,.4,1) both;
+  transition: left .6s cubic-bezier(.3,1.2,.4,1), top .6s cubic-bezier(.3,1.2,.4,1); }
+.lb.old { animation: none; }
+.lb.leaving { animation: lb-out .6s ease-in forwards; z-index: 0; }
+.lb-in { display: inline-block; padding: 8px 17px 9px; border-radius: 999px; background: var(--c); color: #0b1d3a;
+  font-weight: 900; font-size: 21px; line-height: 1; white-space: nowrap; letter-spacing: .01em;
+  box-shadow: 0 0 22px color-mix(in srgb, var(--c) 55%, transparent), inset 0 -3px 0 rgba(0,0,0,.18), inset 0 2px 0 rgba(255,255,255,.35);
+  animation: lb-float var(--fd, 4s) ease-in-out var(--fdel, 0s) infinite; }
+.lobby-bubbles.dense .lb-in { font-size: 17px; padding: 6px 12px 7px; }
+@keyframes lb-pop {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+  55% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+  80% { transform: translate(-50%, -50%) scale(.94); }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+@keyframes lb-out { to { transform: translate(-50%, -50%) scale(.4); opacity: 0; } }
+@keyframes lb-float { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-4px) rotate(1deg); } }
+@media (prefers-reduced-motion: reduce) { .lb, .lb-in { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }
 
 /* ---------- subtitles ---------- */
 .sub-text { font-size: 31px; font-weight: 800; line-height: 1.2; color: #fff; background: rgba(0,0,0,.62); padding: 8px 22px; border-radius: 10px; box-decoration-break: clone; -webkit-box-decoration-break: clone; text-shadow: 0 2px 0 #000; }
@@ -344,11 +372,15 @@
 @keyframes vt-pop { 0% { transform: scale(1); } 35% { transform: scale(1.08); } 100% { transform: scale(1); } }
 .vt-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .vt-face { flex: none; width: 46px; height: 46px; }
-.vt-face path { fill: none; stroke: #5ff3ff; stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 4px rgba(95,243,255,.6)); }
-.vt.loud .vt-face path { stroke: #ff9a2e; }
-.vt.done .vt-face path { stroke: #4ee07a; }
+.vt-face path { fill: none; stroke: var(--pc, #5ff3ff); stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--pc, #5ff3ff) 60%, transparent)); }
+
+
 .vt-face.mic rect, .vt-face.mic path { fill: none; stroke: #8fa6c8; stroke-width: 1.8; stroke-linecap: round; }
 .vt-name { font-size: 22px; font-weight: 800; color: #dce8fa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* v5: player colour instead of the name */
+.vt-chip { margin-left: auto; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--pc, #5ff3ff); box-shadow: 0 0 12px color-mix(in srgb, var(--pc, #5ff3ff) 70%, transparent); }
+.voice-wall.dense .vt-chip { width: 16px; height: 16px; }
+.vt { border-left: 4px solid var(--pc, transparent) !important; }
 .vt-eq { position: relative; flex: 1; min-height: 26px; display: flex; align-items: flex-end; gap: 5px; }
 .vt-eq i { flex: 1; border-radius: 3px 3px 1px 1px; background: linear-gradient(180deg, #ffd36b, #ff9a2e 55%, #e0603a); transition: height .24s ease-out; min-height: 3px; }
 .vt.done .vt-eq i { background: linear-gradient(180deg, #a6ffc3, #4ee07a); }

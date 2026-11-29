@@ -12,7 +12,8 @@
     "clips": "tsx tools/clips/render.ts",
     "grant:try": "tsx tools/clips/try.ts",
     "ml:embed": "tsx tools/ml/embed-prompts.ts",
-    "ml:verify": "tsx tools/ml/verify.ts"
+    "ml:verify": "tsx tools/ml/verify.ts",
+    "demo:bots": "tsx tools/bots/bots.ts --n 14 --names demo --stagger 1800-2800 --lazy 0.35 --quiet"
   },
   "dependencies": {
     "@grant/shared": "workspace:*"

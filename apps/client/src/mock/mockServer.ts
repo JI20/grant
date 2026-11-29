@@ -110,7 +110,14 @@ const formOf = (p: Phase): FormId | null =>
   p === 'FORM1_SUFFERING' ? 'form1' : p === 'FORM_BRIBE' ? 'bribe' : p === 'FORM2_NO_LAUGH' ? 'form2' : p === 'FORM3_SMILE' ? 'form3' : null;
 
 const words = (t: string) => t.split(/\s+/).filter(Boolean).length;
-const NAMES = ['Vroni', 'Sepp', 'Resi', 'Maxi', 'Lena', 'Toni', 'Kathi', 'Ali', 'Mia', 'Basti', 'Hias', 'Zenzi', 'Ben', 'Anna', 'Luis', 'Emre', 'Jonas', 'Sophie', 'Leo', 'Nina', 'Felix', 'Marta', 'Yusuf', 'Paula'];
+const NAMES = ['Vroni', 'Sepp', 'Resi', 'Maxi', 'Lena', 'Toni', 'Kathi', 'Ali', 'Mia', 'Basti', 'Hias', 'Zenzi', 'Ben', 'Anna', 'Luis', 'Emre', 'Lukas', 'Sophie', 'Leo', 'Nina', 'Felix', 'Marta', 'Yusuf', 'Paula'];
+// v5: same palette the server uses for player colours
+const PALETTE = [
+  '#ff5a5f', '#ffb020', '#ffe14d', '#7ee05a', '#2fd3a0', '#35c8ff', '#5b8cff', '#a77bff',
+  '#ff6fcf', '#ff8a3d', '#c4f04a', '#4ff0e0', '#8fb4ff', '#d98cff', '#ff9eb3', '#f2f2f2',
+];
+const mockNick = (k: number) => `${NAMES[k % NAMES.length]}${k >= NAMES.length ? Math.floor(k / NAMES.length) + 1 : ''}`;
+const mockColor = (k: number) => PALETTE[(k * 7) % PALETTE.length];
 
 interface MockFace { id: string; nickname: string; seed: number; state: FaceState; grumpy: number; noCam: boolean; level: number; pts: number; done: boolean; hits: number; lastHit: number; laughUntil: number }
 
@@ -151,6 +158,7 @@ export function createMockSocket(): SocketLike {
       type: 'state', serverTime: Date.now(), phase: g.phase, step: g.step, subStep: g.subStep,
       grumpiness, progress, timeLeftMs: left, speaking: !!current, room: { ...room },
       stamps: { ...stamps }, delay, improv, offer,
+      roster: Array.from({ length: Math.min(room.players, 60) }, (_, k) => ({ id: `mock-${k}`, nickname: mockNick(k), color: mockColor(k) })),
     };
   };
 
@@ -223,7 +231,7 @@ export function createMockSocket(): SocketLike {
     const want = Math.min(room.players, 24);
     while (faces.length < want) {
       const k = faces.length;
-      faces.push({ id: `mock-${k}`, nickname: NAMES[k % NAMES.length], seed: Math.random() * 1000, state: 'neutral', grumpy: 0, noCam: k % 6 === 5, level: 0, pts: 0, done: false, hits: 0, lastHit: 0, laughUntil: 0 });
+      faces.push({ id: `mock-${k}`, nickname: mockNick(k), seed: Math.random() * 1000, state: 'neutral', grumpy: 0, noCam: k % 6 === 5, level: 0, pts: 0, done: false, hits: 0, lastHit: 0, laughUntil: 0 });
     }
     faces.length = want;
   };
@@ -253,7 +261,7 @@ export function createMockSocket(): SocketLike {
       const blink = (t * 1.3 + f.seed) % 4 < 0.15 ? 1 : 0;
       const voice = g.phase === 'FORM1_SUFFERING';
       return {
-        id: f.id, nickname: f.nickname, state: st, grumpy,
+        id: f.id, nickname: f.nickname, color: mockColor(i), state: st, grumpy,
         pts: f.noCam ? [] : synthFace({ tilt: 0.12 * w(6), smile, open, brow, blink, look: w(7), squash: 0.94 + (f.seed % 10) / 80 }),
         ...(voice ? { level: f.level, done: f.done } : {}),
         ...(g.phase === 'FORM3_SMILE' ? { hits: f.hits } : {}),
@@ -270,7 +278,7 @@ export function createMockSocket(): SocketLike {
     room.bribes = (room.bribes ?? 0) + 1;
     room.bribeValue = Math.min(1, (room.bribeValue ?? 0) + value / Math.max(8, room.players * 1.5));
     emit({
-      type: 'bribe', id: `bribe-${++n}`, nickname: NAMES[Math.floor(Math.random() * NAMES.length)],
+      type: 'bribe', id: `bribe-${++n}`, nickname: mockNick(Math.floor(Math.random() * Math.max(1, Math.min(room.players, 24)))),
       png: fakeDrawing(label), label, confidence, value,
     });
     const react = `bribe.react.${label}`;
@@ -280,7 +288,7 @@ export function createMockSocket(): SocketLike {
   const tick = () => {
     const g = SEQ[seg];
     const now = Date.now();
-    if (room.players < 42 && Math.random() < (g.phase === 'LOBBY' ? 0.35 : 0.05)) room.players += 1 + Math.floor(Math.random() * 2);
+    if (room.players < 42 && Math.random() < (g.phase === 'LOBBY' ? 0.25 : 0.04)) room.players += 1;
     room.active = Math.max(0, room.players - Math.floor(Math.random() * 3));
     syncFaces();
     room.meshes = faces.length;
@@ -406,7 +414,10 @@ export function createMockSocket(): SocketLike {
       switch (msg.type) {
         case 'join': {
           role = msg.role;
-          reply({ type: 'welcome', role: msg.role, playerId: msg.role === 'player' ? 'mock-player' : undefined, serverTime: Date.now(), thresholds });
+          reply({
+            type: 'welcome', role: msg.role, playerId: msg.role === 'player' ? 'mock-player' : undefined, serverTime: Date.now(), thresholds,
+            ...(msg.role === 'player' ? { color: PALETTE[5], nickname: (msg.nickname || 'Fahrgast 1').slice(0, 16) } : {}),
+          });
           if (msg.role === 'player') room.players = Math.max(room.players, 1);
           if (!ticker) {
             ticker = setInterval(tick, 200);

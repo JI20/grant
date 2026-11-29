@@ -28,6 +28,7 @@ import { useGrantVoice, primeSpeech } from '../ui/useGrantVoice';
 import { fetchInfo, type ServerInfo } from '../ui/api';
 import { MeshWall, STATE_COLOR, type MeshStats } from '../ui/MeshWall';
 import { VoiceWall, type VoiceStats } from '../ui/VoiceWall';
+import { LobbyBubbles } from '../ui/LobbyBubbles';
 import * as sfx from '../ui/sfx';
 import '../ui/theme.css';
 import '../ui/screen.css';
@@ -413,7 +414,10 @@ export default function Screen() {
               <div className="jb-qr">{qr ? <img src={qr} alt="QR-Code zum Mitmachen" /> : <div className="qr-ph" />}</div>
               <div className="jb-url">{shortUrl}</div>
               <div className="jb-count"><b>{r?.players ?? 0}</b> Antragsteller im Wartebereich</div>
-              <div className="jb-faces"><MeshWall subscribe={conn.subscribe} compact max={8} /></div>
+              <div className="jb-wait">
+                <div className="jbw-k">Wartebereich</div>
+                <LobbyBubbles roster={st?.roster ?? []} sound={unlocked} />
+              </div>
             </div>
           ) : phase === 'FORM1_SUFFERING' ? (
             <Panel kicker={`Formular ${formNo('form1')} · Leidensnachweis · Live-Pegel`} title="Beschwerdestelle" live>
@@ -428,7 +432,7 @@ export default function Screen() {
             </Panel>
           ) : phase === 'FORM_BRIBE' ? (
             <Panel kicker={`Formular ${formNo('bribe')} · Beweismittel`} title="Bestechungsversuche" live>
-              <Gallery items={bribes} fresh={freshBribe} />
+              <Gallery items={bribes} fresh={freshBribe} colorOf={(nick) => st?.roster?.find((p) => p.nickname === nick)?.color} />
               <Meter
                 label="Bestechungsvolumen" value={r?.bribeValue ?? st?.progress ?? 0} color="#ffcf3a"
                 right={<><b>{r?.bribes ?? bribes.length}</b> Geschenke erkannt</>}
@@ -576,7 +580,7 @@ function TechHud({ items }: { items: string[] }) {
   );
 }
 
-function Gallery({ items, fresh }: { items: BribeMsg[]; fresh: string | null }) {
+function Gallery({ items, fresh, colorOf }: { items: BribeMsg[]; fresh: string | null; colorOf: (nickname?: string) => string | undefined }) {
   if (!items.length) {
     return <div className="gallery empty"><div className="mesh-empty">Noch keine Bestechung eingegangen …<small>Zeichnet auf euren Handys!</small></div></div>;
   }
@@ -592,7 +596,7 @@ function Gallery({ items, fresh }: { items: BribeMsg[]; fresh: string | null }) 
               <span className="pola-c">{Math.round(b.confidence * 100)} %</span>
             </figcaption>
             <div className="pola-v">{'●'.repeat(Math.max(0, Math.min(5, Math.round(b.value))))}<span>{'●'.repeat(Math.max(0, 5 - Math.round(b.value)))}</span></div>
-            {b.nickname && <div className="pola-n">von {b.nickname}</div>}
+            {(() => { const col = colorOf(b.nickname); return col ? <span className="pola-chip" style={{ background: col }} aria-hidden /> : null; })()}
           </figure>
         );
       })}

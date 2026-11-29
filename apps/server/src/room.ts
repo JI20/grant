@@ -1,6 +1,13 @@
 // Players, sockets, broadcast. One room per process.
 import type { WebSocket } from 'ws';
-import type { Caps, FaceState, PlayerMetricsMsg, Role, ServerMsg } from '@grant/shared';
+import type { Caps, FaceState, PlayerMetricsMsg, Role, RosterEntry, ServerMsg } from '@grant/shared';
+
+/** v5: 16 vivid, distinct colours that read well on the dark navy big screen. */
+export const PLAYER_COLORS = [
+  '#ff5a5f', '#ffb020', '#ffe14d', '#7ee05a', '#2fd3a0', '#35c8ff', '#5b8cff', '#a77bff',
+  '#ff6fcf', '#ff8a3d', '#c4f04a', '#4ff0e0', '#8fb4ff', '#d98cff', '#ff9eb3', '#f2f2f2',
+];
+const ROSTER_MAX = 60;
 
 export interface Client {
   ws: WebSocket;
@@ -12,6 +19,10 @@ export interface Client {
 export interface PlayerRec {
   playerId: string;
   nickname: string;
+  /** v5: randomly assigned colour (least-used first), stable for this playerId. */
+  color: string;
+  /** v5: join order for the lobby roster. */
+  joinSeq: number;
   caps: Caps;
   connected: boolean;
   lastSeen: number;
@@ -37,6 +48,8 @@ export interface PlayerRec {
 export class Room {
   readonly clients = new Set<Client>();
   readonly players = new Map<string, PlayerRec>();
+  private joinCounter = 0;
+  private guestCounter = 0;
 
   constructor(readonly id: string) {}
 
@@ -67,7 +80,9 @@ export class Room {
     if (!p) {
       p = {
         playerId,
-        nickname: cleanNick(nickname) || `Fahrgast ${this.players.size + 1}`,
+        nickname: cleanNick(nickname) || `Fahrgast ${++this.guestCounter}`,
+        color: this.pickColor(),
+        joinSeq: ++this.joinCounter,
         caps: caps ?? { camera: false, mic: false, motion: false },
         connected: true, lastSeen: now, metrics: null, metricsAt: 0,
         lastLaughAt: 0, lastViolationAt: 0, prevFaceState: 'neutral', fakeSince: null,
@@ -77,6 +92,7 @@ export class Room {
     } else {
       if (nickname) p.nickname = cleanNick(nickname) || p.nickname;
       if (caps) p.caps = caps;
+      if (!p.connected) p.joinSeq = ++this.joinCounter; // re-joined after leaving: bubble pops in again
       p.connected = true;
       p.lastSeen = now;
     }
@@ -97,6 +113,24 @@ export class Room {
     for (const c of this.clients) if (c.role === 'player' && c.playerId === playerId) this.send(c, msg);
   }
 
+  /** Least-used colour among connected players; random among the ties. */
+  private pickColor(): string {
+    const used = new Map<string, number>(PLAYER_COLORS.map((c) => [c, 0]));
+    for (const p of this.players.values()) if (p.connected) used.set(p.color, (used.get(p.color) ?? 0) + 1);
+    const min = Math.min(...used.values());
+    const free = PLAYER_COLORS.filter((c) => used.get(c) === min);
+    return free[Math.floor(Math.random() * free.length)];
+  }
+
+  /** v5: connected players in join order (lobby name bubbles). */
+  roster(): RosterEntry[] {
+    return [...this.players.values()]
+      .filter((p) => p.connected)
+      .sort((a, b) => a.joinSeq - b.joinSeq)
+      .slice(0, ROSTER_MAX)
+      .map((p) => ({ id: p.playerId.slice(0, 8), nickname: p.nickname, color: p.color }));
+  }
+
   connectedPlayers(): PlayerRec[] {
     return [...this.players.values()].filter((p) => p.connected);
   }
@@ -111,5 +145,5 @@ export class Room {
 }
 
 function cleanNick(n: string | undefined): string {
-  return (n ?? '').replace(/[<>\n\r\t]/g, '').trim().slice(0, 24);
+  return [...(n ?? '').replace(/[\p{Cc}\p{Cf}<>]/gu, ' ').replace(/\s+/g, ' ').trim()].slice(0, 16).join('').trim();
 }

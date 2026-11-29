@@ -97,19 +97,26 @@ function handle(c: Client, msg: ClientMsg) {
       }
       c.role = msg.role;
       let playerId: string | undefined;
+      let rec: ReturnType<typeof room.upsertPlayer> | undefined;
       if (msg.role === 'player') {
         playerId = c.playerId ?? (typeof msg.playerId === 'string' && ID_RE.test(msg.playerId) ? msg.playerId : randomUUID());
         c.playerId = playerId;
-        room.upsertPlayer(playerId, msg.nickname, msg.caps, now);
+        rec = room.upsertPlayer(playerId, typeof msg.nickname === 'string' ? msg.nickname : undefined, msg.caps, now);
       }
-      room.send(c, { type: 'welcome', role: msg.role, playerId, serverTime: now, thresholds: engine.thresholds });
+      room.send(c, {
+        type: 'welcome', role: msg.role, playerId, serverTime: now, thresholds: engine.thresholds,
+        ...(rec ? { color: rec.color, nickname: rec.nickname } : {}),
+      });
       room.send(c, engine.stateMsg(now));
       if (msg.role === 'screen') {
         const cur = engine.currentSay();
         if (cur) room.send(c, cur);
         for (const b of engine.galleryItems()) room.send(c, b);
       }
-      if (msg.role === 'player') engine.onPlayerJoined();
+      if (msg.role === 'player') {
+        engine.onPlayerJoined();
+        engine.broadcastState(); // roster changed: lobby bubbles pop in right away
+      }
       return;
     }
 

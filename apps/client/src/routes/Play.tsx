@@ -285,6 +285,10 @@ export default function Play() {
   if (!hasCam) cam = 'hidden';
   const meshMode: FaceMode = calib === 'running' ? 'smile' : faceMode;
 
+  // v5: the server assigns every phone a random colour (and a name if none was given)
+  const myColor = conn.welcome?.color;
+  const myNick = conn.welcome?.nickname ?? nickname.trim();
+
   // ---------- screens ----------
   let body: React.ReactNode;
   if (!joined) {
@@ -293,7 +297,7 @@ export default function Play() {
         <div className="pj-avatar"><Grant size={250} emotion="annoyed" shutter="up" /></div>
         <div className="pj-train"><span className="pj-s">S</span><span className="pj-line">S8</span> Flughafen · <b>Verspätung</b></div>
         <p className="pj-copy">Ihre S-Bahn hat Verspätung. Ab sofort ist das <b>Amt für Gute Laune</b> zuständig. Besiegen Sie den Oberamtsrat – gemeinsam.</p>
-        <input className="pj-nick" placeholder="Ihr Name (optional)" maxLength={20} value={nickname} onChange={(e) => setNickname(e.target.value)} />
+        <input className="pj-nick" placeholder="Ihr Name (optional)" maxLength={16} value={nickname} onChange={(e) => setNickname(e.target.value)} />
         <button className="big-btn" onClick={onJoin}>Nummer ziehen</button>
         <p className="pj-privacy">Kamera & Mikrofon bleiben auf Ihrem Handy. Die Gesichtserkennung läuft direkt auf dem Gerät – gesendet werden nur Zahlen, nie Bild oder Ton.</p>
       </div>
@@ -312,7 +316,7 @@ export default function Play() {
       </div>
     );
   } else if (phase === 'ARRIVAL') {
-    body = <Certificate nickname={nickname.trim()} st={st} />;
+    body = <Certificate nickname={myNick} st={st} />;
   } else if (active && phase === 'FORM1_SUFFERING') {
     body = (
       <VoiceForm
@@ -349,7 +353,16 @@ export default function Play() {
         <div className="pb-avatar"><Grant size={280} emotion={av.emotion} mouthOpen={mouth} shutter={av.shutter} slam={av.slam} selfStamp={av.selfStamp} /></div>
         <div className="pb-sub">
           {phase === 'LOBBY'
-            ? <>Antragsteller:in {nickname.trim() ? <b>{nickname.trim()}</b> : null} registriert. Bitte auf die große Anzeige schauen.<br /><span className="dim">{st ? `${st.room.players} Antragsteller:innen warten` : conn.connected ? '' : 'Verbindung zum Amt…'}</span></>
+            ? <>
+                {myColor && myNick && (
+                  <div className="my-color">
+                    <span className="mc-k">Ihre Farbe</span>
+                    <span className="mc-pill" style={{ background: myColor }}>{myNick}</span>
+                    <span className="mc-s">So erscheinen Sie auf der großen Anzeige.</span>
+                  </div>
+                )}
+                Bitte auf die große Anzeige schauen.<br /><span className="dim">{st ? `${st.room.players} Antragsteller:innen warten` : conn.connected ? '' : 'Verbindung zum Amt…'}</span>
+              </>
             : conn.say ? <>„{conn.say.text}“</> : <span className="dim">…</span>}
         </div>
         <div className="pb-foot">
@@ -364,7 +377,8 @@ export default function Play() {
   }
 
   return (
-    <div className={`phone ${flashing ? 'flash' : ''}`}>
+    <div className={`phone ${flashing ? 'flash' : ''}`} style={myColor ? { ['--me' as string]: myColor } : undefined}>
+      {joined && myColor && <div className="ph-accent" aria-hidden />}
       {body}
       {joined && (
         <div className={`cam-dock ${cam}`}>

@@ -1,5 +1,7 @@
 // Big-screen face-mesh wall: live glowing wireframes of every player (numbers only, never images).
 // Subscribes to 'mesh' messages, interpolates between frames and draws on a single canvas.
+// v5: no names during challenges — each wireframe is drawn in the player's random colour; the face state
+// (ECHT / FAKE / LACHT …) shows as the card glow + a tag under the face.
 import { useEffect, useRef } from 'react';
 import type { FaceState, ServerMsg } from '@grant/shared';
 import { MESH_EDGES } from '../net/mesh';
@@ -12,7 +14,7 @@ const STATE_TAG: Partial<Record<FaceState, string>> = {
 };
 
 interface Tracked {
-  id: string; nickname?: string; state: FaceState; grumpy: number;
+  id: string; nickname?: string; color: string; state: FaceState; grumpy: number;
   cur: Float32Array; tgt: Float32Array; seen: number; born: number; flash: number;
 }
 
@@ -44,7 +46,7 @@ export function MeshWall({ subscribe, max = 24, compact = false, onStats, forceS
       let t = faces.current.get(f.id);
       if (!t || t.tgt.length !== f.pts.length) {
         t = {
-          id: f.id, nickname: f.nickname, state: f.state ?? 'neutral', grumpy: f.grumpy ?? 0,
+          id: f.id, nickname: f.nickname, color: f.color ?? STATE_COLOR.neutral, state: f.state ?? 'neutral', grumpy: f.grumpy ?? 0,
           cur: Float32Array.from(f.pts), tgt: Float32Array.from(f.pts), seen: now, born: now, flash: 0,
         };
         faces.current.set(f.id, t);
@@ -56,6 +58,7 @@ export function MeshWall({ subscribe, max = 24, compact = false, onStats, forceS
       t.state = st;
       t.grumpy = f.grumpy ?? 0;
       t.nickname = f.nickname;
+      if (f.color) t.color = f.color;
       t.seen = now;
     }
   }), [subscribe]);
@@ -114,18 +117,22 @@ export function MeshWall({ subscribe, max = 24, compact = false, onStats, forceS
         const size = cell - pad * 2 - labelH;
         const fx = x0 + (cell - size) / 2, fy = y0 + pad;
         const state = forceRef.current ?? t.state;
-        const color = STATE_COLOR[state] ?? STATE_COLOR.neutral;
+        const stateColor = STATE_COLOR[state] ?? STATE_COLOR.neutral;
+        const color = t.color;                       // wireframe = the player's colour (identity)
+        const active = state !== 'neutral';
         const fresh = Math.max(0, 1 - (now - t.flash) / 700);
 
-        // card
+        // card: tinted with the player's colour, glowing in the state colour when something happens
         if (!compact) {
           c.save();
-          c.globalAlpha = 0.09 + fresh * 0.2;
-          c.fillStyle = color;
+          c.globalAlpha = active ? 0.14 + fresh * 0.22 : 0.06;
+          c.fillStyle = active ? stateColor : color;
           roundRect(c, x0 + pad * 0.4, y0 + pad * 0.4, cell - pad * 0.8, cell - pad * 0.8, 10);
           c.fill();
-          c.globalAlpha = 0.35 + fresh * 0.5;
-          c.strokeStyle = color; c.lineWidth = 1;
+          c.globalAlpha = active ? 0.75 + fresh * 0.25 : 0.3;
+          c.strokeStyle = active ? stateColor : color;
+          c.lineWidth = active ? Math.max(2, cell / 70) : 1;
+          if (active) { c.shadowColor = stateColor; c.shadowBlur = 14 + fresh * 18; }
           c.stroke();
           c.restore();
         }
@@ -154,27 +161,21 @@ export function MeshWall({ subscribe, max = 24, compact = false, onStats, forceS
         c.restore();
 
         if (!compact) {
-          // label
+          // label: colour dot (who) + state tag (what) — no names on the big screen during challenges
           c.save();
-          c.font = `700 ${Math.max(12, Math.min(26, cell / 8.5))}px Archivo, system-ui, sans-serif`;
-          c.textAlign = 'center'; c.textBaseline = 'middle';
+          const fs = Math.max(12, Math.min(26, cell / 8.5));
+          c.font = `800 ${fs}px Archivo, system-ui, sans-serif`;
+          c.textBaseline = 'middle';
           const ly = y0 + cell - pad - labelH / 2 + 2;
-          c.fillStyle = 'rgba(220,232,250,.85)';
           const tag = STATE_TAG[state];
-          const name = (t.nickname || 'Gast').slice(0, 12);
-          if (cell < 150) {
-            // small cells: one word only (state tag wins)
-            c.fillStyle = tag ? color : 'rgba(220,232,250,.85)';
-            c.fillText(tag ?? name, x0 + cell / 2, ly);
-          } else {
-            const left = tag ? `${name} · ` : name;
-            const wl = c.measureText(left).width, wt = tag ? c.measureText(tag).width : 0;
-            const sx = x0 + cell / 2 - (wl + wt) / 2;
-            c.textAlign = 'left';
-            c.fillStyle = 'rgba(220,232,250,.85)';
-            c.fillText(left, sx, ly);
-            if (tag) { c.fillStyle = color; c.fillText(tag, sx + wl, ly); }
-          }
+          const dotR = Math.max(5, fs * 0.38);
+          const tw = tag ? c.measureText(tag).width + dotR * 0.9 : 0;
+          const sx = x0 + cell / 2 - (dotR * 2 + tw) / 2;
+          c.fillStyle = color;
+          c.shadowColor = color; c.shadowBlur = 10;
+          c.beginPath(); c.arc(sx + dotR, ly, dotR, 0, Math.PI * 2); c.fill();
+          c.shadowBlur = 0;
+          if (tag) { c.textAlign = 'left'; c.fillStyle = stateColor; c.fillText(tag, sx + dotR * 2 + dotR * 0.9, ly); }
           c.restore();
         }
       });

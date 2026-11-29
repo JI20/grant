@@ -297,3 +297,21 @@ export function systemOn() {
   o.connect(g).connect(out);
   o.start(t); o.stop(t + 0.55);
 }
+
+/** v5: soft bubble "blip" when someone joins the lobby (pitch varies a little per player). */
+export function joinBlip(pitch = 1) {
+  const c = ctx; if (!c) return;
+  const out = master(c, 0.16);
+  const t = c.currentTime + 0.01;
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(420 * pitch, t);
+  o.frequency.exponentialRampToValueAtTime(980 * pitch, t + 0.09);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.35, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+  o.connect(g).connect(out);
+  o.start(t); o.stop(t + 0.24);
+  tone(c, out, 1560 * pitch, t + 0.06, 0.18, 'triangle', 0.05);
+}

@@ -248,6 +248,7 @@ export class Engine {
       delay: this.delay,
       improv: this.improv,
       offer: this.offer,
+      roster: this.room.roster(),
     };
   }
 
@@ -400,7 +401,7 @@ export class Engine {
       // voice form: a tile for every active phone, even without camera/mesh (pts = [])
       if (!hasMesh && !(voice && now - p.lastSeen <= MESH_FRESH_MS + 1500)) continue;
       const face: MeshFace = {
-        id: p.playerId.slice(0, 8), nickname: p.nickname,
+        id: p.playerId.slice(0, 8), nickname: p.nickname, color: p.color,
         pts: hasMesh ? p.mesh!.pts : [], state: hasMesh ? p.mesh!.state : undefined, grumpy: hasMesh ? p.mesh!.grumpy : undefined,
       };
       if (voice) {
