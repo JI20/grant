@@ -25,8 +25,8 @@
   },
   "intro.obliged.1": {
     "file": "intro.obliged.1.m4a",
-    "durationMs": 3144,
-    "text": "Leider muss ich Anträge annehmen. Vier Formulare.",
+    "durationMs": 3168,
+    "text": "Leider muss ich Anträge annehmen. Drei Formulare.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form1.instruct.1": {
@@ -61,8 +61,8 @@
   },
   "bribe.instruct.1": {
     "file": "bribe.instruct.1.m4a",
-    "durationMs": 9192,
-    "text": "Formular drei: Bestechung. Ohne kleine Aufmerksamkeit bewegt sich hier gar nichts. Offiziell verboten, natürlich. Zeichnen Sie mir ein Geschenk.",
+    "durationMs": 9296,
+    "text": "Formular zwei: Bestechung. Ohne kleine Aufmerksamkeit bewegt sich hier gar nichts. Offiziell verboten, natürlich. Zeichnen Sie mir ein Geschenk.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "bribe.go.1": {
@@ -175,8 +175,8 @@
   },
   "bribe.success.1": {
     "file": "bribe.success.1.m4a",
-    "durationMs": 4572,
-    "text": "Ich wurde nicht bestochen. Formular drei: genehmigt. Rein zufällig.",
+    "durationMs": 4688,
+    "text": "Ich wurde nicht bestochen. Formular zwei: genehmigt. Rein zufällig.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "bribe.fail.1": {
@@ -187,8 +187,8 @@
   },
   "bribe.offer.1": {
     "file": "bribe.offer.1.m4a",
-    "durationMs": 4270,
-    "text": "Neues Angebot: ein Tretboot. Auf der Isar. Treten müssen Sie selbst.",
+    "durationMs": 4549,
+    "text": "Neues Angebot: Schienenersatzverkehr. Kommt in vierzig Minuten. Vielleicht.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form2.instruct.1": {
@@ -265,8 +265,8 @@
   },
   "form3.success.1": {
     "file": "form3.success.1.m4a",
-    "durationMs": 3111,
-    "text": "Das… tut weh. Formular vier: genehmigt.",
+    "durationMs": 3099,
+    "text": "Das… tut weh. Formular drei: genehmigt.",
     "voice": "say:Markus (Enhanced)+:205"
   },
   "form3.fail.1": {

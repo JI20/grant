@@ -85,21 +85,17 @@ interface Seg {
 const SEQ: Seg[] = [
   { phase: 'LOBBY', step: null, subStep: null },
   { phase: 'INTRO', step: null, subStep: null, beats: ['intro.announce', 'intro.hello', 'intro.colleagues', 'intro.authority', 'intro.obliged'] },
+  // v7 fast show: Lachverbot → Bestechung → Lächelpflicht (mirrors the server)
   { phase: 'FORM2_NO_LAUGH', step: 'INSTRUCT', subStep: 'A', beats: ['form2.instruct'] },
-  { phase: 'FORM2_NO_LAUGH', step: 'ACTIVE', subStep: 'A', activeMs: 14000, prog: [0, 0.6], jokes: ['form2.joke1', 'form2.joke2', 'form2.joke3'] },
-  { phase: 'FORM2_NO_LAUGH', step: 'INSTRUCT', subStep: 'B', beats: ['form2.stepB'] },
-  { phase: 'FORM2_NO_LAUGH', step: 'ACTIVE', subStep: 'B', activeMs: 8000, prog: [0.6, 1] },
-  { phase: 'FORM2_NO_LAUGH', step: 'RESULT', subStep: 'B', beats: ['form2.fail', 'form2.aside', 'form2.offer', 'offer.declined'], stamp: ['form2', 'rejected'] },
-  { phase: 'FORM1_SUFFERING', step: 'INSTRUCT', subStep: 'A', beats: ['form1.instruct', 'form1.go'] },
-  { phase: 'FORM1_SUFFERING', step: 'ACTIVE', subStep: 'A', activeMs: 10000, prog: [0, 1] },
-  { phase: 'FORM1_SUFFERING', step: 'RESULT', subStep: 'A', beats: ['form1.success', 'form1.offer', 'offer.declined'], stamp: ['form1', 'approved'] },
+  { phase: 'FORM2_NO_LAUGH', step: 'ACTIVE', subStep: 'A', activeMs: 12000, prog: [0, 1], jokes: ['form2.joke1', 'form2.joke3'] },
+  { phase: 'FORM2_NO_LAUGH', step: 'RESULT', subStep: 'A', beats: ['form2.fail', 'form2.aside', 'form2.offer', 'offer.declined'], stamp: ['form2', 'rejected'] },
   { phase: 'FORM_BRIBE', step: 'INSTRUCT', subStep: null, beats: ['bribe.instruct', 'bribe.go'] },
-  { phase: 'FORM_BRIBE', step: 'ACTIVE', subStep: null, activeMs: 25000, prog: [0, 1] },
+  { phase: 'FORM_BRIBE', step: 'ACTIVE', subStep: null, activeMs: 20000, prog: [0, 1] },
   { phase: 'FORM_BRIBE', step: 'RESULT', subStep: null, beats: ['bribe.success', 'bribe.offer', 'offer.declined'], stamp: ['bribe', 'approved'] },
   { phase: 'FORM3_SMILE', step: 'INSTRUCT', subStep: null, beats: ['form3.instruct', 'form3.go'] },
-  { phase: 'FORM3_SMILE', step: 'ACTIVE', subStep: null, activeMs: 30000, prog: [0, 1] },
-  { phase: 'FORM3_SMILE', step: 'RESULT', subStep: null, beats: ['form3.success', 'form3.offer', 'offer.declined'], stamp: ['form3', 'approved'] },
-  { phase: 'FINALE', step: null, subStep: null, beats: ['finale.detector', 'finale.malfunction', 'finale.confession', 'finale.friends', 'finale.delete'] },
+  { phase: 'FORM3_SMILE', step: 'ACTIVE', subStep: null, activeMs: 20000, prog: [0, 1] },
+  { phase: 'FORM3_SMILE', step: 'RESULT', subStep: null, beats: ['form3.success'], stamp: ['form3', 'approved'] },
+  { phase: 'FINALE', step: null, subStep: null, beats: ['finale.detector', 'finale.malfunction', 'finale.confession', 'finale.friends'] },
   { phase: 'ARRIVAL', step: null, subStep: null, beats: ['arrival.train'], hold: 25000 },
 ];
 

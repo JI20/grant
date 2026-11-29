@@ -686,8 +686,8 @@ export class Engine {
     try {
       // v4 order: Formular 1 = §12 Lachverbot, 2 = Leidensnachweis (voice), 3 = Bestechung, 4 = Lächelpflicht
       await this.intro(g);
+      // fast demo show (v7): Lachverbot → Bestechung → Lächelpflicht. (form1 = voice form, kept but not run)
       await this.form2(g);
-      await this.form1(g);
       await this.bribe(g);
       await this.form3(g);
       await this.finale(g);
@@ -757,7 +757,13 @@ export class Engine {
     if (!this.forced) {
       this.setStep('ACTIVE', null);
       await this.say('bribe.go', g);
-      if (!this.forced) await this.window('bribe', r, g, () => this.progress >= 1);
+      // ends early once every active phone has handed in its one drawing (after a short minimum)
+      const t0 = Date.now();
+      const allBribed = () => {
+        const act = this.room.connectedPlayers().filter((p) => Date.now() - p.lastSeen < 4000);
+        return act.length > 0 && act.every((p) => p.bribesThisForm >= BRIBE_MAX_PER_PLAYER);
+      };
+      if (!this.forced) await this.window('bribe', r, g, () => this.progress >= 1 || (Date.now() - t0 > 7000 * this.scale && allBribed()));
     }
     const result: StampResult = this.forced === 'fail' ? 'rejected' : 'approved';
     this.forced = null;
@@ -789,18 +795,19 @@ export class Engine {
       await jokes;
       this.check(g);
     }
-    if (!this.forced) {
+    // fast show: no neighbour round (only runs if FORMS.form2 defines a round B)
+    if (!this.forced && rB) {
       this.setStep('INSTRUCT', 'B');
       await this.say('form2.stepB', g);
     }
-    if (!this.forced) {
+    if (!this.forced && rB) {
       this.setStep('ACTIVE', 'B');
       await this.window('form2', rB, g);
     }
     // Designed to fail. Only force_success approves it.
     const result: StampResult = this.forced === 'success' ? 'approved' : 'rejected';
     this.forced = null;
-    this.setStep('RESULT', 'B');
+    this.setStep('RESULT', rB ? 'B' : 'A');
     await this.resultLine('form2', result === 'rejected' ? 'form2.fail' : 'form2.success', result, g);
     if (result === 'rejected') await this.say('form2.aside', g);
     await this.sayOffer('form2.offer', g);
@@ -823,7 +830,7 @@ export class Engine {
     this.forced = null;
     this.setStep('RESULT', null);
     await this.resultLine('form3', result === 'approved' ? 'form3.success' : 'form3.fail', result, g);
-    await this.sayOffer('form3.offer', g);
+    // fast show: straight into the finale (no last counter-offer)
   }
 
   private async finale(g: number) {

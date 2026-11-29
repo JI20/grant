@@ -57,6 +57,9 @@ class Bot {
   loudness = (0.25 + Math.random() * 0.55) * (1 - LAZY * 0.4);  // how loud this bot complains (voice form)
   seed = Math.random() * 100;
   drawPlan: number[] = [];               // ms after ACTIVE start to submit bribes
+  laughsLeft = 0;                        // v7 smile form: 1–3 genuine laughs per bot, spread over the window
+  nextLaughAt = 0;
+  crackAt = 0;                           // v7 Lachverbot: when this bot cracks (ms after ACTIVE), 0 = never
   drawKey = '';
   timer: ReturnType<typeof setInterval> | null = null;
   hb: ReturnType<typeof setInterval> | null = null;
@@ -128,7 +131,8 @@ class Bot {
     if (this.drawKey !== key) {
       this.drawKey = key;
       const first = 2500 + Math.random() * 9000;
-      this.drawPlan = this.shy || Math.random() < LAZY * 0.4 ? [] : Math.random() < 0.4 * (1 - LAZY) ? [first, first + 5000 + Math.random() * 6000] : [first];
+      // fast show: exactly one drawing per phone; shy/lazy bots sometimes hand in nothing
+      this.drawPlan = (this.shy && Math.random() < 0.5) || Math.random() < LAZY * 0.3 ? [] : [first];
     }
     while (this.drawPlan.length && elapsed >= this.drawPlan[0]) {
       this.drawPlan.shift();
@@ -161,7 +165,15 @@ class Bot {
     if (!form) return;
     const now = Date.now();
     const key = `${s.phase}/${s.subStep}`;
-    if (key !== this.roundKey) { this.roundKey = key; this.points = 0; this.activeSince = now; this.face = 'neutral'; }
+    if (key !== this.roundKey) {
+      this.roundKey = key; this.points = 0; this.activeSince = now; this.face = 'neutral'; this.faceUntil = 0;
+      this.drawKey = ''; // new round (also in a repeated show) -> plan a fresh drawing
+      // Lachverbot: most hold out a while, some crack at a joke (later = more likely), a few never laugh
+      this.crackAt = Math.random() < (this.shy ? 0.35 : 0.75) ? 2500 + Math.random() * 9000 : 0;
+      // Lächelpflicht: warm up first, then 1–3 real laughs with pauses in between
+      this.laughsLeft = this.shy ? (Math.random() < 0.6 ? 1 : 0) : 1 + Math.floor(Math.random() * (2.4 - LAZY));
+      this.nextLaughAt = 1500 + Math.random() * 5500 * (1 + LAZY);
+    }
     const dt = 1 / METRICS_HZ;
     const elapsed = now - this.activeSince;
     const subStep: SubStep = s.subStep;
@@ -180,22 +192,33 @@ class Bot {
       this.face = 'neutral';
       this.drawTick(now, elapsed, key);
     } else if (form === 'form2') {
-      const p = subStep === 'B' ? 0.05 : 0.008;
-      const laugh = Math.random() < p;
+      // straight faces until the bot cracks; then a short laugh (and sometimes a second one later)
+      let laugh = false;
+      if (this.crackAt && elapsed >= this.crackAt && now > this.faceUntil) {
+        laugh = true;
+        this.face = 'laughing';
+        this.faceUntil = now + 700 + Math.random() * 900;
+        this.crackAt = Math.random() < 0.35 ? elapsed + 3000 + Math.random() * 4000 : 0;
+      } else if (now > this.faceUntil) this.face = 'neutral';
+      if (subStep === 'B' && Math.random() < 0.04) laugh = true;
       m.laugh = laugh;
-      m.state = laugh ? 'laughing' : 'neutral';
-      m.smile = laugh ? 0.7 + Math.random() * 0.3 : Math.random() * 0.2;
-      m.level = laugh ? 0.4 : 0.05;
+      m.state = this.face === 'laughing' ? 'laughing' : 'neutral';
+      m.smile = this.face === 'laughing' ? 0.7 + Math.random() * 0.3 : Math.random() * 0.2;
+      m.level = this.face === 'laughing' ? 0.4 : 0.05;
     } else if (form === 'form3') {
-      // laugh together: alternate genuine laughs (ECHT) with neutral pauses so every laugh is a new hit
-      if (now > this.faceUntil) {
-        if (this.face === 'ECHT' || this.face === 'FAKE') {
-          this.face = 'neutral';
-          this.faceUntil = now + (700 + Math.random() * 1600) * (1 + LAZY * 1.5);
+      // laugh together: each bot laughs 1–3 times (sometimes a fake smile first), spread over the window
+      if (now > this.faceUntil && this.face !== 'neutral') {
+        this.face = 'neutral';
+      } else if (this.face === 'neutral' && this.laughsLeft > 0 && elapsed >= this.nextLaughAt) {
+        if (Math.random() < 0.12 + LAZY * 0.1) {
+          this.face = 'FAKE';                       // polite mouth-only smile, not counted
+          this.faceUntil = now + 1200 + Math.random() * 800;
+          this.nextLaughAt = elapsed + 2200 + Math.random() * 1500;
         } else {
-          const r = Math.random();
-          this.face = this.shy && r < 0.6 ? 'neutral' : r < 0.82 - LAZY * 0.2 ? 'ECHT' : 'FAKE';
-          this.faceUntil = now + 800 + Math.random() * 1600;
+          this.face = 'ECHT';                       // a real laugh = one hit on the grumpiness bar
+          this.faceUntil = now + 800 + Math.random() * 1000;
+          this.laughsLeft--;
+          this.nextLaughAt = elapsed + 2500 + Math.random() * 4000 * (1 + LAZY);
         }
       }
       m.state = this.face;

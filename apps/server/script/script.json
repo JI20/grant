@@ -36,8 +36,8 @@
   {
     "beat": "intro.obliged",
     "id": "intro.obliged.1",
-    "text": "Leider muss ich Anträge annehmen. Vier Formulare.",
-    "en": "Sadly, I have to accept applications. Four forms.",
+    "text": "Leider muss ich Anträge annehmen. Drei Formulare.",
+    "en": "Sadly, I have to accept applications. Three forms.",
     "emotion": "annoyed",
     "actions": [
       "fax"
@@ -90,8 +90,8 @@
   {
     "beat": "bribe.instruct",
     "id": "bribe.instruct.1",
-    "text": "Formular drei: Bestechung. Ohne kleine Aufmerksamkeit bewegt sich hier gar nichts. Offiziell verboten, natürlich. Zeichnen Sie mir ein Geschenk.",
-    "en": "Form three: bribery. Without a small token of appreciation nothing moves here. Officially forbidden, of course. Draw me a gift.",
+    "text": "Formular zwei: Bestechung. Ohne kleine Aufmerksamkeit bewegt sich hier gar nichts. Offiziell verboten, natürlich. Zeichnen Sie mir ein Geschenk.",
+    "en": "Form two: bribery. Without a small token of appreciation nothing moves here. Officially forbidden, of course. Draw me a gift.",
     "emotion": "suspicious",
     "actions": []
   },
@@ -242,8 +242,8 @@
   {
     "beat": "bribe.success",
     "id": "bribe.success.1",
-    "text": "Ich wurde nicht bestochen. Formular drei: genehmigt. Rein zufällig.",
-    "en": "I was not bribed. Form three: approved. Purely by coincidence.",
+    "text": "Ich wurde nicht bestochen. Formular zwei: genehmigt. Rein zufällig.",
+    "en": "I was not bribed. Form two: approved. Purely by coincidence.",
     "emotion": "annoyed",
     "actions": [
       "stamp_approved"
@@ -262,8 +262,8 @@
   {
     "beat": "bribe.offer",
     "id": "bribe.offer.1",
-    "text": "Neues Angebot: ein Tretboot. Auf der Isar. Treten müssen Sie selbst.",
-    "en": "New offer: a pedal boat. On the Isar. You pedal yourselves.",
+    "text": "Neues Angebot: Schienenersatzverkehr. Kommt in vierzig Minuten. Vielleicht.",
+    "en": "New offer: rail replacement bus. Arrives in forty minutes. Maybe.",
     "emotion": "smug",
     "actions": []
   },
@@ -370,8 +370,8 @@
   {
     "beat": "form3.success",
     "id": "form3.success.1",
-    "text": "Das… tut weh. Formular vier: genehmigt.",
-    "en": "That… hurts. Form four: approved.",
+    "text": "Das… tut weh. Formular drei: genehmigt.",
+    "en": "That… hurts. Form three: approved.",
     "emotion": "annoyed",
     "actions": [
       "stamp_approved"

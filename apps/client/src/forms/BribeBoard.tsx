@@ -80,6 +80,9 @@ function exportPng(strokes: Stroke[]): string {
   return c.toDataURL('image/png');
 }
 
+/** Fast demo show: each phone hands in exactly one drawing (server enforces the same). */
+const MAX_BRIBES_PER_PHONE = 1;
+
 export function BribeBoard({ active, timeLeft, bribes, send, subscribe }: {
   active: boolean;
   timeLeft: number | null;
@@ -260,7 +263,10 @@ export function BribeBoard({ active, timeLeft, bribes, send, subscribe }: {
               <div className="bv-comment">Die Bearbeitung kann dauern.</div>
             </>
           )}
-          {active && <button className="big-btn" onClick={another}>Noch eine Bestechung</button>}
+          {/* fast show: one drawing per phone */}
+          {active && submitted < MAX_BRIBES_PER_PHONE
+            ? <button className="big-btn" onClick={another}>Noch eine Bestechung</button>
+            : <div className="bv-comment">Danke. Ihre Bestechung liegt vor. Wir schauen gemeinsam auf den großen Bildschirm.</div>}
         </div>
       ) : (
         <>

@@ -15,7 +15,7 @@ export const ACTIVE_WINDOW_MS = 2000;
 export const IMPROV_COOLDOWN_MS = 8000;
 export const IMPROV_TIMEOUT_MS = 2500;
 /** v4: form1 is a single 10 s voice round (complain out loud; form1B unused). */
-export const DEMO_BUDGETS_MS = { form1A: 10000, form1B: 0, bribe: 25000, form2A: 14000, form2B: 8000, form3: 30000 };
+export const DEMO_BUDGETS_MS = { form1A: 10000, form1B: 0, bribe: 20000, form2A: 12000, form2B: 8000, form3: 20000 }; // v7 fast show
 /**
  * v4: G.R.A.N.T.'s grumpiness only drops in the final smile challenge (the only place the bar is shown):
  * the room has to laugh/smile genuinely together, every real laugh is a hit (see SMILE_HITS_PER_PLAYER).
@@ -24,13 +24,14 @@ export const SLICES = {
   form2: [100, 100], form1: [100, 100], bribe: [100, 100], form3: [100, 1], finale: [1, 0],
 } as const;
 /** form3: hits needed = active players x this (each ECHT onset of a phone = one hit, debounced per phone). */
-export const SMILE_HITS_PER_PLAYER = 3;
+export const SMILE_HITS_PER_PLAYER = 2; // v7: one or two real laughs per person
 export const SMILE_HIT_DEBOUNCE_MS = 1200;
 export const ROOM_ID_DEFAULT = 'S8';
 
 // ---------------------------------------------------------------- v2: form order & titles
 // v4 order: no-laughing first (face mesh = banger start), then complain out loud, bribe, smile together.
-export const FORM_ORDER: FormId[] = ['form2', 'form1', 'bribe', 'form3'];
+// v7 fast demo: Lachverbot → Bestechung → Lächelpflicht (form1 = voice form exists but is not in the show)
+export const FORM_ORDER: FormId[] = ['form2', 'bribe', 'form3'];
 export const FORM_PHASE: Record<FormId, Phase> = {
   form1: 'FORM1_SUFFERING', bribe: 'FORM_BRIBE', form2: 'FORM2_NO_LAUGH', form3: 'FORM3_SMILE',
 };
