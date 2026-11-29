@@ -104,7 +104,11 @@ export type ClientMsg =
 // ---------- server -> client ----------
 export interface WelcomeMsg {
   type: 'welcome'; role: Role; playerId?: string; serverTime: number; thresholds: Thresholds;
+  color?: string;          // v5: the player's randomly assigned colour (hex), shown on phone + screen
+  nickname?: string;       // v5: the name the server uses (assigned if the player left it empty)
 }
+/** v5: connected players for the lobby name bubbles (join order). */
+export interface RosterEntry { id: string; nickname: string; color: string }
 export interface StateMsg {
   type: 'state'; serverTime: number;
   phase: Phase; step: Step; subStep: SubStep;
@@ -117,6 +121,7 @@ export interface StateMsg {
   delay: DelayInfo | null;
   improv: boolean;
   offer: string | null;   // current counter-offer text, if any
+  roster?: RosterEntry[]; // v5: connected players (join order, max 60) for the lobby bubbles
 }
 export interface SayMsg {
   type: 'say'; id: string; kind: 'scripted' | 'improv' | 'canned';
@@ -132,6 +137,7 @@ export interface ThresholdsMsg { type: 'thresholds'; thresholds: Thresholds }
 /** Screens only, MESH_HZ: latest wireframe of every player streaming a mesh. */
 export interface MeshFace {
   id: string; nickname?: string; pts: number[]; state?: FaceState; grumpy?: number;
+  color?: string;   // v5: player's colour (screens show colours instead of names during challenges)
   // v4: also sent for players without a mesh (pts = []) so the screen can show per-phone tiles
   level?: number;   // latest mic level above background 0..1 (voice form)
   done?: boolean;   // this phone's complaint target reached (voice form)
