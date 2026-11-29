@@ -57,12 +57,17 @@ pnpm clips                 # renders all scripted + canned lines with `say` → 
 pnpm grant:try fake_smile  # try one improvised reaction
 ```
 
-## Demo run (≈3.5 min)
+## Pitch run-book (3 min)
 
-1. Laptop on projector: open `/screen` and click *open the office*.
-2. Audience scans the QR, taps **Join**, then looks neutral for 2 s.
-3. Console: **Start delay**. From here timers carry the show, and **Next** / **Force success** / **Force fail** override anything.
-4. LOBBY → INTRO → Form 1 (grumpy face) → Form 2 (bribe drawing) → Form 3 (no laughing) → Form 4 (genuine smile) → FINALE → ARRIVAL (~3–3.5 min). Press **Lobby** in the console after every run.
+1. Start everything: `pnpm dev`, then the tunnel `cloudflared tunnel --url http://localhost:5173`.
+2. Projector laptop: open `https://<tunnel>/pitch/index.html` and press **F** for fullscreen. Arrow keys go forward and back.
+   Slides: title → G.R.A.N.T. → waiting (MVG board, minutes flip to 60) → **Live** → tech.
+3. Teammate phone: `https://<tunnel>/console?key=grant`, check that the phase is **Lobby**.
+4. On the **Live** slide press **Enter**. The deck opens `/screen`; click *Schalter öffnen*.
+5. Run `pnpm demo:bots`: 14 bots (Sepp, Resi, Lukas, …) join one by one as name bubbles. Both presenters scan the QR too.
+6. Console: **Start delay**. Formular 1 Lachverbot → 2 Leidensnachweis (complain out loud) → 3 Bestechung (draw) →
+   4 Lächelpflicht (laugh together, the grumpiness bar) → finale (~3:45). **Next** / **Force success** cover any hiccup.
+7. Browser back returns to the deck (`#4`); arrow right goes to the tech slide. Afterwards press **Lobby** in the console and stop the bots.
 
 ## Repo layout
 
