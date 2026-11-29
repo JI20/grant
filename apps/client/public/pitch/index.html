@@ -108,7 +108,7 @@ img, video, canvas, svg { max-width: 100%; max-height: 100%; }
 .s1 .board { left: 120px; top: 150px; width: 1120px; height: 720px; padding: 40px 56px; }
 .s1 .row { display: flex; align-items: center; gap: 30px; margin-top: 46px; }
 .s1 .dst { flex: 1; font: 800 160px/.9 var(--font-display); letter-spacing: -.01em; }
-.s1 .dst.small { font-size: 54px; font-weight: 600; line-height: 1.08; }
+.s1 .dst.small { font-size: 64px; font-weight: 600; line-height: 1.05; }
 .s1 .min { font: 800 64px/1 var(--font-display); color: var(--amber); }
 .s1 .side { position: absolute; right: 140px; top: 150px; width: 460px; height: 720px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
 .s1 .gleis { font: 600 64px/1 var(--font-display); }
@@ -160,26 +160,58 @@ img, video, canvas, svg { max-width: 100%; max-height: 100%; }
 .s4 .btn:hover { background: var(--amber); }
 
 /* ===========================================
-   SLIDE 5 — TECH / ARCHITECTURE
+   SLIDE 5 — TECH FLEX: on-device pipelines, the wire, server + screen
    =========================================== */
-.s5 .head { position: absolute; left: 120px; top: 96px; }
-.s5 .head h2 { font: 800 70px/1 var(--font-display); margin-top: 14px; white-space: nowrap; }
-.s5 .col { position: absolute; top: 300px; height: 500px; padding: 34px 36px; }
-.s5 .col h3 { font: 800 48px/1 var(--font-display); display: flex; align-items: center; gap: 18px; margin-bottom: 26px; }
-.s5 .col ul { list-style: none; }
-.s5 .col li { font: 600 33px/1.2 var(--font-display); padding: 14px 0; border-top: 2px solid rgba(255,255,255,.22); }
-.s5 .col li span { display: block; font: 500 19px/1.4 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: #c9d1ff; margin-top: 4px; }
-.s5 .c1 { left: 120px; width: 540px; }
-.s5 .c2 { left: 780px; width: 440px; }
-.s5 .c3 { left: 1340px; width: 460px; }
-.s5 .arrow { position: absolute; top: 520px; width: 80px; height: 60px; }
-.s5 .a1 { left: 680px; } .s5 .a2 { left: 1240px; }
-.s5 .arrow svg { width: 80px; height: 60px; }
-.s5 .wire { position: absolute; left: 662px; top: 590px; font: 500 15px/1.35 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--amber); width: 116px; text-align: center; }
-.s5 .stats { position: absolute; left: 120px; right: 120px; top: 870px; display: flex; gap: 24px; }
-.s5 .stat { flex: 1; border: 2px solid rgba(255,255,255,.18); border-radius: 8px; padding: 20px 26px; }
-.s5 .stat b { display: block; font: 800 64px/1 var(--font-display); color: var(--amber); }
-.s5 .stat span { display: block; margin-top: 8px; font: 500 20px/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+.s5 .head { position: absolute; left: 120px; top: 76px; }
+.s5 .head h2 { font: 800 72px/1 var(--font-display); margin-top: 12px; white-space: nowrap; }
+.s5 .head h2 em { font-style: normal; color: var(--amber); }
+
+/* 01 · phone pipelines */
+.s5 .phone { left: 120px; top: 230px; width: 1110px; height: 500px; padding: 26px 30px; }
+.s5 .zone-hd { display: flex; align-items: center; gap: 16px; font: 800 36px/1 var(--font-display); margin-bottom: 18px; }
+.s5 .zone-hd .line { font-size: 26px; min-width: auto; padding: 4px 10px; }
+.s5 .zone-hd small { margin-left: auto; font: 500 16px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: #c9d1ff; }
+.s5 .lane { display: flex; align-items: stretch; gap: 0; margin-top: 16px; }
+.s5 .tag { width: 92px; flex: none; display: flex; align-items: center; font: 600 15px/1.2 var(--font-mono); letter-spacing: .12em; color: #c9d1ff; text-transform: uppercase; }
+.s5 .chip { flex: 1; position: relative; background: rgba(3,10,60,.55); border: 2px solid rgba(255,255,255,.18); border-radius: 6px; padding: 12px 14px; min-height: 104px; display: flex; flex-direction: column; justify-content: center; }
+.s5 .chip b { font: 700 26px/1.05 var(--font-display); }
+.s5 .chip span { margin-top: 6px; font: 500 14px/1.35 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: #c9d1ff; }
+.s5 .chip.out { background: rgba(255,178,26,.14); border-color: rgba(255,178,26,.7); }
+.s5 .chip.out b { color: var(--amber); }
+.s5 .arr { width: 30px; flex: none; display: flex; align-items: center; justify-content: center; color: var(--amber); font: 700 26px/1 var(--font-display); }
+/* data pulse running through each lane */
+.s5.visible .chip { animation: pulse-chip 3.2s ease-in-out infinite; }
+@keyframes pulse-chip { 0%, 100% { box-shadow: none; } 8% { box-shadow: 0 0 0 2px rgba(255,255,255,.9), 0 0 28px rgba(120,170,255,.75); } 20% { box-shadow: none; } }
+.s5 .lane .chip { animation-delay: calc(var(--i) * .35s) !important; }
+.s5 .lane.l2 .chip { animation-delay: calc(var(--i) * .35s + .5s) !important; }
+.s5 .lane.l3 .chip { animation-delay: calc(var(--i) * .35s + 1s) !important; }
+
+/* the wire: what a phone actually sends */
+.s5 .wire-card { position: absolute; left: 1270px; top: 230px; width: 530px; height: 500px; background: #060914; border: 2px solid rgba(255,255,255,.14); border-radius: 8px; padding: 24px 28px; overflow: hidden; }
+.s5 .wire-card .k { font: 600 16px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--amber); display: flex; align-items: center; gap: 10px; }
+.s5 .wire-card .k::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #2fbf5b; box-shadow: 0 0 10px #2fbf5b; animation: blink 1s steps(1) infinite; }
+.s5 pre { margin-top: 16px; font: 500 19px/1.5 var(--font-mono); color: #d6dcff; white-space: pre; }
+.s5 pre .key { color: #7fb4ff; } .s5 pre .str { color: #8dffb0; } .s5 pre .num { color: var(--amber); } .s5 pre .cm { color: #6b7499; }
+.s5 .mesh { position: absolute; right: 14px; top: 56px; width: 168px; height: 168px; opacity: .95; }
+.s5 .mesh path.e { stroke: #46ff8a; stroke-width: 2; fill: none; filter: drop-shadow(0 0 4px rgba(70,255,138,.7)); }
+.s5 .mesh path.p { stroke: #eafff0; stroke-width: 4; stroke-linecap: round; }
+.s5 .mesh { animation: breathe 3s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: translateY(-4px) scale(1.02); } }
+.s5 .wire-card .foot { position: absolute; left: 28px; right: 28px; bottom: 22px; font: 500 16px/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: #aab3d8; border-top: 1px solid rgba(255,255,255,.14); padding-top: 12px; }
+
+/* 02 · server  03 · screen */
+.s5 .srv, .s5 .scr { top: 752px; width: 830px; height: 150px; padding: 20px 26px; }
+.s5 .srv { left: 120px; } .s5 .scr { left: 970px; }
+.s5 .row-chips { display: flex; gap: 10px; }
+.s5 .row-chips .chip { min-height: 62px; padding: 8px 12px; animation: none !important; }
+.s5 .row-chips .chip b { font-size: 22px; }
+.s5 .row-chips .chip span { font-size: 13px; }
+
+/* numbers */
+.s5 .stats { position: absolute; left: 120px; right: 120px; top: 928px; display: flex; gap: 18px; }
+.s5 .stat { flex: 1; display: flex; align-items: baseline; gap: 14px; border-top: 3px solid rgba(255,255,255,.2); padding-top: 12px; }
+.s5 .stat b { font: 800 52px/1 var(--font-display); color: var(--white); }
+.s5 .stat span { font: 500 16px/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
 
 /* ===========================================
    CHROME OUTSIDE THE STAGE (counter, edit toggle)
@@ -202,8 +234,8 @@ body.editing [data-edit] { outline: 2px dashed rgba(255,178,26,.6); outline-offs
     <div class="board reveal">
       <div class="board-hd"><span data-edit>Amt für Gute Laune</span><span>Min.</span></div>
       <div class="row reveal-x d1"><span class="line">S8</span><span class="dst" data-edit>G.R.A.N.T.</span><span class="min blink">+7</span></div>
-      <div class="row reveal-x d2"><span class="line" style="background:var(--green)">AMT</span><span class="dst small" data-edit>Wenn die S-Bahn zu spät ist, übernimmt ein grantiger Beamten-Roboter den Bahnsteig.</span></div>
-      <div class="row reveal-x d3"><span class="line" style="background:#7a3dbd">QR</span><span class="dst small" data-edit>Alle Wartenden spielen mit – auf dem eigenen Handy.</span></div>
+      <div class="row reveal-x d2"><span class="line" style="background:var(--green)">AMT</span><span class="dst small" data-edit>übernimmt den Bahnsteig.</span></div>
+      <div class="row reveal-x d3"><span class="line" style="background:#7a3dbd">QR</span><span class="dst small" data-edit>Alle spielen mit.</span></div>
     </div>
     <div class="side">
       <div class="clock reveal d2" data-clock></div>
@@ -262,49 +294,81 @@ body.editing [data-edit] { outline: 2px dashed rgba(255,178,26,.6); outline-offs
   </section>
 
   <!-- =========================================================
-       SLIDE 5 · TECH — architecture overview
+       SLIDE 5 · TECH — on-device ML pipelines, the wire, server + screen
        ========================================================= -->
   <section class="slide s5" aria-label="Technik">
     <div class="head">
-      <div class="label reveal" data-edit>Technik</div>
-      <h2 class="reveal d1" data-edit>Alles im Browser. Nur Zahlen verlassen das Handy.</h2>
+      <div class="label reveal" data-edit>Technik · unter der Haube</div>
+      <h2 class="reveal d1" data-edit>On-Device-KI auf jedem Handy. <em>Nur Zahlen</em> auf dem Draht.</h2>
     </div>
 
-    <div class="board col c1 reveal d2">
-      <h3><span class="line" style="font-size:34px;min-width:auto">01</span> Handys</h3>
-      <ul>
-        <li>Gesichtserkennung<span>MediaPipe FaceLandmarker · 478 Punkte · 52 Blendshapes</span></li>
-        <li>Lachen &amp; Beschwerden<span>Web Audio · nur Pegel, nie Ton</span></li>
-        <li>Bestechungs-Skizzen<span>MobileCLIP-S0 · zero-shot · on-device</span></li>
-      </ul>
+    <!-- 01 · three ML/DSP pipelines that run on every phone -->
+    <div class="board phone reveal d2">
+      <div class="zone-hd"><span class="line">01</span> Auf jedem Handy <small>Browser · kein App-Download</small></div>
+      <div class="lane l1">
+        <div class="tag">Gesicht</div>
+        <div class="chip" style="--i:0"><b>Kamera</b><span>~12 fps · lokal</span></div><div class="arr">→</div>
+        <div class="chip" style="--i:1"><b>FaceLandmarker</b><span>MediaPipe · WebGPU/WASM</span></div><div class="arr">→</div>
+        <div class="chip" style="--i:2"><b>478 Punkte</b><span>+ 52 Blendshapes</span></div><div class="arr">→</div>
+        <div class="chip" style="--i:3"><b>Duchenne-Check</b><span>Wange + Mundwinkel · Hysterese</span></div><div class="arr">→</div>
+        <div class="chip out" style="--i:4"><b>ECHT / FAKE</b><span>Lachen · Lachverbot</span></div>
+      </div>
+      <div class="lane l2">
+        <div class="tag">Audio</div>
+        <div class="chip" style="--i:0"><b>Mikrofon</b><span>ohne AGC · lokal</span></div><div class="arr">→</div>
+        <div class="chip" style="--i:1"><b>AnalyserNode</b><span>Web Audio · RMS → dBFS</span></div><div class="arr">→</div>
+        <div class="chip" style="--i:2"><b>Rauschboden</b><span>10. Perzentil · 5 s</span></div><div class="arr">→</div>
+        <div class="chip out" style="--i:3"><b>Beschwerde-Pegel</b><span>+ Lach-Bursts</span></div>
+      </div>
+      <div class="lane l3">
+        <div class="tag">Skizze</div>
+        <div class="chip" style="--i:0"><b>Canvas 224²</b><span>Fingerzeichnung</span></div><div class="arr">→</div>
+        <div class="chip" style="--i:1"><b>MobileCLIP-S0</b><span>Vision-Encoder · fp16 · 23 MB</span></div><div class="arr">→</div>
+        <div class="chip" style="--i:2"><b>Cosinus × 34</b><span>vorberechnete Text-Embeddings</span></div><div class="arr">→</div>
+        <div class="chip out" style="--i:3"><b>„Brezn“ 82 %</b><span>Zero-Shot · 15 Kategorien</span></div>
+      </div>
     </div>
-    <div class="arrow a1 reveal d3"><svg viewBox="0 0 80 60"><path d="M4 30h62M48 12l20 18-20 18" fill="none" stroke="#ffb21a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-    <div class="wire reveal d3">WebSocket<br>nur Zahlen</div>
 
-    <div class="board col c2 reveal d4">
-      <h3><span class="line" style="font-size:34px;min-width:auto;background:var(--green)">02</span> Server</h3>
-      <ul>
-        <li>Story-Engine<span>Node · Fastify · ws · Zustandsautomat</span></li>
-        <li>G.R.A.N.T.s Stimme<span>vorgerendert · macOS TTS · offline</span></li>
-        <li>Rechnet nichts<span>läuft auf jedem Gratis-Host</span></li>
-      </ul>
+    <!-- the wire: literally everything a phone sends -->
+    <div class="wire-card reveal d3">
+      <div class="k">WebSocket · live</div>
+<pre>{ <span class="key">"type"</span>: <span class="str">"player.metrics"</span>,
+  <span class="key">"state"</span>: <span class="str">"ECHT"</span>,
+  <span class="key">"smile"</span>: <span class="num" data-tick="smile">0.82</span>,
+  <span class="key">"eyes"</span>:  <span class="num" data-tick="eyes">0.14</span>,
+  <span class="key">"level"</span>: <span class="num" data-tick="level">0.07</span> }
+
+{ <span class="key">"type"</span>: <span class="str">"player.mesh"</span>,
+  <span class="key">"pts"</span>: [<span class="num">131</span>,<span class="num">88</span>, …] }
+<span class="cm">  // 146 Konturpunkte · 4 Hz</span></pre>
+      <svg class="mesh" viewBox="0 0 360 360" aria-hidden="true"><path class="e" d="M182 0L209 3M209 3L234 11M234 11L258 25M258 25L280 44M280 44L298 65M298 65L313 92M313 92L323 120M323 120L330 151M330 151L333 182M333 182L330 213M330 213L323 243M323 243L312 272M312 272L296 298M296 298L278 319M278 319L256 337M256 337L232 350M232 350L206 359M206 359L179 360M179 360L154 359M154 359L128 350M128 350L104 336M104 336L82 319M82 319L64 296M64 296L49 270M49 270L38 241M38 241L31 212M31 212L30 179M30 179L32 148M32 148L40 119M40 119L51 89M51 89L66 64M66 64L85 42M85 42L106 24M106 24L130 11M130 11L155 3M155 3L182 0M181 304L161 301M161 301L144 292M144 292L131 282M131 282L121 272M121 272L119 264M119 264L121 258M121 258L131 257M131 257L144 258M144 258L161 260M161 260L181 260M181 304L199 301M199 301L216 294M216 294L230 284M230 284L239 272M239 272L241 264M241 264L239 260M239 260L230 258M230 258L216 258M216 258L199 260M199 260L181 260M181 289L167 287M167 287L155 281M155 281L145 274M145 274L140 267M140 267L137 264M137 264L140 263M140 263L145 265M145 265L155 270M155 270L167 272M167 272L181 274M181 289L193 287M193 287L206 282M206 282L216 275M216 275L222 268M222 268L223 264M223 264L222 264M222 264L216 265M216 265L206 270M206 270L193 274M193 274L181 274M148 155L151 151M151 151L148 148M148 148L141 145M141 145L131 144M131 144L120 143M120 143L109 143M109 143L99 145M99 145L92 148M148 155L141 158M141 158L131 160M131 160L120 161M120 161L109 160M109 160L97 158M97 158L92 155M92 155L89 151M89 151L92 148M271 155L274 152M274 152L271 150M271 150L264 147M264 147L254 144M254 144L243 144M243 144L232 144M232 144L220 145M220 145L215 148M271 155L264 158M264 158L254 161M254 161L243 161M243 161L230 161M230 161L220 158M220 158L215 155M215 155L212 152M212 152L215 148M80 116L100 116M100 116L120 116M120 116L140 116M140 116L160 116M160 109L140 109M140 109L120 109M120 109L100 107M100 107L80 107M203 116L223 116M223 116L243 116M243 116L263 116M263 116L282 117M282 109L263 109M263 109L243 109M243 109L223 109M223 109L203 109M128 151L120 157M120 157L112 151M112 151L120 145M120 145L128 151M250 152L243 158M243 158L234 152M234 152L243 147M243 147L250 152M181 239L181 229M181 229L181 219M181 219L181 210M181 210L181 200M181 200L181 191M181 191L181 181M181 181L181 171M181 171L181 161M181 161L181 152"/><path class="p" d="M241 264h0M181 181h0M181 152h0M181 191h0M181 200h0M181 229h0M274 152h0M182 0h0M223 264h0M137 264h0M119 264h0M181 171h0M66 64h0M271 155h0M239 272h0M230 284h0M216 294h0M203 116h0M243 116h0M223 116h0M85 42h0M282 117h0M38 241h0M181 304h0M263 109h0M263 116h0M223 109h0M130 11h0M282 109h0M181 289h0M206 282h0M216 275h0M222 268h0M121 272h0M140 267h0M155 281h0M144 292h0M30 179h0M181 161h0M167 287h0M106 24h0M243 109h0M203 109h0M155 3h0M40 119h0M31 212h0M215 148h0M64 296h0M264 147h0M254 144h0M161 301h0M154 359h0M104 336h0M82 319h0M179 360h0M243 144h0M232 144h0M220 145h0M215 155h0M220 158h0M230 161h0M243 161h0M254 161h0M51 89h0M271 150h0M181 239h0M49 270h0M212 152h0M128 350h0M145 274h0M131 282h0M199 301h0M193 287h0M181 210h0M181 219h0M32 148h0M264 158h0M151 151h0M298 65h0M148 155h0M239 260h0M230 258h0M216 258h0M80 116h0M120 116h0M100 116h0M280 44h0M160 116h0M323 243h0M181 260h0M140 109h0M140 116h0M100 107h0M234 11h0M160 109h0M181 274h0M206 270h0M216 265h0M222 264h0M121 258h0M140 263h0M155 270h0M144 258h0M333 182h0M167 272h0M258 25h0M120 109h0M80 107h0M209 3h0M323 120h0M330 213h0M92 148h0M296 298h0M141 145h0M131 144h0M161 260h0M206 359h0M256 337h0M278 319h0M120 143h0M109 143h0M99 145h0M92 155h0M97 158h0M109 160h0M120 161h0M131 160h0M313 92h0M148 148h0M312 272h0M89 151h0M232 350h0M145 265h0M131 257h0M199 260h0M193 274h0M330 151h0M141 158h0M250 152h0M243 158h0M234 152h0M243 147h0M128 151h0M120 157h0M112 151h0M120 145h0"/></svg>
+      <div class="foot">5 Hz · &lt; 6 KB/s pro Handy · 0 Bytes Bild oder Ton</div>
     </div>
-    <div class="arrow a2 reveal d5"><svg viewBox="0 0 80 60"><path d="M4 30h62M48 12l20 18-20 18" fill="none" stroke="#ffb21a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 
-    <div class="board col c3 reveal d6">
-      <h3><span class="line" style="font-size:34px;min-width:auto;background:#7a3dbd">03</span> Bahnsteig</h3>
-      <ul>
-        <li>Großer Bildschirm<span>React · SVG-Avatar · Face-Mesh-Wand</span></li>
-        <li>Leitstelle<span>Konsole zum Steuern der Show</span></li>
-        <li>Sound<span>Web Audio · synthetisch</span></li>
-      </ul>
+    <!-- 02 · server  03 · big screen -->
+    <div class="board srv reveal d4">
+      <div class="zone-hd"><span class="line" style="background:var(--green)">02</span> Server <small>Node · Fastify · ws</small></div>
+      <div class="row-chips">
+        <div class="chip"><b>State Machine</b><span>10 Hz Tick</span></div>
+        <div class="chip"><b>Sprach-Queue</b><span>Prioritäten</span></div>
+        <div class="chip"><b>0 × ML</b><span>läuft auf Gratis-Host</span></div>
+      </div>
+    </div>
+    <div class="board scr reveal d5">
+      <div class="zone-hd"><span class="line" style="background:#7a3dbd">03</span> Bahnsteig <small>React · SVG · Canvas</small></div>
+      <div class="row-chips">
+        <div class="chip"><b>Lip-Sync</b><span>AnalyserNode → Mund</span></div>
+        <div class="chip"><b>Mesh-Wand</b><span>alle Gesichter live</span></div>
+        <div class="chip"><b>Stimme</b><span>TTS vorgerendert</span></div>
+      </div>
     </div>
 
     <div class="stats">
-      <div class="stat reveal d4"><b>0</b><span>Bilder übertragen</span></div>
-      <div class="stat reveal d5"><b>0</b><span>Ton übertragen</span></div>
-      <div class="stat reveal d5"><b>0 €</b><span>Infrastruktur &amp; APIs</span></div>
-      <div class="stat reveal d6"><b>0</b><span>Apps zu installieren</span></div>
+      <div class="stat reveal d4"><b>478</b><span>Landmarks<br>pro Gesicht</span></div>
+      <div class="stat reveal d5"><b>52</b><span>Blendshapes</span></div>
+      <div class="stat reveal d5"><b>23 MB</b><span>Bildmodell<br>auf dem Handy</span></div>
+      <div class="stat reveal d6"><b>0</b><span>Bytes Bild<br>oder Ton</span></div>
+      <div class="stat reveal d6"><b>0 €</b><span>APIs &amp;<br>Server-GPU</span></div>
     </div>
   </section>
 
@@ -410,6 +474,15 @@ class SlidePresentation {
   }
 }
 const deck = new SlidePresentation();
+
+/* TECH slide: telemetry values tick like a live packet stream */
+setInterval(() => {
+  const r = (a, b) => (a + Math.random() * (b - a)).toFixed(2);
+  document.querySelectorAll('[data-tick]').forEach((el) => {
+    const k = el.dataset.tick;
+    el.textContent = k === 'smile' ? r(0.7, 0.92) : k === 'eyes' ? r(0.1, 0.2) : r(0.02, 0.12);
+  });
+}, 220);
 
 /* LIVE slide: open the big screen of the running app (same origin) */
 function openScreen() { location.href = '/screen'; }
