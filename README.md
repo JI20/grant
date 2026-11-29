@@ -61,7 +61,7 @@ pnpm grant:try fake_smile  # try one improvised reaction
 
 1. Start everything: `pnpm dev`, then the tunnel `cloudflared tunnel --url http://localhost:5173`.
 2. Projector laptop: open `https://<tunnel>/pitch/index.html` and press **F** for fullscreen. Arrow keys go forward and back.
-   Slides: title → G.R.A.N.T. → waiting (MVG board, minutes flip to 60) → **Live** → tech.
+   Slides: waiting (MVG board, minutes flip to 60) → title → G.R.A.N.T. → **Live** → tech.
 3. Teammate phone: `https://<tunnel>/console?key=grant`, check that the phase is **Lobby**.
 4. On the **Live** slide press **Enter**. The deck opens `/screen`; click *Schalter öffnen*.
 5. Run `pnpm demo:bots`: 14 bots (Sepp, Resi, Lukas, …) join one by one as name bubbles. Both presenters scan the QR too.
